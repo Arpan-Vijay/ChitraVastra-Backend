@@ -1,0 +1,24 @@
+{
+  "files": {
+    "main.css": "/static/css/main.c5e0c099.css",
+    "main.js": "/static/js/main.8b696291.js",
+    "static/js/453.06ad6595.chunk.js": "/static/js/453.06ad6595.chunk.js",
+    "static/media/loginBg.png": "/static/media/loginBg.17a4669fc497c43addf8.png",
+    "static/media/excel.png": "/static/media/excel.00e8b661bd13727d51d1.png",
+    "static/media/mysqllogo3.png": "/static/media/mysqllogo3.1e4ae0daa34000f56a99.png",
+    "static/media/Diacto-Logo.jpg": "/static/media/Diacto-Logo.5bbc46be5b2a0431af5a.jpg",
+    "static/media/snowflake.png": "/static/media/snowflake.54bc6a7f75bae705d1ec.png",
+    "static/media/man.png": "/static/media/man.ab45eb1d42b1faaf3d12.png",
+    "static/media/user.png": "/static/media/user.45a0af68515332b42be9.png",
+    "static/media/powerbi.png": "/static/media/powerbi.d718439644b49f33b21e.png",
+    "static/media/org-logo-3.png": "/static/media/org-logo-3.f665b25d7037838f7f48.png",
+    "index.html": "/index.html",
+    "main.c5e0c099.css.map": "/static/css/main.c5e0c099.css.map",
+    "main.8b696291.js.map": "/static/js/main.8b696291.js.map",
+    "453.06ad6595.chunk.js.map": "/static/js/453.06ad6595.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.c5e0c099.css",
+    "static/js/main.8b696291.js"
+  ]
+}
