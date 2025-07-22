@@ -25,6 +25,12 @@ const { v4: uuidv4 } = require('uuid');
 // const { jsonrepair } = require('jsonrepair');
 const { DateTime } = require('luxon');
 const { jsonrepair } = require('jsonrepair');
+
+const sql = require('mssql');
+
+
+
+
 const {
   S3Client,
   PutObjectCommand,
@@ -1996,51 +2002,51 @@ Return ONLY JSON:
 
 
 
-exports.saveTableauDashboardDetails = async function (req, res) {
-  const connection =
-    connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-  const query = "select * from dashboard_info where dashboard_embed_id = ?";
-  const load = req.body.dashboardEmbedLink;
+// exports.saveTableauDashboardDetails = async function (req, res) {
+//   const connection =
+//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+//   const query = "select * from dashboard_info where dashboard_embed_id = ?";
+//   const load = req.body.dashboardEmbedLink;
 
-  connection.query(query, load, function (err, rows, fields) {
-    if (err) {
-      res.status(500).send("Internal Server Error");
-      connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-        connection
-      );
-    }
-    if (rows.length) {
-      res.status(200).json({ message: "Dashboard already exixts" });
-      connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-        connection
-      );
-    } else {
-      const queryStatement =
-        "insert into dashboard_info (dashboard_name,dashboard_embed_id,org_id,admin_id,trusted_attribute,dashboard_platform_flag) values (?,?,?,?,?,?)";
-      const payload = [
-        req.body.dashboardName,
-        req.body.dashboardEmbedLink,
-        req.body.userDetails.organisationId,
-        req.body.userDetails.adminId,
-        0,
-        2,
-      ];
-      connection.query(queryStatement, payload, function (err, rows, fields) {
-        if (err) {
-          res.status(500).send("Internal Server Error");
-          connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-            connection
-          );
-        }
-        var insertId = rows.insertId;
-        res.json({ message: "saved", insertId });
-        connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-          connection
-        );
-      });
-    }
-  });
-};
+//   connection.query(query, load, function (err, rows, fields) {
+//     if (err) {
+//       res.status(500).send("Internal Server Error");
+//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//         connection
+//       );
+//     }
+//     if (rows.length) {
+//       res.status(200).json({ message: "Dashboard already exixts" });
+//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//         connection
+//       );
+//     } else {
+//       const queryStatement =
+//         "insert into dashboard_info (dashboard_name,dashboard_embed_id,org_id,admin_id,trusted_attribute,dashboard_platform_flag) values (?,?,?,?,?,?)";
+//       const payload = [
+//         req.body.dashboardName,
+//         req.body.dashboardEmbedLink,
+//         req.body.userDetails.organisationId,
+//         req.body.userDetails.adminId,
+//         0,
+//         2,
+//       ];
+//       connection.query(queryStatement, payload, function (err, rows, fields) {
+//         if (err) {
+//           res.status(500).send("Internal Server Error");
+//           connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//             connection
+//           );
+//         }
+//         var insertId = rows.insertId;
+//         res.json({ message: "saved", insertId });
+//         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//           connection
+//         );
+//       });
+//     }
+//   });
+// };
 
 
 // exports.savePowerbiDashboardDetailsWithSingleRole = async function (req, res) {
@@ -2633,76 +2639,76 @@ exports.saveTableauDashboardDetails = async function (req, res) {
 //   });
 // };
 
-exports.saveTableauDashboardDetailsWithAttributes = async function (req, res) {
-  const connection =
-    connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-  const query = "select * from dashboard_info where dashboard_embed_id = ?";
-  const load = req.body.dashboardEmbedLink;
-  // const usersToExclude = req.body.excludeUsers;
-  connection.query(query, load, function (err, rows, fields) {
-    if (err) {
-      res.status(500).send("Internal Server Error");
-      connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-        connection
-      );
-    }
-    if (rows.length) {
-      res.status(200).json({ message: "Dashboard already exists" });
-      connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-        connection
-      );
-    } else {
-      const queryStatement =
-        "insert into dashboard_info (dashboard_name,dashboard_embed_id,org_id,admin_id,trusted_attribute,dashboard_platform_flag) values (?,?,?,?,?,?)";
-      const payload = [
-        req.body.dashboardName,
-        req.body.dashboardEmbedLink,
-        req.body.userDetails.organisationId,
-        req.body.userDetails.adminId,
-        1,
-        2,
-      ];
-      connection.query(queryStatement, payload, function (err, rows, fields) {
-        if (err) {
-          res.status(500).send("Internal Server Error");
-          connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-            connection
-          );
-        }
-        var insertId = rows.insertId;
-        const queryStatement1 =
-          "INSERT INTO trusted_attribute_info (dashboard_info_id, filter_info) values (?,?)";
-        const payload1 = [
-          insertId,
-          JSON.stringify([
-            {
-              column: req.body.trustedAttributeColumnName,
-              operator: "IN",
-              values: [req.body.trustedAttributeValue.toLowerCase()],
-            },
-          ]),
-        ];
-        connection.query(
-          queryStatement1,
-          payload1,
-          function (err, rows1, fields) {
-            if (err) {
-              res.status(500).send("Internal Server Error");
-              connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-                connection
-              );
-            } else {
-              res.json({ message: "saved", insertId });
-              connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-                connection
-              );
-            }
-          }
-        );
-      });
-    }
-  });
-};
+// exports.saveTableauDashboardDetailsWithAttributes = async function (req, res) {
+//   const connection =
+//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+//   const query = "select * from dashboard_info where dashboard_embed_id = ?";
+//   const load = req.body.dashboardEmbedLink;
+//   // const usersToExclude = req.body.excludeUsers;
+//   connection.query(query, load, function (err, rows, fields) {
+//     if (err) {
+//       res.status(500).send("Internal Server Error");
+//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//         connection
+//       );
+//     }
+//     if (rows.length) {
+//       res.status(200).json({ message: "Dashboard already exists" });
+//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//         connection
+//       );
+//     } else {
+//       const queryStatement =
+//         "insert into dashboard_info (dashboard_name,dashboard_embed_id,org_id,admin_id,trusted_attribute,dashboard_platform_flag) values (?,?,?,?,?,?)";
+//       const payload = [
+//         req.body.dashboardName,
+//         req.body.dashboardEmbedLink,
+//         req.body.userDetails.organisationId,
+//         req.body.userDetails.adminId,
+//         1,
+//         2,
+//       ];
+//       connection.query(queryStatement, payload, function (err, rows, fields) {
+//         if (err) {
+//           res.status(500).send("Internal Server Error");
+//           connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//             connection
+//           );
+//         }
+//         var insertId = rows.insertId;
+//         const queryStatement1 =
+//           "INSERT INTO trusted_attribute_info (dashboard_info_id, filter_info) values (?,?)";
+//         const payload1 = [
+//           insertId,
+//           JSON.stringify([
+//             {
+//               column: req.body.trustedAttributeColumnName,
+//               operator: "IN",
+//               values: [req.body.trustedAttributeValue.toLowerCase()],
+//             },
+//           ]),
+//         ];
+//         connection.query(
+//           queryStatement1,
+//           payload1,
+//           function (err, rows1, fields) {
+//             if (err) {
+//               res.status(500).send("Internal Server Error");
+//               connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//                 connection
+//               );
+//             } else {
+//               res.json({ message: "saved", insertId });
+//               connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//                 connection
+//               );
+//             }
+//           }
+//         );
+//       });
+//     }
+//   });
+// };
 
 // exports.editDashboard = async function (request, res) {
 //   const dashboardId = request.params.dashboardId;
@@ -2975,137 +2981,137 @@ exports.saveTableauDashboardDetailsWithAttributes = async function (req, res) {
 //   });
 // };
 
-exports.editTableauDashboard = async function (request, res) {
-  const dashboardId = request.params.dashboardId;
-  const connection =
-    connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-  const query = `select * from dashboard_info where dashboard_embed_id=? and id !=?`;
-  const payload = [request.body.dashboardEmbedLink, dashboardId];
-  // const excludedUsers = request.body.excludeUsers;
-  // console.log("excludedUsers", excludedUsers);
-  connection.query(query, payload, function (err, rows, fields) {
-    if (err) {
-      res.status(500).send("Internal Server Error");
-      connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-        connection
-      );
-    } else {
-      if (rows.length) {
-        res.status(200).json({ message: "Dashboard already exists" });
-        connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-          connection
-        );
-      } else {
-        const query1 =
-          "select * from trusted_attribute_info where dashboard_info_id=?";
-        const queryPayload1 = [dashboardId];
-        connection.query(query1, queryPayload1, function (err, rows1, fields) {
-          if (err) {
-            res.status(500).send("Internal Server Error");
-            connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-              connection
-            );
-          } else {
-            let query = null;
-            let payload = null;
-            // let excludeUserQuery = null;
-            // let excludeUserPayload = null;
-            let rows1InsertId = rows1[0]?.id;
-            if (rows1.length && request.body.isTrustedChecked) {
-              // update
-              let filter = JSON.stringify([
-                {
-                  column: request.body.trustedAttributeColumnName,
-                  operator: "IN",
-                  values: [request.body.trustedAttributeValue.toLowerCase()],
-                },
-              ]);
-              // excludeUserQuery = `delete from trusted_attribute_excluded_users where dashboard_id = ?`;
-              // excludeUserPayload = dashboardId;
-              query = `update trusted_attribute_info set filter_info = ? where id = ?`;
-              payload = [filter, rows1[0].id];
-            } else if (!rows1.length && request.body.isTrustedChecked) {
-              // create
-              let filter = JSON.stringify([
-                {
-                  column: request.body.trustedAttributeColumnName,
-                  operator: "IN",
-                  values: [request.body.trustedAttributeValue.toLowerCase()],
-                },
-              ]);
-              // if (excludedUsers.length > 0) {
-              //   excludeUserQuery = `insert into trusted_attribute_excluded_users (trusted_row_id, excluded_user_id, dashboard_id) values ?`;
-              //   //  excludeUserPayload = excludedUsers.map((user) => [user.value,rowId,insertId]);
-              // }
-              query =
-                "insert into trusted_attribute_info (dashboard_info_id, filter_info) values (?,?)"; // post api
-              payload = [dashboardId, filter];
-            } else if (rows1.length && !request.body.isTrustedChecked) {
-              // delete
-              // excludeUserQuery = `delete from trusted_attribute_excluded_users where dashboard_id = ?`;
-              // excludeUserPayload = dashboardId;
-              query = "delete from trusted_attribute_info where id = ?";
-              payload = [rows1[0].id];
-            }
-            if (query) {
-              connection.query(query, payload, function (err, rows, fields) {
-                //
-                if (err) {
-                  res.status(500).send("Internal Server Error");
-                  connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-                    connection
-                  );
-                } else {
-                  const query = `update dashboard_info set dashboard_name = ? , dashboard_embed_id = ?, trusted_attribute = ? where id = ?`;
-                  const payload = [
-                    request.body.dashboardName,
-                    request.body.dashboardEmbedLink,
-                    request.body.isTrustedChecked ? 1 : 0,
-                    dashboardId,
-                  ];
+// exports.editTableauDashboard = async function (request, res) {
+//   const dashboardId = request.params.dashboardId;
+//   const connection =
+//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+//   const query = `select * from dashboard_info where dashboard_embed_id=? and id !=?`;
+//   const payload = [request.body.dashboardEmbedLink, dashboardId];
+//   // const excludedUsers = request.body.excludeUsers;
+//   // console.log("excludedUsers", excludedUsers);
+//   connection.query(query, payload, function (err, rows, fields) {
+//     if (err) {
+//       res.status(500).send("Internal Server Error");
+//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//         connection
+//       );
+//     } else {
+//       if (rows.length) {
+//         res.status(200).json({ message: "Dashboard already exists" });
+//         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//           connection
+//         );
+//       } else {
+//         const query1 =
+//           "select * from trusted_attribute_info where dashboard_info_id=?";
+//         const queryPayload1 = [dashboardId];
+//         connection.query(query1, queryPayload1, function (err, rows1, fields) {
+//           if (err) {
+//             res.status(500).send("Internal Server Error");
+//             connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//               connection
+//             );
+//           } else {
+//             let query = null;
+//             let payload = null;
+//             // let excludeUserQuery = null;
+//             // let excludeUserPayload = null;
+//             let rows1InsertId = rows1[0]?.id;
+//             if (rows1.length && request.body.isTrustedChecked) {
+//               // update
+//               let filter = JSON.stringify([
+//                 {
+//                   column: request.body.trustedAttributeColumnName,
+//                   operator: "IN",
+//                   values: [request.body.trustedAttributeValue.toLowerCase()],
+//                 },
+//               ]);
+//               // excludeUserQuery = `delete from trusted_attribute_excluded_users where dashboard_id = ?`;
+//               // excludeUserPayload = dashboardId;
+//               query = `update trusted_attribute_info set filter_info = ? where id = ?`;
+//               payload = [filter, rows1[0].id];
+//             } else if (!rows1.length && request.body.isTrustedChecked) {
+//               // create
+//               let filter = JSON.stringify([
+//                 {
+//                   column: request.body.trustedAttributeColumnName,
+//                   operator: "IN",
+//                   values: [request.body.trustedAttributeValue.toLowerCase()],
+//                 },
+//               ]);
+//               // if (excludedUsers.length > 0) {
+//               //   excludeUserQuery = `insert into trusted_attribute_excluded_users (trusted_row_id, excluded_user_id, dashboard_id) values ?`;
+//               //   //  excludeUserPayload = excludedUsers.map((user) => [user.value,rowId,insertId]);
+//               // }
+//               query =
+//                 "insert into trusted_attribute_info (dashboard_info_id, filter_info) values (?,?)"; // post api
+//               payload = [dashboardId, filter];
+//             } else if (rows1.length && !request.body.isTrustedChecked) {
+//               // delete
+//               // excludeUserQuery = `delete from trusted_attribute_excluded_users where dashboard_id = ?`;
+//               // excludeUserPayload = dashboardId;
+//               query = "delete from trusted_attribute_info where id = ?";
+//               payload = [rows1[0].id];
+//             }
+//             if (query) {
+//               connection.query(query, payload, function (err, rows, fields) {
+//                 //
+//                 if (err) {
+//                   res.status(500).send("Internal Server Error");
+//                   connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//                     connection
+//                   );
+//                 } else {
+//                   const query = `update dashboard_info set dashboard_name = ? , dashboard_embed_id = ?, trusted_attribute = ? where id = ?`;
+//                   const payload = [
+//                     request.body.dashboardName,
+//                     request.body.dashboardEmbedLink,
+//                     request.body.isTrustedChecked ? 1 : 0,
+//                     dashboardId,
+//                   ];
 
-                  connection.query(
-                    query,
-                    payload,
-                    function (err, rows2, fields) {
-                      if (err) {
-                        res.status(500).send("Internal Server Error");
-                        connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-                          connection
-                        );
-                      } else {
-                        res.status(200).send("updated");
-                      }
-                    }
-                  );
-                }
-              });
-            } else {
-              const query = `update dashboard_info set dashboard_name = ? , dashboard_embed_id = ?, trusted_attribute = ? where id = ?`;
-              const payload = [
-                request.body.dashboardName,
-                request.body.dashboardEmbedLink,
-                request.body.isTrustedChecked ? 1 : 0,
-                dashboardId,
-              ];
+//                   connection.query(
+//                     query,
+//                     payload,
+//                     function (err, rows2, fields) {
+//                       if (err) {
+//                         res.status(500).send("Internal Server Error");
+//                         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//                           connection
+//                         );
+//                       } else {
+//                         res.status(200).send("updated");
+//                       }
+//                     }
+//                   );
+//                 }
+//               });
+//             } else {
+//               const query = `update dashboard_info set dashboard_name = ? , dashboard_embed_id = ?, trusted_attribute = ? where id = ?`;
+//               const payload = [
+//                 request.body.dashboardName,
+//                 request.body.dashboardEmbedLink,
+//                 request.body.isTrustedChecked ? 1 : 0,
+//                 dashboardId,
+//               ];
 
-              connection.query(query, payload, function (err, rows2, fields) {
-                if (err) {
-                  res.status(500).send("Internal Server Error");
-                  connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-                    connection
-                  );
-                } else {
-                  res.status(200).send("updated");
-                }
-              });
-            }
-          }
-        });
-      }
-    }
-  });
-};
+//               connection.query(query, payload, function (err, rows2, fields) {
+//                 if (err) {
+//                   res.status(500).send("Internal Server Error");
+//                   connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//                     connection
+//                   );
+//                 } else {
+//                   res.status(200).send("updated");
+//                 }
+//               });
+//             }
+//           }
+//         });
+//       }
+//     }
+//   });
+// };
 
 
 exports.getUsersAssignedToDashboard = async function (req, res) {
@@ -7898,1244 +7904,6 @@ exports.saveDashboardDetailsWithAttributes = async function (req, res) {
   });
 };
 
-// exports.saveDashboardDetails = async (req, res) => {
-//   const conn =
-//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   try {
-//     /* ── dup check ── */
-//     const [dup] = await conn.promise().query(
-//       `SELECT 1 FROM dashboard_info
-//         WHERE dashboard_embed_id = ? AND org_id = ?`,
-//       [req.body.dashboardEmbedId, req.body.userDetails.organisationId]
-//     );
-//     if (dup.length)
-//       return res.status(409).json({ message: "Dashboard already exists" });
-
-//     await conn.promise().beginTransaction();
-
-//     /* ── 1. dashboard_info ── */
-//     const [infoRes] = await conn.promise().query(
-//       `INSERT INTO dashboard_info
-//          (dashboard_name, dashboard_embed_id, org_id, admin_id,
-//           trusted_attribute, dashboard_platform_flag)
-//        VALUES (?,?,?,?,?,?)`,
-//       [
-//         req.body.dashboardName,
-//         req.body.dashboardEmbedId,
-//         req.body.userDetails.organisationId,
-//         req.body.userDetails.adminId,
-//         0,
-//         0 /* DOMO flag */
-//       ]
-//     );
-//     const dashboardInfoId = infoRes.insertId;
-
-//     const dbPlatform = req.body.databasePlatform;
-
-//     /* =========================================================
-//        S N O W F L A K E
-//     ========================================================= */
-//     if (dbPlatform === "Snowflake") {
-//       const { accountId, warehouse, database, schema } = req.body;
-//       const tables =
-//         Array.isArray(req.body.tables) && req.body.tables.length
-//           ? req.body.tables
-//           : req.body.table
-//             ? [req.body.table]
-//             : [];
-
-//       if (!accountId || !warehouse || !database || !schema || !tables.length) {
-//         await conn.promise().rollback();
-//         return res
-//           .status(400)
-//           .json({ message: "Missing Snowflake account / warehouse / database / schema / table" });
-//       }
-
-//       /* config row */
-//       const [cfgRows] = await conn.promise().query(
-//         `SELECT id FROM snowflake_config
-//           WHERE admin_id = ? AND account_id = ?`,
-//         [req.body.userDetails.adminId, accountId]
-//       );
-//       if (!cfgRows.length) {
-//         await conn.promise().rollback();
-//         return res.status(404).json({ message: "Snowflake configuration not found" });
-//       }
-//       const snowflakeConfigId = cfgRows[0].id;
-
-//       /* asset rows */
-//       const assetRows = tables.map((tbl) => [
-//         req.body.userDetails.adminId,
-//         req.body.userDetails.organisationId,
-//         snowflakeConfigId,
-//         "Snowflake",
-//         warehouse,
-//         database,
-//         schema,
-//         tbl,
-//         uuidv4()
-//       ]);
-//       const [assetRes] = await conn.promise().query(
-//         `INSERT INTO snowflake_table_asset
-//            (admin_id, org_id, snowflake_config_id, platform,
-//             warehouse_name, database_name, schema_name, table_name, asset_uuid)
-//          VALUES ?`,
-//         [assetRows]
-//       );
-//       const firstAssetId = assetRes.insertId;
-
-//       /* link row WITH platform */
-//       await conn.promise().query(
-//         `INSERT INTO dashboard_and_asset_info
-//            (dashboard_info_id, asset_id, platform,
-//             query_prompt, summary_prompt, graph_prompt)
-//          VALUES (?,?,?,?,?,?)`,
-//         [
-//           dashboardInfoId,
-//           firstAssetId,
-//           "Snowflake",
-//           req.body.queryPrompt ?? null,
-//           req.body.summaryPrompt ?? null,
-//           req.body.graphPrompt ?? null
-//         ]
-//       );
-//     }
-
-//     /* =========================================================
-//        M y S Q L
-//     ========================================================= */
-//     else if (dbPlatform === "MySQL") {
-//       const { mysqlConfigId, mysqlDatabase, mysqlTable, mysqlTables } = req.body;
-//       const tables =
-//         Array.isArray(mysqlTables) && mysqlTables.length
-//           ? mysqlTables
-//           : mysqlTable
-//             ? [mysqlTable]
-//             : [];
-
-//       if (!mysqlConfigId || !mysqlDatabase || !tables.length) {
-//         await conn.promise().rollback();
-//         return res.status(400).json({ message: "Missing MySQL config / database / table" });
-//       }
-
-//       const [cfgRows] = await conn.promise().query(
-//         `SELECT id FROM mysql_config
-//           WHERE admin_id = ? AND id = ?`,
-//         [req.body.userDetails.adminId, mysqlConfigId]
-//       );
-//       if (!cfgRows.length) {
-//         await conn.promise().rollback();
-//         return res.status(404).json({ message: "MySQL configuration not found" });
-//       }
-
-//       const assetRows = tables.map((tbl) => [
-//         req.body.userDetails.adminId,
-//         req.body.userDetails.organisationId,
-//         mysqlConfigId,
-//         "MySQL",
-//         mysqlDatabase,
-//         tbl,
-//         uuidv4()
-//       ]);
-//       const [assetRes] = await conn.promise().query(
-//         `INSERT INTO mysql_table_asset
-//            (admin_id, org_id, mysql_config_id, platform,
-//             database_name, table_name, asset_uuid)
-//          VALUES ?`,
-//         [assetRows]
-//       );
-//       const firstAssetId = assetRes.insertId;
-
-//       await conn.promise().query(
-//         `INSERT INTO dashboard_and_asset_info
-//            (dashboard_info_id, asset_id, platform,
-//             query_prompt, summary_prompt, graph_prompt)
-//          VALUES (?,?,?,?,?,?)`,
-//         [
-//           dashboardInfoId,
-//           firstAssetId,
-//           "MySQL",
-//           req.body.queryPrompt ?? null,
-//           req.body.summaryPrompt ?? null,
-//           req.body.graphPrompt ?? null
-//         ]
-//       );
-//     }
-
-//     /* =========================================================
-//     E  X  C  E  L
-//     ========================================================= */
-//     else if (dbPlatform === "Excel") {
-//       // ①  ensure a file is actually attached (multer middleware)
-//       const file = req.file;
-//       if (!file) {
-//         await conn.promise().rollback();
-//         return res.status(400).json({ message: "No Excel file uploaded" });
-//       }
-
-//       try {
-//         // ②  upload to S3 ── *unchanged logic*
-//         const fileContent = fs.readFileSync(file.path);
-//         const s3Key = `excel-${file.originalname}-${uuidv4()}`;
-//         const assetUuid = uuidv4();
-
-//         await s3Client.send(
-//           new PutObjectCommand({
-//             Bucket: process.env.S3_BUCKET,
-//             Key: s3Key,
-//             Body: fileContent
-//           })
-//         );
-
-//         await unlink(file.path).catch(() => { });
-
-//         // ③  write to excel_table_asset
-//         const [assetRes] = await conn.promise().query(
-//           `INSERT INTO excel_table_asset
-//          (admin_id, org_id, asset_uuid, s3_key,
-//           platform, table_name, created_at)
-//        VALUES (?,?,?,?,?,?,NOW())`,
-//           [
-//             req.body.userDetails.adminId,
-//             req.body.userDetails.organisationId,
-//             assetUuid,
-//             s3Key,
-//             "Excel",
-//             file.originalname
-//           ]
-//         );
-//         const assetId = assetRes.insertId;
-
-//         // ④  link dashboard ↔ asset
-//         await conn.promise().query(
-//           `INSERT INTO dashboard_and_asset_info
-//          (dashboard_info_id, asset_id, platform,
-//           query_prompt, summary_prompt, graph_prompt)
-//        VALUES (?,?,?,?,?,?)`,
-//           [
-//             dashboardInfoId,
-//             assetId,
-//             "Excel",
-//             req.body.queryPrompt ?? null,
-//             req.body.summaryPrompt ?? null,
-//             req.body.graphPrompt ?? null
-//           ]
-//         );
-//       } catch (exErr) {
-//         await conn.promise().rollback();
-//         // tidy local file if TX fails before unlink
-//         if (file && fs.existsSync(file.path)) {
-//           await unlink(file.path).catch(() => { });
-//         }
-//         console.error("Excel branch error:", exErr);
-//         return res.status(500).json({ message: "Internal Server Error" });
-//       }
-//     }
-
-
-//     await conn.promise().commit();
-//     res.status(201).json({ message: "saved", insertId: dashboardInfoId });
-//   } catch (err) {
-//     console.error("saveDashboardDetails:", err);
-//     await conn.promise().rollback();
-//     res.status(500).send("Internal Server Error");
-//   } finally {
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
-//   }
-// };
-
-
-
-// exports.saveDashboardDetails = async (req, res) => {
-//   const conn =
-//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   try {
-//     /* ───────────────────── DUPLICATE CHECK ───────────────────── */
-//     const [dup] = await conn.promise().query(
-//       `SELECT 1
-//          FROM dashboard_info
-//         WHERE dashboard_embed_id = ?
-//           AND org_id            = ?`,
-//       [req.body.dashboardEmbedId, req.body.userDetails.organisationId]
-//     );
-//     if (dup.length)
-//       return res.status(409).json({ message: "Dashboard already exists" });
-
-//     await conn.promise().beginTransaction();
-
-//     /* ───────────────────── DASHBOARD_INFO ───────────────────── */
-//     const [infoRes] = await conn.promise().query(
-//       `INSERT INTO dashboard_info
-//          (dashboard_name, dashboard_embed_id, org_id, admin_id,
-//           trusted_attribute, dashboard_platform_flag)
-//        VALUES (?,?,?,?,?,?)`,
-//       [
-//         req.body.dashboardName,
-//         req.body.dashboardEmbedId,
-//         req.body.userDetails.organisationId,
-//         req.body.userDetails.adminId,
-//         0,                            // trusted_attribute (DOMO = off)
-//         0                             // DOMO platform flag
-//       ]
-//     );
-//     const dashboardInfoId = infoRes.insertId;
-
-//     const dbPlatform = req.body.databasePlatform;
-
-//     /* ============================================================
-//        S N O W F L A K E
-//     ============================================================ */
-//     if (dbPlatform === "Snowflake") {
-//       const { accountId, warehouse, database, schema } = req.body;
-
-//       /* ---- normalise tables to [{tableName,tableDescription}] ---- */
-//       let tables = [];
-//       if (Array.isArray(req.body.tables) && req.body.tables.length) {
-//         tables = req.body.tables.map((t) =>
-//           typeof t === "string"
-//             ? { tableName: t, tableDescription: "" }
-//             : {
-//                 tableName: t.tableName,
-//                 tableDescription: t.tableDescription || ""
-//               }
-//         );
-//       } else if (req.body.table) {
-//         tables = [{ tableName: req.body.table, tableDescription: "" }];
-//       }
-
-//       if (!accountId || !warehouse || !database || !schema || !tables.length) {
-//         await conn.promise().rollback();
-//         return res
-//           .status(400)
-//           .json({ message: "Missing Snowflake account / warehouse / database / schema / tables" });
-//       }
-
-//       /* ---- locate snowflake_config ---- */
-//       const [cfgRows] = await conn.promise().query(
-//         `SELECT id
-//            FROM snowflake_config
-//           WHERE admin_id  = ?
-//             AND account_id = ?`,
-//         [req.body.userDetails.adminId, accountId]
-//       );
-//       if (!cfgRows.length) {
-//         await conn.promise().rollback();
-//         return res.status(404).json({ message: "Snowflake configuration not found" });
-//       }
-//       const snowflakeConfigId = cfgRows[0].id;
-
-//       /* ---- bulk insert snowflake_table_asset ---- */
-//       const assetRows = tables.map(({ tableName, tableDescription }) => [
-//         req.body.userDetails.adminId,
-//         req.body.userDetails.organisationId,
-//         snowflakeConfigId,
-//         "Snowflake",
-//         warehouse,
-//         database,
-//         schema,
-//         tableName,
-//         tableDescription,
-//         uuidv4()
-//       ]);
-
-//       const [assetRes] = await conn.promise().query(
-//         `INSERT INTO snowflake_table_asset
-//            (admin_id, org_id, snowflake_config_id, platform,
-//             warehouse_name, database_name, schema_name,
-//             table_name, table_description, asset_uuid)
-//          VALUES ?`,
-//         [assetRows]
-//       );
-
-//       /* ---- link ALL asset-ids to dashboard ---- */
-//       const firstId     = assetRes.insertId;
-//       const assetIdsArr = Array.from({ length: assetRes.affectedRows },
-//                                      (_, i) => firstId + i);
-
-//       const linkRows = assetIdsArr.map((assetId) => [
-//         dashboardInfoId,
-//         assetId,
-//         "Snowflake",
-//         req.body.queryPrompt   ?? null,
-//         req.body.summaryPrompt ?? null,
-//         req.body.graphPrompt   ?? null
-//       ]);
-
-//       await conn.promise().query(
-//         `INSERT INTO dashboard_and_asset_info
-//            (dashboard_info_id, asset_id, platform,
-//             query_prompt, summary_prompt, graph_prompt)
-//          VALUES ?`,
-//         [linkRows]
-//       );
-//     }
-
-//     /* ============================================================
-//        M y S Q L
-//     ============================================================ */
-//     else if (dbPlatform === "MySQL") {
-//       const { mysqlConfigId, mysqlDatabase } = req.body;
-
-//       /* ---- normalise tables ---- */
-//       let tables = [];
-//       if (Array.isArray(req.body.tables) && req.body.tables.length) {
-//         tables = req.body.tables.map((t) =>
-//           typeof t === "string"
-//             ? { tableName: t, tableDescription: "" }
-//             : {
-//                 tableName: t.tableName,
-//                 tableDescription: t.tableDescription || ""
-//               }
-//         );
-//       } else if (Array.isArray(req.body.mysqlTables) && req.body.mysqlTables.length) {
-//         tables = req.body.mysqlTables.map((t) =>
-//           typeof t === "string"
-//             ? { tableName: t, tableDescription: "" }
-//             : {
-//                 tableName: t.tableName,
-//                 tableDescription: t.tableDescription || ""
-//               }
-//         );
-//       } else if (req.body.mysqlTable) {
-//         tables = [{ tableName: req.body.mysqlTable, tableDescription: "" }];
-//       }
-
-//       if (!mysqlConfigId || !mysqlDatabase || !tables.length) {
-//         await conn.promise().rollback();
-//         return res
-//           .status(400)
-//           .json({ message: "Missing MySQL config / database / tables" });
-//       }
-
-//       /* ---- ensure mysql_config exists ---- */
-//       const [cfgRows] = await conn.promise().query(
-//         `SELECT id
-//            FROM mysql_config
-//           WHERE admin_id = ?
-//             AND id       = ?`,
-//         [req.body.userDetails.adminId, mysqlConfigId]
-//       );
-//       if (!cfgRows.length) {
-//         await conn.promise().rollback();
-//         return res.status(404).json({ message: "MySQL configuration not found" });
-//       }
-
-//       /* ---- bulk insert mysql_table_asset ---- */
-//       const assetRows = tables.map(({ tableName, tableDescription }) => [
-//         req.body.userDetails.adminId,
-//         req.body.userDetails.organisationId,
-//         mysqlConfigId,
-//         "MySQL",
-//         mysqlDatabase,
-//         tableName,
-//         tableDescription,
-//         uuidv4()
-//       ]);
-
-//       const [assetRes] = await conn.promise().query(
-//         `INSERT INTO mysql_table_asset
-//            (admin_id, org_id, mysql_config_id, platform,
-//             database_name, table_name, table_description, asset_uuid)
-//          VALUES ?`,
-//         [assetRows]
-//       );
-
-//       /* ---- link ALL asset-ids to dashboard ---- */
-//       const firstId     = assetRes.insertId;
-//       const assetIdsArr = Array.from({ length: assetRes.affectedRows },
-//                                      (_, i) => firstId + i);
-
-//       const linkRows = assetIdsArr.map((assetId) => [
-//         dashboardInfoId,
-//         assetId,
-//         "MySQL",
-//         req.body.queryPrompt   ?? null,
-//         req.body.summaryPrompt ?? null,
-//         req.body.graphPrompt   ?? null
-//       ]);
-
-//       await conn.promise().query(
-//         `INSERT INTO dashboard_and_asset_info
-//            (dashboard_info_id, asset_id, platform,
-//             query_prompt, summary_prompt, graph_prompt)
-//          VALUES ?`,
-//         [linkRows]
-//       );
-//     }
-
-//     /* ============================================================
-//        E  X  C  E  L  (unchanged)
-//     ============================================================ */
-//  else if (dbPlatform === "Excel") {
-//       // ①  ensure a file is actually attached (multer middleware)
-//       const file = req.file;
-//       if (!file) {
-//         await conn.promise().rollback();
-//         return res.status(400).json({ message: "No Excel file uploaded" });
-//       }
-
-//       try {
-//         // ②  upload to S3 ── *unchanged logic*
-//         const fileContent = fs.readFileSync(file.path);
-//         const s3Key = `excel-${file.originalname}-${uuidv4()}`;
-//         const assetUuid = uuidv4();
-
-//         await s3Client.send(
-//           new PutObjectCommand({
-//             Bucket: process.env.S3_BUCKET,
-//             Key: s3Key,
-//             Body: fileContent
-//           })
-//         );
-
-//         await unlink(file.path).catch(() => { });
-
-//         // ③  write to excel_table_asset
-//         const [assetRes] = await conn.promise().query(
-//           `INSERT INTO excel_table_asset
-//          (admin_id, org_id, asset_uuid, s3_key,
-//           platform, table_name, created_at)
-//        VALUES (?,?,?,?,?,?,NOW())`,
-//           [
-//             req.body.userDetails.adminId,
-//             req.body.userDetails.organisationId,
-//             assetUuid,
-//             s3Key,
-//             "Excel",
-//             file.originalname
-//           ]
-//         );
-//         const assetId = assetRes.insertId;
-
-//         // ④  link dashboard ↔ asset
-//         await conn.promise().query(
-//           `INSERT INTO dashboard_and_asset_info
-//          (dashboard_info_id, asset_id, platform,
-//           query_prompt, summary_prompt, graph_prompt)
-//        VALUES (?,?,?,?,?,?)`,
-//           [
-//             dashboardInfoId,
-//             assetId,
-//             "Excel",
-//             req.body.queryPrompt ?? null,
-//             req.body.summaryPrompt ?? null,
-//             req.body.graphPrompt ?? null
-//           ]
-//         );
-//       } catch (exErr) {
-//         await conn.promise().rollback();
-//         // tidy local file if TX fails before unlink
-//         if (file && fs.existsSync(file.path)) {
-//           await unlink(file.path).catch(() => { });
-//         }
-//         console.error("Excel branch error:", exErr);
-//         return res.status(500).json({ message: "Internal Server Error" });
-//       }
-//     }
-
-//     /* ───────────────────── COMMIT & RESPOND ───────────────────── */
-//     await conn.promise().commit();
-//     res.status(201).json({ message: "saved", insertId: dashboardInfoId });
-//   } catch (err) {
-//     console.error("saveDashboardDetails:", err);
-//     await conn.promise().rollback();
-//     res.status(500).send("Internal Server Error");
-//   } finally {
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
-//   }
-// };
-
-
-// exports.editDashboard = async (req, res) => {
-//   const dashboardId = req.params.dashboardId;
-
-//   /* ───── unpack body ───── */
-//   const {
-//     /* generic */
-//     dashboardName,
-//     dashboardEmbedId,
-//     isTrustedChecked,
-//     trustedAttributeColumnName,
-//     trustedAttributeValue,
-//     excludeUsers = [],
-
-//     /* prompts */
-//     queryPrompt,
-//     summaryPrompt,
-//     graphPrompt,
-
-//     /* selected DB platform */
-//     databasePlatform,
-
-//     /* ─ Snowflake fields ─ */
-//     accountId,
-//     warehouse,
-//     database,
-//     schema,
-//     table,
-//     tables,
-
-//     /* ─ MySQL fields ─ */
-//     mysqlConfigId,
-//     mysqlDatabase,
-//     mysqlTable,
-//     mysqlTables,
-
-//     /* user context */
-//     userDetails: { adminId, organisationId }
-//   } = req.body;
-
-//   const conn =
-//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   try {
-//     await conn.promise().beginTransaction();
-
-//     /* ────────────────────────────────────────────────────────────────
-//        1. Duplicate embed-ID guard (ORG-SCOPED to mirror insert route)
-//     ──────────────────────────────────────────────────────────────── */
-//     const [dup] = await conn.promise().query(
-//       `SELECT 1
-//          FROM dashboard_info
-//         WHERE dashboard_embed_id = ?
-//           AND org_id            = ?
-//           AND id               <> ?`,
-//       [dashboardEmbedId, organisationId, dashboardId]
-//     );
-//     if (dup.length) {
-//       await conn.promise().rollback();
-//       return res.status(409).json({ message: "Dashboard already exists" });
-//     }
-
-//     /* ────────────────────────────────────────────────────────────────
-//        2. Trusted-attribute info
-//     ──────────────────────────────────────────────────────────────── */
-//     const [trustedRows] = await conn.promise().query(
-//       `SELECT id
-//          FROM trusted_attribute_info
-//         WHERE dashboard_info_id = ?`,
-//       [dashboardId]
-//     );
-
-//     const filterJson = JSON.stringify([
-//       {
-//         column: trustedAttributeColumnName,
-//         operator: "IN",
-//         values: [trustedAttributeValue?.toLowerCase()]
-//       }
-//     ]);
-
-//     let trustedRowId = trustedRows[0]?.id ?? null;
-
-//     if (isTrustedChecked) {
-//       /* upsert row */
-//       if (trustedRowId) {
-//         await conn.promise().query(
-//           `UPDATE trusted_attribute_info
-//               SET filter_info = ?
-//             WHERE id = ?`,
-//           [filterJson, trustedRowId]
-//         );
-//       } else {
-//         const [ins] = await conn.promise().query(
-//           `INSERT INTO trusted_attribute_info
-//              (dashboard_info_id, filter_info)
-//            VALUES (?,?)`,
-//           [dashboardId, filterJson]
-//         );
-//         trustedRowId = ins.insertId;
-//       }
-
-//       /* refresh excluded users */
-//       await conn
-//         .promise()
-//         .query(
-//           `DELETE FROM trusted_attribute_excluded_users WHERE dashboard_id = ?`,
-//           [dashboardId]
-//         );
-
-//       if (excludeUsers.length) {
-//         const exRows = excludeUsers.map((u) => [
-//           trustedRowId,
-//           u.value,
-//           dashboardId
-//         ]);
-//         await conn.promise().query(
-//           `INSERT INTO trusted_attribute_excluded_users
-//              (trusted_row_id, excluded_user_id, dashboard_id)
-//            VALUES ?`,
-//           [exRows]
-//         );
-//       }
-//     } else {
-//       /* remove the lot */
-//       if (trustedRowId) {
-//         await conn
-//           .promise()
-//           .query(`DELETE FROM trusted_attribute_info WHERE id = ?`, [
-//             trustedRowId
-//           ]);
-//       }
-//       await conn
-//         .promise()
-//         .query(
-//           `DELETE FROM trusted_attribute_excluded_users WHERE dashboard_id = ?`,
-//           [dashboardId]
-//         );
-//     }
-
-//     /* ────────────────────────────────────────────────────────────────
-//        3. Update dashboard_info row
-//     ──────────────────────────────────────────────────────────────── */
-//     await conn.promise().query(
-//       `UPDATE dashboard_info
-//           SET dashboard_name     = ? ,
-//               dashboard_embed_id = ? ,
-//               trusted_attribute  = ?
-//         WHERE id = ?`,
-//       [dashboardName, dashboardEmbedId, isTrustedChecked ? 1 : 0, dashboardId]
-//     );
-
-//     /* ────────────────────────────────────────────────────────────────
-//        4. Handle asset tables (platform-specific)
-//     ──────────────────────────────────────────────────────────────── */
-//     let assetId = null;
-
-//     /* =========================  S N O W F L A K E  ========================= */
-//     if (databasePlatform === "Snowflake") {
-//       const tblArr =
-//         Array.isArray(tables) && tables.length ? tables : table ? [table] : [];
-
-//       if (!tblArr.length || !accountId || !warehouse || !database || !schema) {
-//         await conn.promise().rollback();
-//         return res.status(400).json({
-//           message:
-//             "Missing Snowflake account / warehouse / database / schema / table"
-//         });
-//       }
-
-//       /* make sure config exists */
-//       const [cfg] = await conn.promise().query(
-//         `SELECT id
-//            FROM snowflake_config
-//           WHERE admin_id = ? AND account_id = ?`,
-//         [adminId, accountId]
-//       );
-//       if (!cfg.length) {
-//         await conn.promise().rollback();
-//         return res
-//           .status(404)
-//           .json({ message: "Snowflake configuration not found" });
-//       }
-//       const snowflakeConfigId = cfg[0].id;
-
-//       /* get current asset link */
-//       const [assetLink] = await conn.promise().query(
-//         `SELECT asset_id
-//            FROM dashboard_and_asset_info
-//           WHERE dashboard_info_id = ?`,
-//         [dashboardId]
-//       );
-
-//       if (assetLink.length && assetLink[0].asset_id) {
-//         /* ── UPDATE first asset row ─ */
-//         assetId = assetLink[0].asset_id;
-
-//         await conn.promise().query(
-//           `UPDATE snowflake_table_asset
-//               SET snowflake_config_id = ? ,
-//                   platform            = 'Snowflake',
-//                   warehouse_name      = ? ,
-//                   database_name       = ? ,
-//                   schema_name         = ? ,
-//                   table_name          = ? ,
-//                   asset_uuid          = ?
-//             WHERE id = ?`,
-//           [
-//             snowflakeConfigId,
-//             warehouse,
-//             database,
-//             schema,
-//             tblArr[0],
-//             uuidv4(),
-//             assetId
-//           ]
-//         );
-
-//         /* ── delete rows *of this dashboard only* that were removed by the user ─ */
-//         await conn.promise().query(
-//           `DELETE  sa
-//              FROM  snowflake_table_asset sa
-//              JOIN  dashboard_and_asset_info dai ON dai.asset_id = sa.id
-//             WHERE  dai.dashboard_info_id = ?
-//               AND  sa.id <> ?`,
-//           [dashboardId, assetId]
-//         );
-
-//         /* ── insert new extras, if any ─ */
-//         if (tblArr.length > 1) {
-//           const extras = tblArr.slice(1).map((tbl) => [
-//             adminId,
-//             organisationId,
-//             snowflakeConfigId,
-//             "Snowflake",
-//             warehouse,
-//             database,
-//             schema,
-//             tbl,
-//             uuidv4()
-//           ]);
-//           await conn.promise().query(
-//             `INSERT INTO snowflake_table_asset
-//                (admin_id, org_id, snowflake_config_id, platform,
-//                 warehouse_name, database_name, schema_name, table_name, asset_uuid)
-//              VALUES ?`,
-//             [extras]
-//           );
-//         }
-//       } else {
-//         /* ── INSERT brand-new rows ─ */
-//         const rows = tblArr.map((tbl) => [
-//           adminId,
-//           organisationId,
-//           snowflakeConfigId,
-//           "Snowflake",
-//           warehouse,
-//           database,
-//           schema,
-//           tbl,
-//           uuidv4()
-//         ]);
-//         const [ins] = await conn.promise().query(
-//           `INSERT INTO snowflake_table_asset
-//              (admin_id, org_id, snowflake_config_id, platform,
-//               warehouse_name, database_name, schema_name, table_name, asset_uuid)
-//            VALUES ?`,
-//           [rows]
-//         );
-//         assetId = ins.insertId;
-//       }
-//     }
-
-//     /* ===========================  M y S Q L  =========================== */
-//     else if (databasePlatform === "MySQL") {
-//       const tblArr =
-//         Array.isArray(mysqlTables) && mysqlTables.length
-//           ? mysqlTables
-//           : mysqlTable
-//             ? [mysqlTable]
-//             : [];
-
-//       if (!mysqlConfigId || !mysqlDatabase || !tblArr.length) {
-//         await conn.promise().rollback();
-//         return res.status(400).json({
-//           message: "Missing MySQL config / database / table"
-//         });
-//       }
-
-//       /* confirm config row exists */
-//       const [cfg] = await conn.promise().query(
-//         `SELECT id
-//            FROM mysql_config
-//           WHERE admin_id = ? AND id = ?`,
-//         [adminId, mysqlConfigId]
-//       );
-//       if (!cfg.length) {
-//         await conn.promise().rollback();
-//         return res
-//           .status(404)
-//           .json({ message: "MySQL configuration not found" });
-//       }
-
-//       const [assetLink] = await conn.promise().query(
-//         `SELECT asset_id
-//            FROM dashboard_and_asset_info
-//           WHERE dashboard_info_id = ?`,
-//         [dashboardId]
-//       );
-
-//       if (assetLink.length && assetLink[0].asset_id) {
-//         /* ── UPDATE first asset row ─ */
-//         assetId = assetLink[0].asset_id;
-
-//         await conn.promise().query(
-//           `UPDATE mysql_table_asset
-//               SET mysql_config_id = ? ,
-//                   platform        = 'MySQL',
-//                   database_name   = ? ,
-//                   table_name      = ? ,
-//                   asset_uuid      = ?
-//             WHERE id = ?`,
-//           [mysqlConfigId, mysqlDatabase, tblArr[0], uuidv4(), assetId]
-//         );
-
-//         /* ── delete rows *of this dashboard only* that were removed ─ */
-//         await conn.promise().query(
-//           `DELETE  mta
-//              FROM  mysql_table_asset mta
-//              JOIN  dashboard_and_asset_info dai ON dai.asset_id = mta.id
-//             WHERE  dai.dashboard_info_id = ?
-//               AND  mta.id <> ?`,
-//           [dashboardId, assetId]
-//         );
-
-//         /* ── insert extra tables if user added any ─ */
-//         if (tblArr.length > 1) {
-//           const extras = tblArr.slice(1).map((tbl) => [
-//             adminId,
-//             organisationId,
-//             mysqlConfigId,
-//             "MySQL",
-//             mysqlDatabase,
-//             tbl,
-//             uuidv4()
-//           ]);
-//           await conn.promise().query(
-//             `INSERT INTO mysql_table_asset
-//                (admin_id, org_id, mysql_config_id, platform,
-//                 database_name, table_name, asset_uuid)
-//              VALUES ?`,
-//             [extras]
-//           );
-//         }
-//       } else {
-//         /* ── brand-new rows ─ */
-//         const rows = tblArr.map((tbl) => [
-//           adminId,
-//           organisationId,
-//           mysqlConfigId,
-//           "MySQL",
-//           mysqlDatabase,
-//           tbl,
-//           uuidv4()
-//         ]);
-//         const [ins] = await conn.promise().query(
-//           `INSERT INTO mysql_table_asset
-//              (admin_id, org_id, mysql_config_id, platform,
-//               database_name, table_name, asset_uuid)
-//            VALUES ?`,
-//           [rows]
-//         );
-//         assetId = ins.insertId;
-//       }
-//     }
-
-//     /* ────────────────────────────────────────────────────────────────
-//        5. dashboard_and_asset_info link
-//     ──────────────────────────────────────────────────────────────── */
-//     const [linkRows] = await conn.promise().query(
-//       `SELECT id FROM dashboard_and_asset_info
-//         WHERE dashboard_info_id = ?`,
-//       [dashboardId]
-//     );
-
-//     if (linkRows.length) {
-//       await conn.promise().query(
-//         `UPDATE dashboard_and_asset_info
-//             SET asset_id       = ? ,
-//                 platform       = ? ,
-//                 query_prompt   = ? ,
-//                 summary_prompt = ? ,
-//                 graph_prompt   = ?
-//           WHERE dashboard_info_id = ?`,
-//         [
-//           assetId,
-//           databasePlatform,          /* ← NEW */
-//           queryPrompt ?? null,
-//           summaryPrompt ?? null,
-//           graphPrompt ?? null,
-//           dashboardId
-//         ]
-//       );
-//     } else {
-//       await conn.promise().query(
-//         `INSERT INTO dashboard_and_asset_info
-//            (dashboard_info_id, asset_id, platform,
-//             query_prompt, summary_prompt, graph_prompt)
-//          VALUES (?,?,?,?,?,?)`,
-//         [
-//           dashboardId,
-//           assetId,
-//           databasePlatform,          /* ← NEW */
-//           queryPrompt ?? null,
-//           summaryPrompt ?? null,
-//           graphPrompt ?? null
-//         ]
-//       );
-//     }
-
-//     /* ────────────────────────────────────────────────────────────────
-//        6. Commit
-//     ──────────────────────────────────────────────────────────────── */
-//     await conn.promise().commit();
-//     res.status(200).json({ message: "updated" });
-//   } catch (err) {
-//     console.error("editDashboard:", err);
-//     await conn.promise().rollback();
-//     res.status(500).send("Internal Server Error");
-//   } finally {
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
-//   }
-// };
-
-// exports.saveDashboardDetails = async (req, res) => {
-//   const conn =
-//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   try {
-//     /* ────────────────────────── DUPLICATE CHECK ────────────────────────── */
-//     const [dup] = await conn.promise().query(
-//       `SELECT 1 FROM dashboard_info
-//          WHERE dashboard_embed_id = ? AND org_id = ?`,
-//       [req.body.dashboardEmbedId, req.body.userDetails.organisationId]
-//     );
-//     if (dup.length)
-//       return res.status(409).json({ message: "Dashboard already exists" });
-
-//     await conn.promise().beginTransaction();
-
-//     /* ────────────────────────── DASHBOARD_INFO ─────────────────────────── */
-//     const [infoRes] = await conn.promise().query(
-//       `INSERT INTO dashboard_info
-//          (dashboard_name, dashboard_embed_id, org_id, admin_id,
-//           trusted_attribute, dashboard_platform_flag)
-//        VALUES (?,?,?,?,?,?)`,
-//       [
-//         req.body.dashboardName,
-//         req.body.dashboardEmbedId,
-//         req.body.userDetails.organisationId,
-//         req.body.userDetails.adminId,
-//         0,
-//         0                                     /* DOMO flag */
-//       ]
-//     );
-//     const dashboardInfoId = infoRes.insertId;
-
-//     /* choose branch by platform */
-//     const dbPlatform = req.body.databasePlatform;
-
-//     /***********************************************************************
-//      *                      S N O W F L A K E
-//      ***********************************************************************/
-//     if (dbPlatform === "Snowflake") {
-//       const { accountId, warehouse, database, schema } = req.body;
-//       const tables =
-//         Array.isArray(req.body.tables) && req.body.tables.length
-//           ? req.body.tables                       // [{tableName, tableDescription}, …]
-//           : req.body.table
-//             ? [{ tableName: req.body.table, tableDescription: null }]
-//             : [];
-
-//       if (!accountId || !warehouse || !database || !schema || !tables.length) {
-//         await conn.promise().rollback();
-//         return res
-//           .status(400)
-//           .json({ message: "Missing Snowflake account / warehouse / database / schema / table" });
-//       }
-
-//       /* ① locate config row */
-//       const [[cfg]] = await conn.promise().query(
-//         `SELECT id FROM snowflake_config
-//            WHERE admin_id = ? AND account_id = ?`,
-//         [req.body.userDetails.adminId, accountId]
-//       );
-//       if (!cfg) {
-//         await conn.promise().rollback();
-//         return res.status(404).json({ message: "Snowflake configuration not found" });
-//       }
-//       const snowflakeConfigId = cfg.id;
-
-//       /* ② insert asset rows */
-//       const assetRows = tables.map(({ tableName, tableDescription }) => [
-//         req.body.userDetails.adminId,
-//         req.body.userDetails.organisationId,
-//         snowflakeConfigId,
-//         "Snowflake",
-//         warehouse,
-//         database,
-//         schema,
-//         tableName,
-//         tableDescription ?? null,
-//         uuidv4()
-//       ]);
-
-//       const [assetRes] = await conn.promise().query(
-//         `INSERT INTO snowflake_table_asset
-//            (admin_id, org_id, snowflake_config_id, platform,
-//             warehouse_name, database_name, schema_name,
-//             table_name, table_description, asset_uuid)
-//          VALUES ?`,
-//         [assetRows]
-//       );
-
-//       /* ③ collect the generated IDs */
-//       const firstId = assetRes.insertId;
-//       const assetIds = assetRows.map((_, i) => firstId + i);  // [34,35,…]
-//       const assetJSON = JSON.stringify(assetIds);              // "[34,35]"
-
-//       /* ④ single link row */
-//       await conn.promise().query(
-//         `INSERT INTO dashboard_and_asset_info
-//            (dashboard_info_id, asset_id, platform,
-//             query_prompt, summary_prompt, graph_prompt)
-//          VALUES (?,?,?,?,?,?)`,
-//         [
-//           dashboardInfoId,
-//           assetJSON,                 // <-- JSON array
-//           "Snowflake",
-//           req.body.queryPrompt ?? null,
-//           req.body.summaryPrompt ?? null,
-//           req.body.graphPrompt ?? null
-//         ]
-//       );
-//     }
-
-//     /***********************************************************************
-//      *                           M y S Q L
-//      ***********************************************************************/
-//     else if (dbPlatform === "MySQL") {
-//       const { mysqlConfigId, mysqlDatabase, mysqlTables, mysqlTable } = req.body;
-//       const tables =
-//         Array.isArray(mysqlTables) && mysqlTables.length
-//           ? mysqlTables                       // [{tableName, tableDescription}, …]
-//           : mysqlTable
-//             ? [{ tableName: mysqlTable, tableDescription: null }]
-//             : [];
-
-//       if (!mysqlConfigId || !mysqlDatabase || !tables.length) {
-//         await conn.promise().rollback();
-//         return res
-//           .status(400)
-//           .json({ message: "Missing MySQL config / database / table" });
-//       }
-
-//       /* ① verify config */
-//       const [[cfg]] = await conn.promise().query(
-//         `SELECT id FROM mysql_config
-//            WHERE admin_id = ? AND id = ?`,
-//         [req.body.userDetails.adminId, mysqlConfigId]
-//       );
-//       if (!cfg) {
-//         await conn.promise().rollback();
-//         return res.status(404).json({ message: "MySQL configuration not found" });
-//       }
-
-//       /* ② asset rows */
-//       const assetRows = tables.map(({ tableName, tableDescription }) => [
-//         req.body.userDetails.adminId,
-//         req.body.userDetails.organisationId,
-//         mysqlConfigId,
-//         "MySQL",
-//         mysqlDatabase,
-//         tableName,
-//         tableDescription ?? null,
-//         uuidv4()
-//       ]);
-
-//       const [assetRes] = await conn.promise().query(
-//         `INSERT INTO mysql_table_asset
-//            (admin_id, org_id, mysql_config_id, platform,
-//             database_name, table_name, table_description, asset_uuid)
-//          VALUES ?`,
-//         [assetRows]
-//       );
-
-//       const firstId = assetRes.insertId;
-//       const assetIds = assetRows.map((_, i) => firstId + i);
-//       const assetJSON = JSON.stringify(assetIds);
-
-//       /* ③ link row */
-//       await conn.promise().query(
-//         `INSERT INTO dashboard_and_asset_info
-//            (dashboard_info_id, asset_id, platform,
-//             query_prompt, summary_prompt, graph_prompt)
-//          VALUES (?,?,?,?,?,?)`,
-//         [
-//           dashboardInfoId,
-//           assetJSON,
-//           "MySQL",
-//           req.body.queryPrompt ?? null,
-//           req.body.summaryPrompt ?? null,
-//           req.body.graphPrompt ?? null
-//         ]
-//       );
-//     }
-
-//     /***********************************************************************
-//      *                             E X C E L
-//      ***********************************************************************/
-//     else if (dbPlatform === "Excel") {
-//       /* … existing Excel branch is unchanged …
-//          keep `asset_id` as a JSON array with a single element `[123]`      */
-//       const file = req.file;
-//       if (!file) {
-//         await conn.promise().rollback();
-//         return res.status(400).json({ message: "No Excel file uploaded" });
-//       }
-
-//       try {
-//         const fileBuf = fs.readFileSync(file.path);
-//         const s3Key = `excel-${file.originalname}-${uuidv4()}`;
-//         const assetUuid = uuidv4();
-
-//         await s3Client.send(new PutObjectCommand({
-//           Bucket: process.env.S3_BUCKET,
-//           Key: s3Key,
-//           Body: fileBuf
-//         }));
-//         await unlink(file.path).catch(() => { });
-
-//         const [assetRes] = await conn.promise().query(
-//           `INSERT INTO excel_table_asset
-//              (admin_id, org_id, asset_uuid, s3_key,
-//               platform, table_name, created_at)
-//            VALUES (?,?,?,?,?,?,NOW())`,
-//           [
-//             req.body.userDetails.adminId,
-//             req.body.userDetails.organisationId,
-//             assetUuid,
-//             s3Key,
-//             "Excel",
-//             file.originalname
-//           ]
-//         );
-//         const assetJSON = JSON.stringify([assetRes.insertId]);
-
-//         await conn.promise().query(
-//           `INSERT INTO dashboard_and_asset_info
-//              (dashboard_info_id, asset_id, platform,
-//               query_prompt, summary_prompt, graph_prompt)
-//            VALUES (?,?,?,?,?,?)`,
-//           [
-//             dashboardInfoId,
-//             assetJSON,
-//             "Excel",
-//             req.body.queryPrompt ?? null,
-//             req.body.summaryPrompt ?? null,
-//             req.body.graphPrompt ?? null
-//           ]
-//         );
-//       } catch (e) {
-//         await conn.promise().rollback();
-//         if (file && fs.existsSync(file.path)) await unlink(file.path).catch(() => { });
-//         console.error("Excel branch error:", e);
-//         return res.status(500).json({ message: "Internal Server Error" });
-//       }
-//     }
-
-//     /* ─────────────── commit ─────────────── */
-//     await conn.promise().commit();
-//     res.status(201).json({ message: "saved", insertId: dashboardInfoId });
-//   } catch (err) {
-//     console.error("saveDashboardDetails:", err);
-//     await conn.promise().rollback();
-//     res.status(500).send("Internal Server Error");
-//   } finally {
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
-//   }
-// };
 
 exports.saveDashboardDetails = async (req, res) => {
   const conn =
@@ -9889,26 +8657,29 @@ exports.savePowerbiDashboardDetailsWithSingleRole = async (req, res) => {
     databasePlatform = "Snowflake",
 
     /* Snowflake */
-    accountId, warehouse, database, schema, table,
+    accountId, warehouse, database, schema, tables = [],
 
-    /* MySQL */
-    mysqlConfigId, mysqlDatabase, mysqlTable, mysqlTables,
+    /* MySQL    */
+    mysqlConfigId, mysqlDatabase, mysqlTables = [],
+
+    /* asset fast-path */
+    assetIds = [],
 
     queryPrompt, summaryPrompt, graphPrompt,
+    ai_is_enabled = 0,
 
     userDetails: { adminId, organisationId }
   } = req.body;
 
+  const aiFlag = Number(ai_is_enabled ?? 0);          /* tinyint → 0/1 */
   const conn =
     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
 
   try {
-    /* dup-check */
+    /* ── duplicate check ── */
     const [dup] = await conn.promise().query(
-      `SELECT 1
-         FROM dashboard_info
-        WHERE dashboard_embed_id = ?
-          AND org_id            = ?`,
+      `SELECT 1 FROM dashboard_info
+        WHERE dashboard_embed_id = ? AND org_id = ?`,
       [reportId, organisationId]
     );
     if (dup.length)
@@ -9916,7 +8687,7 @@ exports.savePowerbiDashboardDetailsWithSingleRole = async (req, res) => {
 
     await conn.promise().beginTransaction();
 
-    /* 1. dashboard_info */
+    /* 1️⃣  dashboard_info row (platform_flag 1 = Power BI) */
     const [infoRes] = await conn.promise().query(
       `INSERT INTO dashboard_info
          (dashboard_name, dashboard_embed_id, org_id, admin_id,
@@ -9929,80 +8700,115 @@ exports.savePowerbiDashboardDetailsWithSingleRole = async (req, res) => {
     );
     const dashboardInfoId = infoRes.insertId;
 
-    /* 2. asset row */
-    let assetId = null;
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  FAST-PATH ► no AI  and  no DB payload → commit & exit   │
+       ╰──────────────────────────────────────────────────────────╯ */
+    if (
+      aiFlag === 0 &&
+      !databasePlatform &&
+      !Array.isArray(assetIds) &&
+      !req.file
+    ) {
+      await conn.promise().commit();
+      return res
+        .status(201)
+        .json({ message: "saved", insertId: dashboardInfoId });
+    }
 
-    /* ─ Snowflake ─ */
-    if (databasePlatform === "Snowflake") {
-      if (!accountId || !warehouse || !database || !schema || !table) {
+    /* holder for generated asset IDs */
+    let producedAssetIds = [];
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  0️⃣  “Select from configured” (any platform)            │
+       ╰──────────────────────────────────────────────────────────╯ */
+    if (Array.isArray(assetIds) && assetIds.length) {
+      producedAssetIds = assetIds;                /* skip to link row */
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  1️⃣  NEW  S N O W F L A K E                            │
+       ╰──────────────────────────────────────────────────────────╯ */
+    else if (databasePlatform === "Snowflake") {
+      if (!accountId || !warehouse || !database || !schema || !tables.length) {
         await conn.promise().rollback();
         return res.status(400).json({ message: "Missing Snowflake connection info" });
       }
 
-      const [cfg] = await conn.promise().query(
+      /* verify config owned by this admin */
+      const [[cfg]] = await conn.promise().query(
         `SELECT id FROM snowflake_config
           WHERE admin_id = ? AND account_id = ?`,
         [adminId, accountId]
       );
-      if (!cfg.length) {
+      if (!cfg) {
         await conn.promise().rollback();
         return res.status(404).json({ message: "Snowflake configuration not found" });
       }
-      const snowflakeConfigId = cfg[0].id;
 
-      const [assetRes] = await conn.promise().query(
+      /* bulk insert table assets */
+      const assetRows = tables.map(({ tableName, tableDescription }) => [
+        adminId, organisationId, cfg.id, "Snowflake",
+        warehouse, database, schema, tableName,
+        tableDescription ?? null,
+        uuidv4()
+      ]);
+      const [ins] = await conn.promise().query(
         `INSERT INTO snowflake_table_asset
            (admin_id, org_id, snowflake_config_id, platform,
-            warehouse_name, database_name, schema_name, table_name, asset_uuid)
-         VALUES (?,?,?,?,?,?,?,?,?)`,
-        [
-          adminId, organisationId, snowflakeConfigId, "Snowflake",
-          warehouse, database, schema, table, uuidv4()
-        ]
+            warehouse_name, database_name, schema_name,
+            table_name, table_description, asset_uuid)
+         VALUES ?`,
+        [assetRows]
       );
-      assetId = assetRes.insertId;
+      const firstId = ins.insertId;
+      producedAssetIds = assetRows.map((_, i) => firstId + i);
     }
 
-    /* ─ MySQL ─ */
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  2️⃣  NEW  M y S Q L                                     │
+       ╰──────────────────────────────────────────────────────────╯ */
     else if (databasePlatform === "MySQL") {
       const tblArr =
         Array.isArray(mysqlTables) && mysqlTables.length
           ? mysqlTables
-          : mysqlTable ? [mysqlTable] : [];
+          : [];
 
       if (!mysqlConfigId || !mysqlDatabase || !tblArr.length) {
         await conn.promise().rollback();
         return res.status(400).json({ message: "Missing MySQL connection info" });
       }
 
-      const [cfg] = await conn.promise().query(
+      /* verify config */
+      const [[cfg]] = await conn.promise().query(
         `SELECT id FROM mysql_config
           WHERE admin_id = ? AND id = ?`,
         [adminId, mysqlConfigId]
       );
-      if (!cfg.length) {
+      if (!cfg) {
         await conn.promise().rollback();
         return res.status(404).json({ message: "MySQL configuration not found" });
       }
 
-      const [assetRes] = await conn.promise().query(
+      /* bulk insert */
+      const assetRows = tblArr.map(({ tableName, tableDescription }) => [
+        adminId, organisationId, mysqlConfigId, "MySQL",
+        mysqlDatabase, tableName, tableDescription ?? null, uuidv4()
+      ]);
+      const [ins] = await conn.promise().query(
         `INSERT INTO mysql_table_asset
            (admin_id, org_id, mysql_config_id, platform,
-            database_name, table_name, asset_uuid)
-         VALUES (?,?,?,?,?,?,?)`,
-        [
-          adminId, organisationId, mysqlConfigId, "MySQL",
-          mysqlDatabase, tblArr[0], uuidv4()
-        ]
+            database_name, table_name, table_description, asset_uuid)
+         VALUES ?`,
+        [assetRows]
       );
-      assetId = assetRes.insertId;
+      const firstId = ins.insertId;
+      producedAssetIds = assetRows.map((_, i) => firstId + i);
     }
 
-    /* =========================================================
-   E  X  C  E  L
-========================================================= */
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  3️⃣  NEW  E X C E L                                      │
+       ╰──────────────────────────────────────────────────────────╯ */
     else if (databasePlatform === "Excel") {
-      // ①  ensure a file is actually attached (multer middleware)
       const file = req.file;
       if (!file) {
         await conn.promise().rollback();
@@ -10010,8 +8816,7 @@ exports.savePowerbiDashboardDetailsWithSingleRole = async (req, res) => {
       }
 
       try {
-        // ②  upload to S3 ── *unchanged logic*
-        const fileContent = fs.readFileSync(file.path);
+        const buf = fs.readFileSync(file.path);
         const s3Key = `excel-${file.originalname}-${uuidv4()}`;
         const assetUuid = uuidv4();
 
@@ -10019,66 +8824,44 @@ exports.savePowerbiDashboardDetailsWithSingleRole = async (req, res) => {
           new PutObjectCommand({
             Bucket: process.env.S3_BUCKET,
             Key: s3Key,
-            Body: fileContent
+            Body: buf
           })
         );
-
         await unlink(file.path).catch(() => { });
 
-        // ③  write to excel_table_asset
-        const [assetRes] = await conn.promise().query(
+        const [ins] = await conn.promise().query(
           `INSERT INTO excel_table_asset
-         (admin_id, org_id, asset_uuid, s3_key,
-          platform, table_name, created_at)
-       VALUES (?,?,?,?,?,?,NOW())`,
+             (admin_id, org_id, asset_uuid, s3_key,
+              platform, table_name, created_at)
+           VALUES (?,?,?,?,?,?,NOW())`,
           [
-            req.body.userDetails.adminId,
-            req.body.userDetails.organisationId,
-            assetUuid,
-            s3Key,
-            "Excel",
-            file.originalname
+            adminId, organisationId, assetUuid, s3Key,
+            "Excel", file.originalname
           ]
         );
-        // const assetId = assetRes.insertId;
-        assetId = assetRes.insertId
-
-        // ④  link dashboard ↔ asset
-        await conn.promise().query(
-          `INSERT INTO dashboard_and_asset_info
-         (dashboard_info_id, asset_id, platform,
-          query_prompt, summary_prompt, graph_prompt)
-       VALUES (?,?,?,?,?,?)`,
-          [
-            dashboardInfoId,
-            assetId,
-            "Excel",
-            req.body.queryPrompt ?? null,
-            req.body.summaryPrompt ?? null,
-            req.body.graphPrompt ?? null
-          ]
-        );
-      } catch (exErr) {
+        producedAssetIds = [ins.insertId];
+      } catch (ex) {
         await conn.promise().rollback();
-        // tidy local file if TX fails before unlink
-        if (file && fs.existsSync(file.path)) {
-          await unlink(file.path).catch(() => { });
-        }
-        console.error("Excel branch error:", exErr);
+        if (file && fs.existsSync(file.path)) await unlink(file.path).catch(() => { });
+        console.error("Excel upload error:", ex);
         return res.status(500).json({ message: "Internal Server Error" });
       }
     }
 
-
-    /* 3. link row WITH platform */
+    /* 4️⃣  dashboard_and_asset_info link */
     await conn.promise().query(
       `INSERT INTO dashboard_and_asset_info
          (dashboard_info_id, asset_id, platform,
-          query_prompt, summary_prompt, graph_prompt)
-       VALUES (?,?,?,?,?,?)`,
+          query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+       VALUES (?,?,?,?,?,?,?)`,
       [
-        dashboardInfoId, assetId, databasePlatform,
-        queryPrompt ?? null, summaryPrompt ?? null, graphPrompt ?? null
+        dashboardInfoId,
+        JSON.stringify(producedAssetIds),
+        databasePlatform,
+        queryPrompt ?? null,
+        summaryPrompt ?? null,
+        graphPrompt ?? null,
+        aiFlag
       ]
     );
 
@@ -10093,25 +8876,35 @@ exports.savePowerbiDashboardDetailsWithSingleRole = async (req, res) => {
   }
 };
 
+
 exports.savePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
-  const body = JSON.parse(req.body.jsonData);
+  const body = JSON.parse(req.body.jsonData || "{}");
+
   const {
-    dashboardName, reportId, workspaceId,
+    dashboardName,
+    reportId,
+    workspaceId,
+
     databasePlatform = "Snowflake",
 
     /* Snowflake */
-    accountId, warehouse, database, schema, table,
+    accountId, warehouse, database, schema, tables = [],
 
     /* MySQL */
-    mysqlConfigId, mysqlDatabase, mysqlTable, mysqlTables,
+    mysqlConfigId, mysqlDatabase, mysqlTables = [],
 
-    queryPrompt, summaryPrompt, graphPrompt
+    /* asset fast-path */
+    assetIds = [],
+
+    queryPrompt, summaryPrompt, graphPrompt,
+    ai_is_enabled = 0
   } = body;
 
+  const aiFlag = Number(ai_is_enabled ?? 0);
   const adminId = req.body.userDetails.adminId;
   const orgId = req.body.userDetails.organisationId;
 
-  /* Excel (unchanged) */
+  /* Excel file (for role-mapping)  ─ unchanged parsing  */
   let successCount = 0, failCount = 0, sheetJson = [];
   if (req.file) {
     const wb = XLSX.readFile(req.file.path);
@@ -10139,7 +8932,7 @@ exports.savePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
 
     await conn.promise().beginTransaction();
 
-    /* 1. dashboard_info (trusted_attribute = 1) */
+    /* 1️⃣  dashboard_info (trusted_attribute = 1, platform_flag 1) */
     const [infoRes] = await conn.promise().query(
       `INSERT INTO dashboard_info
          (dashboard_name, dashboard_embed_id, org_id, admin_id,
@@ -10152,45 +8945,80 @@ exports.savePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
     );
     const dashboardInfoId = infoRes.insertId;
 
-    /* 2. asset row */
-    let assetId = null;
+    /* 2️⃣  trusted_attribute_info → email column always */
+    const filterJSON = JSON.stringify([
+      { column: "Email", operator: "IN", values: ["*"] }
+    ]);
+    await conn.promise().query(
+      `INSERT INTO trusted_attribute_info
+         (dashboard_info_id, filter_info)
+       VALUES (?,?)`,
+      [dashboardInfoId, filterJSON]
+    );
 
-    if (databasePlatform === "Snowflake") {
-      if (!accountId || !warehouse || !database || !schema || !table) {
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  FAST-PATH  – no AI and no DB payload                   │
+       ╰──────────────────────────────────────────────────────────╯ */
+    if (
+      aiFlag === 0 &&
+      !databasePlatform &&
+      !Array.isArray(assetIds) &&
+      !req.file
+    ) {
+      await conn.promise().commit();
+      return res.status(201).json({ message: "saved", insertId: dashboardInfoId });
+    }
+
+    /* holder for produced IDs */
+    let producedAssetIds = [];
+
+    /* 0️⃣  existing assets */
+    if (Array.isArray(assetIds) && assetIds.length) {
+      producedAssetIds = assetIds;
+    }
+
+    /* 1️⃣  Snowflake */
+    else if (databasePlatform === "Snowflake") {
+      if (!accountId || !warehouse || !database || !schema || !tables.length) {
         await conn.promise().rollback();
         if (req.file) await unlink(req.file.path).catch(() => { });
         return res.status(400).json({ message: "Missing Snowflake connection info" });
       }
-
-      const [cfg] = await conn.promise().query(
+      const [[cfg]] = await conn.promise().query(
         `SELECT id FROM snowflake_config
           WHERE admin_id = ? AND account_id = ?`,
         [adminId, accountId]
       );
-      if (!cfg.length) {
+      if (!cfg) {
         await conn.promise().rollback();
         if (req.file) await unlink(req.file.path).catch(() => { });
         return res.status(404).json({ message: "Snowflake configuration not found" });
       }
-      const snowflakeConfigId = cfg[0].id;
 
-      const [assetRes] = await conn.promise().query(
+      const assetRows = tables.map(({ tableName, tableDescription }) => [
+        adminId, orgId, cfg.id, "Snowflake",
+        warehouse, database, schema, tableName,
+        tableDescription ?? null,
+        uuidv4()
+      ]);
+      const [ins] = await conn.promise().query(
         `INSERT INTO snowflake_table_asset
            (admin_id, org_id, snowflake_config_id, platform,
-            warehouse_name, database_name, schema_name, table_name, asset_uuid)
-         VALUES (?,?,?,?,?,?,?,?,?)`,
-        [
-          adminId, orgId, snowflakeConfigId, "Snowflake",
-          warehouse, database, schema, table, uuidv4()
-        ]
+            warehouse_name, database_name, schema_name,
+            table_name, table_description, asset_uuid)
+         VALUES ?`,
+        [assetRows]
       );
-      assetId = assetRes.insertId;
+      const first = ins.insertId;
+      producedAssetIds = assetRows.map((_, i) => first + i);
     }
+
+    /* 2️⃣  MySQL */
     else if (databasePlatform === "MySQL") {
       const tblArr =
         Array.isArray(mysqlTables) && mysqlTables.length
           ? mysqlTables
-          : mysqlTable ? [mysqlTable] : [];
+          : [];
 
       if (!mysqlConfigId || !mysqlDatabase || !tblArr.length) {
         await conn.promise().rollback();
@@ -10198,124 +9026,96 @@ exports.savePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
         return res.status(400).json({ message: "Missing MySQL connection info" });
       }
 
-      const [cfg] = await conn.promise().query(
+      const [[cfg]] = await conn.promise().query(
         `SELECT id FROM mysql_config
           WHERE admin_id = ? AND id = ?`,
         [adminId, mysqlConfigId]
       );
-      if (!cfg.length) {
+      if (!cfg) {
         await conn.promise().rollback();
         if (req.file) await unlink(req.file.path).catch(() => { });
         return res.status(404).json({ message: "MySQL configuration not found" });
       }
 
-      const [assetRes] = await conn.promise().query(
+      const assetRows = tblArr.map(({ tableName, tableDescription }) => [
+        adminId, orgId, mysqlConfigId, "MySQL",
+        mysqlDatabase, tableName, tableDescription ?? null, uuidv4()
+      ]);
+      const [ins] = await conn.promise().query(
         `INSERT INTO mysql_table_asset
            (admin_id, org_id, mysql_config_id, platform,
-            database_name, table_name, asset_uuid)
-         VALUES (?,?,?,?,?,?,?)`,
-        [
-          adminId, orgId, mysqlConfigId, "MySQL",
-          mysqlDatabase, tblArr[0], uuidv4()
-        ]
+            database_name, table_name, table_description, asset_uuid)
+         VALUES ?`,
+        [assetRows]
       );
-      assetId = assetRes.insertId;
+      const first = ins.insertId;
+      producedAssetIds = assetRows.map((_, i) => first + i);
     }
 
-    /* =========================================================
-   E  X  C  E  L
-========================================================= */
+    /* 3️⃣  Excel  (for role-mapping, same upload) */
     else if (databasePlatform === "Excel") {
-      // ①  ensure a file is actually attached (multer middleware)
       const file = req.file;
       if (!file) {
         await conn.promise().rollback();
         return res.status(400).json({ message: "No Excel file uploaded" });
       }
-
       try {
-        // ②  upload to S3 ── *unchanged logic*
-        const fileContent = fs.readFileSync(file.path);
+        const buf = fs.readFileSync(file.path);
         const s3Key = `excel-${file.originalname}-${uuidv4()}`;
-        const assetUuid = uuidv4();
+        const uuid = uuidv4();
 
         await s3Client.send(
           new PutObjectCommand({
             Bucket: process.env.S3_BUCKET,
             Key: s3Key,
-            Body: fileContent
+            Body: buf
           })
         );
-
         await unlink(file.path).catch(() => { });
 
-        // ③  write to excel_table_asset
-        const [assetRes] = await conn.promise().query(
+        const [ins] = await conn.promise().query(
           `INSERT INTO excel_table_asset
-         (admin_id, org_id, asset_uuid, s3_key,
-          platform, table_name, created_at)
-       VALUES (?,?,?,?,?,?,NOW())`,
-          [
-            req.body.userDetails.adminId,
-            req.body.userDetails.organisationId,
-            assetUuid,
-            s3Key,
-            "Excel",
-            file.originalname
-          ]
+             (admin_id, org_id, asset_uuid, s3_key,
+              platform, table_name, created_at)
+           VALUES (?,?,?,?,?,?,NOW())`,
+          [adminId, orgId, uuid, s3Key, "Excel", file.originalname]
         );
-        // const assetId = assetRes.insertId;
-        assetId = assetRes.insertId
-
-        // ④  link dashboard ↔ asset
-        await conn.promise().query(
-          `INSERT INTO dashboard_and_asset_info
-         (dashboard_info_id, asset_id, platform,
-          query_prompt, summary_prompt, graph_prompt)
-       VALUES (?,?,?,?,?,?)`,
-          [
-            dashboardInfoId,
-            assetId,
-            "Excel",
-            req.body.queryPrompt ?? null,
-            req.body.summaryPrompt ?? null,
-            req.body.graphPrompt ?? null
-          ]
-        );
-      } catch (exErr) {
+        producedAssetIds = [ins.insertId];
+      } catch (ex) {
         await conn.promise().rollback();
-        // tidy local file if TX fails before unlink
-        if (file && fs.existsSync(file.path)) {
-          await unlink(file.path).catch(() => { });
-        }
-        console.error("Excel branch error:", exErr);
+        if (file && fs.existsSync(file.path)) await unlink(file.path).catch(() => { });
+        console.error("Excel branch error:", ex);
         return res.status(500).json({ message: "Internal Server Error" });
       }
     }
 
-
-    /* 3. link row WITH platform */
+    /* 4️⃣  dashboard ↔ asset link */
     await conn.promise().query(
       `INSERT INTO dashboard_and_asset_info
          (dashboard_info_id, asset_id, platform,
-          query_prompt, summary_prompt, graph_prompt)
-       VALUES (?,?,?,?,?,?)`,
+          query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+       VALUES (?,?,?,?,?,?,?)`,
       [
-        dashboardInfoId, assetId, databasePlatform,
-        queryPrompt ?? null, summaryPrompt ?? null, graphPrompt ?? null
+        dashboardInfoId,
+        JSON.stringify(producedAssetIds),
+        databasePlatform,
+        queryPrompt ?? null,
+        summaryPrompt ?? null,
+        graphPrompt ?? null,
+        aiFlag
       ]
     );
 
-    /* 4. role-mapping */
+    /* 5️⃣  insert role mappings (if provided) */
     if (sheetJson.length) {
-      const insertRows = sheetJson.map(r => [dashboardInfoId, r.Email, r.Roles]);
+      const rows = sheetJson.map(r => [dashboardInfoId, r.Email, r.Roles]);
       await conn.promise().query(
         `INSERT INTO powerbi_dashboards_user_roles
            (dashboard_id, user_email, roles)
          VALUES ?`,
-        [insertRows]
+        [rows]
       );
-      successCount = insertRows.length;
+      successCount = rows.length;
     }
 
     await conn.promise().commit();
@@ -10335,29 +9135,502 @@ exports.savePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
   }
 };
 
+
+// exports.editPowerbiDashboard = async (req, res) => {
+//   const dashboardId = req.params.dashboardId;
+//   const {
+//     powerbiDashboardName, reportId, workspaceId, dashboardRole,
+
+//     databasePlatform = "Snowflake",
+
+//     accountId, warehouse, database, schema, table,
+//     mysqlConfigId, mysqlDatabase, mysqlTable,
+
+//     queryPrompt, summaryPrompt, graphPrompt,
+
+//     userDetails: { adminId, organisationId }
+//   } = req.body;
+
+//   const conn =
+//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+
+//   try {
+//     /* dup-check */
+//     const [dup] = await conn.promise().query(
+//       `SELECT 1 FROM dashboard_info
+//         WHERE dashboard_embed_id = ? AND org_id = ? AND id <> ?`,
+//       [reportId, organisationId, dashboardId]
+//     );
+//     if (dup.length)
+//       return res.status(409).json({ message: "Dashboard already exists" });
+
+//     await conn.promise().beginTransaction();
+
+//     /* 1. update info */
+//     await conn.promise().query(
+//       `UPDATE dashboard_info
+//           SET dashboard_name   = ?,
+//               dashboard_embed_id = ?,
+//               workspace_id     = ?,
+//               single_role      = ?
+//         WHERE id = ?`,
+//       [powerbiDashboardName, reportId, workspaceId, dashboardRole, dashboardId]
+//     );
+
+//     /* 2. link */
+//     const [link] = await conn.promise().query(
+//       `SELECT asset_id, platform
+//          FROM dashboard_and_asset_info
+//         WHERE dashboard_info_id = ?`,
+//       [dashboardId]
+//     );
+//     let assetId = link[0]?.asset_id || null;
+//     let currentPlat = link[0]?.platform || null;
+
+//     const replaceAsset = async (newId, newPlat) => {
+//       if (assetId) {
+//         if (currentPlat === "Snowflake")
+//           await conn.promise().query(`DELETE FROM snowflake_table_asset WHERE id = ?`, [assetId]);
+//         else if (currentPlat === "MySQL")
+//           await conn.promise().query(`DELETE FROM mysql_table_asset     WHERE id = ?`, [assetId]);
+//       }
+//       assetId = newId;
+//       currentPlat = newPlat;
+//       await conn.promise().query(
+//         `UPDATE dashboard_and_asset_info
+//             SET asset_id = ?, platform = ?
+//           WHERE dashboard_info_id = ?`,
+//         [assetId, currentPlat, dashboardId]
+//       );
+//     };
+
+//     /* 3. upsert asset */
+//     if (databasePlatform === "Snowflake") {
+//       if (!accountId || !warehouse || !database || !schema || !table) {
+//         await conn.promise().rollback();
+//         return res.status(400).json({ message: "Missing Snowflake connection info" });
+//       }
+
+//       if (assetId && currentPlat === "Snowflake") {
+//         await conn.promise().query(
+//           `UPDATE snowflake_table_asset
+//               SET warehouse_name = ?, database_name = ?, schema_name = ?,
+//                   table_name     = ?
+//             WHERE id = ?`,
+//           [warehouse, database, schema, table, assetId]
+//         );
+//       } else {
+//         const [cfg] = await conn.promise().query(
+//           `SELECT id FROM snowflake_config
+//             WHERE admin_id = ? AND account_id = ?`,
+//           [adminId, accountId]
+//         );
+//         if (!cfg.length) {
+//           await conn.promise().rollback();
+//           return res.status(404).json({ message: "Snowflake configuration not found" });
+//         }
+//         const snowflakeConfigId = cfg[0].id;
+
+//         const [assetRes] = await conn.promise().query(
+//           `INSERT INTO snowflake_table_asset
+//              (admin_id, org_id, snowflake_config_id, platform,
+//               warehouse_name, database_name, schema_name, table_name, asset_uuid)
+//            VALUES (?,?,?,?,?,?,?,?,?)`,
+//           [
+//             adminId, organisationId, snowflakeConfigId, "Snowflake",
+//             warehouse, database, schema, table, uuidv4()
+//           ]
+//         );
+//         await replaceAsset(assetRes.insertId, "Snowflake");
+//       }
+//     }
+
+//     else if (databasePlatform === "MySQL") {
+//       if (!mysqlConfigId || !mysqlDatabase || !mysqlTable) {
+//         await conn.promise().rollback();
+//         return res.status(400).json({ message: "Missing MySQL connection info" });
+//       }
+
+//       if (assetId && currentPlat === "MySQL") {
+//         await conn.promise().query(
+//           `UPDATE mysql_table_asset
+//               SET mysql_config_id = ?, database_name = ?, table_name = ?
+//             WHERE id = ?`,
+//           [mysqlConfigId, mysqlDatabase, mysqlTable, assetId]
+//         );
+//       } else {
+//         const [cfg] = await conn.promise().query(
+//           `SELECT id FROM mysql_config
+//             WHERE admin_id = ? AND id = ?`,
+//           [adminId, mysqlConfigId]
+//         );
+//         if (!cfg.length) {
+//           await conn.promise().rollback();
+//           return res.status(404).json({ message: "MySQL configuration not found" });
+//         }
+
+//         const [assetRes] = await conn.promise().query(
+//           `INSERT INTO mysql_table_asset
+//              (admin_id, org_id, mysql_config_id, platform,
+//               database_name, table_name, asset_uuid)
+//            VALUES (?,?,?,?,?,?,?)`,
+//           [
+//             adminId, organisationId, mysqlConfigId, "MySQL",
+//             mysqlDatabase, mysqlTable, uuidv4()
+//           ]
+//         );
+//         await replaceAsset(assetRes.insertId, "MySQL");
+//       }
+//     }
+
+//     /* 4. prompts */
+//     await conn.promise().query(
+//       `UPDATE dashboard_and_asset_info
+//           SET query_prompt   = ?,
+//               summary_prompt = ?,
+//               graph_prompt   = ?
+//         WHERE dashboard_info_id = ?`,
+//       [queryPrompt ?? null, summaryPrompt ?? null, graphPrompt ?? null, dashboardId]
+//     );
+
+//     await conn.promise().commit();
+//     res.status(200).json({ message: "updated" });
+//   } catch (err) {
+//     console.error("editPowerbiDashboard:", err);
+//     await conn.promise().rollback();
+//     res.status(500).send("Internal Server Error");
+//   } finally {
+//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
+//   }
+// };
+
+
+// exports.updatePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
+//   const dashboardId = req.params.dashboardId;
+//   const body = JSON.parse(req.body.jsonData);
+
+//   const {
+//     /* Power BI */
+//     dashboardName,
+//     reportId,
+//     workspaceId,
+
+//     /* platform selector */
+//     databasePlatform = "Snowflake",
+
+//     /* Snowflake fields */
+//     accountId,
+//     warehouse,
+//     database,
+//     schema,
+//     table,
+
+//     /* MySQL fields */
+//     mysqlConfigId,
+//     mysqlDatabase,
+//     mysqlTable,
+
+//     /* prompts */
+//     queryPrompt,
+//     summaryPrompt,
+//     graphPrompt
+//   } = body;
+
+//   /* Excel file (optional) */
+//   let sheetJson = [];
+//   let successCount = 0;
+//   let failCount = 0;
+//   if (req.file) {
+//     const wb = XLSX.readFile(req.file.path);
+//     sheetJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+//     if (!sheetJson.length) {
+//       await unlink(req.file.path).catch(() => { });
+//       return res.status(400).json({ message: "excel sheet has no data" });
+//     }
+//   }
+
+//   const conn =
+//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+
+//   try {
+//     /* duplicate */
+//     const [dup] = await conn.promise().query(
+//       `SELECT 1
+//          FROM dashboard_info
+//         WHERE dashboard_embed_id = ?
+//           AND org_id            = ?
+//           AND id               <> ?`,
+//       [reportId, req.body.userDetails.organisationId, dashboardId]
+//     );
+//     if (dup.length) {
+//       if (req.file) await unlink(req.file.path).catch(() => { });
+//       return res.status(409).json({ message: "Dashboard already exixts" });
+//     }
+
+//     await conn.promise().beginTransaction();
+
+//     /* 1. dashboard_info */
+//     await conn.promise().query(
+//       `UPDATE dashboard_info
+//           SET dashboard_name   = ?,
+//               dashboard_embed_id = ?,
+//               workspace_id     = ?
+//         WHERE id = ?`,
+//       [dashboardName, reportId, workspaceId, dashboardId]
+//     );
+
+//     /* 2. asset link */
+//     const [link] = await conn.promise().query(
+//       `SELECT asset_id FROM dashboard_and_asset_info
+//         WHERE dashboard_info_id = ?`,
+//       [dashboardId]
+//     );
+//     let assetId = link[0]?.asset_id || null;
+
+//     const replaceAsset = async (newId) => {
+//       if (assetId) {
+//         await conn.promise().query(
+//           `DELETE FROM snowflake_table_asset WHERE id = ?`, [assetId]
+//         ).catch(() => { });
+//         await conn.promise().query(
+//           `DELETE FROM mysql_table_asset WHERE id = ?`, [assetId]
+//         ).catch(() => { });
+//       }
+//       assetId = newId;
+//       await conn.promise().query(
+//         `UPDATE dashboard_and_asset_info
+//             SET asset_id = ?
+//           WHERE dashboard_info_id = ?`,
+//         [assetId, dashboardId]
+//       );
+//     };
+
+//     /* 3. upsert asset */
+//     if (databasePlatform === "Snowflake") {
+//       if (!accountId || !warehouse || !database || !schema || !table) {
+//         await conn.promise().rollback();
+//         if (req.file) await unlink(req.file.path).catch(() => { });
+//         return res.status(400).json({
+//           message:
+//             "Missing Snowflake account / warehouse / database / schema / table"
+//         });
+//       }
+
+//       const [isSnow] = assetId
+//         ? await conn.promise().query(
+//           `SELECT 1 FROM snowflake_table_asset WHERE id = ?`,
+//           [assetId]
+//         )
+//         : [[]];
+
+//       if (isSnow.length) {
+//         await conn.promise().query(
+//           `UPDATE snowflake_table_asset
+//               SET warehouse_name = ?,
+//                   database_name  = ?,
+//                   schema_name    = ?,
+//                   table_name     = ?,
+//                   platform       = 'Snowflake'
+//             WHERE id = ?`,
+//           [warehouse, database, schema, table, assetId]
+//         );
+//       } else {
+//         const [cfg] = await conn.promise().query(
+//           `SELECT id
+//              FROM snowflake_config
+//             WHERE admin_id = ? AND account_id = ?`,
+//           [req.body.userDetails.adminId, accountId]
+//         );
+//         if (!cfg.length) {
+//           await conn.promise().rollback();
+//           if (req.file) await unlink(req.file.path).catch(() => { });
+//           return res
+//             .status(404)
+//             .json({ message: "Snowflake configuration not found" });
+//         }
+//         const snowflakeConfigId = cfg[0].id;
+
+//         const [assetRes] = await conn.promise().query(
+//           `INSERT INTO snowflake_table_asset
+//              (admin_id, org_id, snowflake_config_id, platform,
+//               warehouse_name, database_name, schema_name, table_name, asset_uuid)
+//            VALUES (?,?,?,?,?,?,?,?,?)`,
+//           [
+//             req.body.userDetails.adminId,
+//             req.body.userDetails.organisationId,
+//             snowflakeConfigId,
+//             "Snowflake",
+//             warehouse,
+//             database,
+//             schema,
+//             table,
+//             uuidv4()
+//           ]
+//         );
+//         await replaceAsset(assetRes.insertId);
+//       }
+//     } else if (databasePlatform === "MySQL") {
+//       if (!mysqlConfigId || !mysqlDatabase || !mysqlTable) {
+//         await conn.promise().rollback();
+//         if (req.file) await unlink(req.file.path).catch(() => { });
+//         return res.status(400).json({
+//           message: "Missing MySQL config / database / table"
+//         });
+//       }
+
+//       const [isMy] = assetId
+//         ? await conn.promise().query(
+//           `SELECT 1 FROM mysql_table_asset WHERE id = ?`,
+//           [assetId]
+//         )
+//         : [[]];
+
+//       if (isMy.length) {
+//         await conn.promise().query(
+//           `UPDATE mysql_table_asset
+//               SET mysql_config_id = ?,
+//                   platform        = 'MySQL',
+//                   database_name   = ?,
+//                   table_name      = ?
+//             WHERE id = ?`,
+//           [mysqlConfigId, mysqlDatabase, mysqlTable, assetId]
+//         );
+//       } else {
+//         const [cfg] = await conn.promise().query(
+//           `SELECT id
+//              FROM mysql_config
+//             WHERE admin_id = ? AND id = ?`,
+//           [req.body.userDetails.adminId, mysqlConfigId]
+//         );
+//         if (!cfg.length) {
+//           await conn.promise().rollback();
+//           if (req.file) await unlink(req.file.path).catch(() => { });
+//           return res
+//             .status(404)
+//             .json({ message: "MySQL configuration not found" });
+//         }
+
+//         const [assetRes] = await conn.promise().query(
+//           `INSERT INTO mysql_table_asset
+//              (admin_id, org_id, mysql_config_id, platform,
+//               database_name, table_name, asset_uuid)
+//            VALUES (?,?,?,?,?,?,?)`,
+//           [
+//             req.body.userDetails.adminId,
+//             req.body.userDetails.organisationId,
+//             mysqlConfigId,
+//             "MySQL",
+//             mysqlDatabase,
+//             mysqlTable,
+//             uuidv4()
+//           ]
+//         );
+//         await replaceAsset(assetRes.insertId);
+//       }
+//     }
+
+//     /* 4. prompts */
+//     await conn.promise().query(
+//       `UPDATE dashboard_and_asset_info
+//            SET asset_id = ?, platform = ?
+//          WHERE dashboard_info_id = ?`,
+//       [assetId, newPlat, dashboardId]
+//     );
+
+//     /* 5. re-import roles if file */
+//     if (sheetJson.length) {
+//       await conn.promise().query(
+//         `DELETE FROM powerbi_dashboards_user_roles
+//           WHERE dashboard_id = ?`,
+//         [dashboardId]
+//       );
+
+//       const insertRows = sheetJson.map((row) => [
+//         dashboardId,
+//         row.Email,
+//         row.Roles
+//       ]);
+//       await conn.promise().query(
+//         `INSERT INTO powerbi_dashboards_user_roles
+//            (dashboard_id, user_email, roles)
+//          VALUES ?`,
+//         [insertRows]
+//       );
+//       successCount = insertRows.length;
+//     }
+
+//     await conn.promise().commit();
+//     res.status(200).json({
+//       message: "Dashboard Updated Successfully",
+//       successCount,
+//       failCount
+//     });
+//   } catch (err) {
+//     console.error("updatePowerbiDashboardDetailsWithDynamicRole:", err);
+//     await conn.promise().rollback();
+//     res.status(500).send("Internal Server Error");
+//   } finally {
+//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
+//     if (req.file) await unlink(req.file.path).catch(() => { });
+//   }
+// };
+
 exports.editPowerbiDashboard = async (req, res) => {
   const dashboardId = req.params.dashboardId;
+
+  /* ── unpack body ────────────────────────────────────────────── */
   const {
-    powerbiDashboardName, reportId, workspaceId, dashboardRole,
+    /* basics */
+    powerbiDashboardName,
+    reportId,
+    workspaceId,
+    dashboardRole,
 
-    databasePlatform = "Snowflake",
+    /* AI */
+    ai_is_enabled = 0,
 
-    accountId, warehouse, database, schema, table,
-    mysqlConfigId, mysqlDatabase, mysqlTable,
+    /* data-source selector */
+    databasePlatform = "",   // '' when user kept old platform
+    assetIds = [],                // fast-path from UI
 
-    queryPrompt, summaryPrompt, graphPrompt,
+    /* Snowflake */
+    accountId,
+    warehouse,
+    database,
+    schema,
+    tables = [],
+
+    /* MySQL */
+    mysqlConfigId,
+    mysqlDatabase,
+    mysqlTables = [],
+
+    /* prompts */
+    queryPrompt,
+    summaryPrompt,
+    graphPrompt,
 
     userDetails: { adminId, organisationId }
   } = req.body;
+
+  const aiFlag = Number(ai_is_enabled ?? 0);
+
+  /* helper – safe JSON parse */
+  const safeParse = (x) => {
+    try { return Array.isArray(x) ? x : JSON.parse(x); } catch { return []; }
+  };
 
   const conn =
     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
 
   try {
-    /* dup-check */
+    /* ── duplicate embed-ID check ─────────────────────────────── */
     const [dup] = await conn.promise().query(
-      `SELECT 1 FROM dashboard_info
-        WHERE dashboard_embed_id = ? AND org_id = ? AND id <> ?`,
+      `SELECT 1
+         FROM dashboard_info
+        WHERE dashboard_embed_id = ?
+          AND org_id            = ?
+          AND id               <> ?`,
       [reportId, organisationId, dashboardId]
     );
     if (dup.length)
@@ -10365,132 +9638,266 @@ exports.editPowerbiDashboard = async (req, res) => {
 
     await conn.promise().beginTransaction();
 
-    /* 1. update info */
+    /* ── 1. update dashboard_info basics ──────────────────────── */
     await conn.promise().query(
       `UPDATE dashboard_info
-          SET dashboard_name   = ?,
-              dashboard_embed_id = ?,
-              workspace_id     = ?,
-              single_role      = ?
+          SET dashboard_name     = ? ,
+              dashboard_embed_id = ? ,
+              workspace_id       = ? ,
+              single_role        = ?
         WHERE id = ?`,
-      [powerbiDashboardName, reportId, workspaceId, dashboardRole, dashboardId]
+      [
+        powerbiDashboardName,
+        reportId,
+        workspaceId,
+        dashboardRole,
+        dashboardId
+      ]
     );
 
-    /* 2. link */
-    const [link] = await conn.promise().query(
-      `SELECT asset_id, platform
+    /* ── 2. fetch link row + current asset list ──────────────── */
+    const [linkRows] = await conn.promise().query(
+      `SELECT id, asset_id, platform, is_ai_enabled
          FROM dashboard_and_asset_info
         WHERE dashboard_info_id = ?`,
       [dashboardId]
     );
-    let assetId = link[0]?.asset_id || null;
-    let currentPlat = link[0]?.platform || null;
+    const linkRowId = linkRows[0]?.id ?? null;
+    const oldPlat = linkRows[0]?.platform ?? null;
+    const oldAssetArr = safeParse(linkRows[0]?.asset_id) || [];
 
-    const replaceAsset = async (newId, newPlat) => {
-      if (assetId) {
-        if (currentPlat === "Snowflake")
-          await conn.promise().query(`DELETE FROM snowflake_table_asset WHERE id = ?`, [assetId]);
-        else if (currentPlat === "MySQL")
-          await conn.promise().query(`DELETE FROM mysql_table_asset     WHERE id = ?`, [assetId]);
-      }
-      assetId = newId;
-      currentPlat = newPlat;
-      await conn.promise().query(
-        `UPDATE dashboard_and_asset_info
-            SET asset_id = ?, platform = ?
-          WHERE dashboard_info_id = ?`,
-        [assetId, currentPlat, dashboardId]
-      );
-    };
-
-    /* 3. upsert asset */
-    if (databasePlatform === "Snowflake") {
-      if (!accountId || !warehouse || !database || !schema || !table) {
-        await conn.promise().rollback();
-        return res.status(400).json({ message: "Missing Snowflake connection info" });
-      }
-
-      if (assetId && currentPlat === "Snowflake") {
+    /* ── 3. AI toggle OFF → only flip flag & exit ─────────────── */
+    if (aiFlag === 0) {
+      if (linkRowId) {
         await conn.promise().query(
-          `UPDATE snowflake_table_asset
-              SET warehouse_name = ?, database_name = ?, schema_name = ?,
-                  table_name     = ?
+          `UPDATE dashboard_and_asset_info
+              SET is_ai_enabled = 0
             WHERE id = ?`,
-          [warehouse, database, schema, table, assetId]
+          [linkRowId]
         );
-      } else {
-        const [cfg] = await conn.promise().query(
-          `SELECT id FROM snowflake_config
-            WHERE admin_id = ? AND account_id = ?`,
-          [adminId, accountId]
-        );
-        if (!cfg.length) {
-          await conn.promise().rollback();
-          return res.status(404).json({ message: "Snowflake configuration not found" });
-        }
-        const snowflakeConfigId = cfg[0].id;
-
-        const [assetRes] = await conn.promise().query(
-          `INSERT INTO snowflake_table_asset
-             (admin_id, org_id, snowflake_config_id, platform,
-              warehouse_name, database_name, schema_name, table_name, asset_uuid)
-           VALUES (?,?,?,?,?,?,?,?,?)`,
-          [
-            adminId, organisationId, snowflakeConfigId, "Snowflake",
-            warehouse, database, schema, table, uuidv4()
-          ]
-        );
-        await replaceAsset(assetRes.insertId, "Snowflake");
       }
+      await conn.promise().commit();
+      return res.status(200).json({ message: "updated" });
     }
 
+    /* 🆕 holder for final asset list */
+    let newAssetArr = [];
+
+    /* ╭────────────────────────────────────────────────────────╮
+       │  0️⃣  “existing assets” fast-path                     │
+       ╰────────────────────────────────────────────────────────╯ */
+    if (Array.isArray(assetIds) && assetIds.length) {
+      newAssetArr = assetIds;
+    }
+
+    /* ╭────────────────────────────────────────────────────────╮
+       │  1️⃣  S N O W F L A K E                               │
+       ╰────────────────────────────────────────────────────────╯ */
+    else if (databasePlatform === "Snowflake") {
+      const tblArr = Array.isArray(tables) && tables.length
+        ? tables
+        : [];
+
+      if (!accountId || !warehouse || !database || !schema || !tblArr.length) {
+        await conn.promise().rollback();
+        return res.status(400).json({
+          message: "Missing Snowflake account / warehouse / database / schema / table"
+        });
+      }
+
+      /* verify config */
+      const [[cfg]] = await conn.promise().query(
+        `SELECT id FROM snowflake_config
+          WHERE admin_id = ? AND account_id = ?`,
+        [adminId, accountId]
+      );
+      if (!cfg) {
+        await conn.promise().rollback();
+        return res.status(404).json({ message: "Snowflake configuration not found" });
+      }
+      const snowflakeConfigId = cfg.id;
+
+      /* fetch existing asset rows */
+      const [existRows] = oldAssetArr.length
+        ? await conn.promise().query(
+          `SELECT id, table_name
+             FROM snowflake_table_asset
+            WHERE id IN (?)`,
+          [oldAssetArr]
+        )
+        : [[]];
+      const existMap = new Map(existRows.map(r => [r.table_name, r]));
+
+      for (const t of tblArr) {
+        const existing = existMap.get(t.tableName);
+        if (existing) {
+          /* UPDATE */
+          await conn.promise().query(
+            `UPDATE snowflake_table_asset
+                SET snowflake_config_id = ? ,
+                    warehouse_name      = ? ,
+                    database_name       = ? ,
+                    schema_name         = ? ,
+                    table_description   = ?
+              WHERE id = ?`,
+            [
+              snowflakeConfigId,
+              warehouse,
+              database,
+              schema,
+              t.tableDescription || "",
+              existing.id
+            ]
+          );
+          newAssetArr.push(existing.id);
+          existMap.delete(t.tableName);
+        } else {
+          /* INSERT */
+          const [ins] = await conn.promise().query(
+            `INSERT INTO snowflake_table_asset
+               (admin_id, org_id, snowflake_config_id, platform,
+                warehouse_name, database_name, schema_name,
+                table_name, table_description, asset_uuid)
+             VALUES (?,?,?,?,?,?,?,?,?,?)`,
+            [
+              adminId,
+              organisationId,
+              snowflakeConfigId,
+              "Snowflake",
+              warehouse,
+              database,
+              schema,
+              t.tableName,
+              t.tableDescription || "",
+              uuidv4()
+            ]
+          );
+          newAssetArr.push(ins.insertId);
+        }
+      }
+
+      /* delete removed tables */
+      const toDel = Array.from(existMap.values()).map(r => r.id);
+      if (toDel.length)
+        await conn.promise().query(`DELETE FROM snowflake_table_asset WHERE id IN (?)`, [toDel]);
+    }
+
+    /* ╭────────────────────────────────────────────────────────╮
+       │  2️⃣  M y S Q L                                        │
+       ╰────────────────────────────────────────────────────────╯ */
     else if (databasePlatform === "MySQL") {
-      if (!mysqlConfigId || !mysqlDatabase || !mysqlTable) {
+      const tblArr =
+        Array.isArray(mysqlTables) && mysqlTables.length
+          ? mysqlTables
+          : [];
+
+      if (!mysqlConfigId || !mysqlDatabase || !tblArr.length) {
         await conn.promise().rollback();
         return res.status(400).json({ message: "Missing MySQL connection info" });
       }
 
-      if (assetId && currentPlat === "MySQL") {
-        await conn.promise().query(
-          `UPDATE mysql_table_asset
-              SET mysql_config_id = ?, database_name = ?, table_name = ?
-            WHERE id = ?`,
-          [mysqlConfigId, mysqlDatabase, mysqlTable, assetId]
-        );
-      } else {
-        const [cfg] = await conn.promise().query(
-          `SELECT id FROM mysql_config
-            WHERE admin_id = ? AND id = ?`,
-          [adminId, mysqlConfigId]
-        );
-        if (!cfg.length) {
-          await conn.promise().rollback();
-          return res.status(404).json({ message: "MySQL configuration not found" });
-        }
-
-        const [assetRes] = await conn.promise().query(
-          `INSERT INTO mysql_table_asset
-             (admin_id, org_id, mysql_config_id, platform,
-              database_name, table_name, asset_uuid)
-           VALUES (?,?,?,?,?,?,?)`,
-          [
-            adminId, organisationId, mysqlConfigId, "MySQL",
-            mysqlDatabase, mysqlTable, uuidv4()
-          ]
-        );
-        await replaceAsset(assetRes.insertId, "MySQL");
+      /* verify config */
+      const [[cfg]] = await conn.promise().query(
+        `SELECT id FROM mysql_config
+          WHERE admin_id = ? AND id = ?`,
+        [adminId, mysqlConfigId]
+      );
+      if (!cfg) {
+        await conn.promise().rollback();
+        return res.status(404).json({ message: "MySQL configuration not found" });
       }
+
+      /* fetch existing */
+      const [existRows] = oldAssetArr.length
+        ? await conn.promise().query(
+          `SELECT id, table_name
+             FROM mysql_table_asset
+            WHERE id IN (?)`,
+          [oldAssetArr]
+        )
+        : [[]];
+      const existMap = new Map(existRows.map(r => [r.table_name, r]));
+
+      for (const t of tblArr) {
+        const existing = existMap.get(t.tableName);
+        if (existing) {
+          await conn.promise().query(
+            `UPDATE mysql_table_asset
+                SET mysql_config_id  = ? ,
+                    database_name    = ? ,
+                    table_description= ? ,
+                    platform         = 'MySQL'
+              WHERE id = ?`,
+            [mysqlConfigId, mysqlDatabase, t.tableDescription || "", existing.id]
+          );
+          newAssetArr.push(existing.id);
+          existMap.delete(t.tableName);
+        } else {
+          const [ins] = await conn.promise().query(
+            `INSERT INTO mysql_table_asset
+               (admin_id, org_id, mysql_config_id, platform,
+                database_name, table_name, table_description, asset_uuid)
+             VALUES (?,?,?,?,?,?,?,?)`,
+            [
+              adminId,
+              organisationId,
+              mysqlConfigId,
+              "MySQL",
+              mysqlDatabase,
+              t.tableName,
+              t.tableDescription || "",
+              uuidv4()
+            ]
+          );
+          newAssetArr.push(ins.insertId);
+        }
+      }
+
+      const toDel = Array.from(existMap.values()).map(r => r.id);
+      if (toDel.length)
+        await conn.promise().query(`DELETE FROM mysql_table_asset WHERE id IN (?)`, [toDel]);
     }
 
-    /* 4. prompts */
-    await conn.promise().query(
-      `UPDATE dashboard_and_asset_info
-          SET query_prompt   = ?,
-              summary_prompt = ?,
-              graph_prompt   = ?
-        WHERE dashboard_info_id = ?`,
-      [queryPrompt ?? null, summaryPrompt ?? null, graphPrompt ?? null, dashboardId]
-    );
+    /* ╭────────────────────────────────────────────────────────╮
+       │  3️⃣  update / insert link row                         │
+       ╰────────────────────────────────────────────────────────╯ */
+    const assetJson = JSON.stringify(newAssetArr);
+
+    if (linkRowId) {
+      await conn.promise().query(
+        `UPDATE dashboard_and_asset_info
+            SET asset_id       = ? ,
+                platform       = ? ,
+                query_prompt   = ? ,
+                summary_prompt = ? ,
+                graph_prompt   = ? ,
+                is_ai_enabled  = 1
+          WHERE id = ?`,
+        [
+          assetJson,
+          databasePlatform,
+          queryPrompt ?? null,
+          summaryPrompt ?? null,
+          graphPrompt ?? null,
+          linkRowId
+        ]
+      );
+    } else {
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,1)`,
+        [
+          dashboardId,
+          assetJson,
+          databasePlatform,
+          queryPrompt ?? null,
+          summaryPrompt ?? null,
+          graphPrompt ?? null
+        ]
+      );
+    }
 
     await conn.promise().commit();
     res.status(200).json({ message: "updated" });
@@ -10503,42 +9910,11 @@ exports.editPowerbiDashboard = async (req, res) => {
   }
 };
 
-
 exports.updatePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
   const dashboardId = req.params.dashboardId;
-  const body = JSON.parse(req.body.jsonData);
 
-  const {
-    /* Power BI */
-    dashboardName,
-    reportId,
-    workspaceId,
-
-    /* platform selector */
-    databasePlatform = "Snowflake",
-
-    /* Snowflake fields */
-    accountId,
-    warehouse,
-    database,
-    schema,
-    table,
-
-    /* MySQL fields */
-    mysqlConfigId,
-    mysqlDatabase,
-    mysqlTable,
-
-    /* prompts */
-    queryPrompt,
-    summaryPrompt,
-    graphPrompt
-  } = body;
-
-  /* Excel file (optional) */
-  let sheetJson = [];
-  let successCount = 0;
-  let failCount = 0;
+  /* excel file (optional role mapping) */
+  let sheetJson = [], successCount = 0, failCount = 0;
   if (req.file) {
     const wb = XLSX.readFile(req.file.path);
     sheetJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
@@ -10548,18 +9924,44 @@ exports.updatePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
     }
   }
 
+  const body = JSON.parse(req.body.jsonData || "{}");
+  const {
+    dashboardName,
+    reportId,
+    workspaceId,
+
+    ai_is_enabled = 1,
+
+    databasePlatform = "",
+    assetIds = [],
+
+    /* Snowflake */
+    accountId, warehouse, database, schema, tables = [],
+
+    /* MySQL */
+    mysqlConfigId, mysqlDatabase, mysqlTables = [],
+
+    queryPrompt, summaryPrompt, graphPrompt
+  } = body;
+
+  const aiFlag = Number(ai_is_enabled ?? 0);
+  const safeParse = (x) => { try { return Array.isArray(x) ? x : JSON.parse(x); } catch { return []; } };
+
+  const adminId = req.body.userDetails.adminId;
+  const orgId = req.body.userDetails.organisationId;
+
   const conn =
     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
 
   try {
-    /* duplicate */
+    /* duplicate embedId guard */
     const [dup] = await conn.promise().query(
       `SELECT 1
          FROM dashboard_info
         WHERE dashboard_embed_id = ?
           AND org_id            = ?
           AND id               <> ?`,
-      [reportId, req.body.userDetails.organisationId, dashboardId]
+      [reportId, orgId, dashboardId]
     );
     if (dup.length) {
       if (req.file) await unlink(req.file.path).catch(() => { });
@@ -10568,194 +9970,243 @@ exports.updatePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
 
     await conn.promise().beginTransaction();
 
-    /* 1. dashboard_info */
+    /* 1. update dashboard_info basics (TA already =1) */
     await conn.promise().query(
       `UPDATE dashboard_info
-          SET dashboard_name   = ?,
-              dashboard_embed_id = ?,
-              workspace_id     = ?
+          SET dashboard_name     = ? ,
+              dashboard_embed_id = ? ,
+              workspace_id       = ?
         WHERE id = ?`,
       [dashboardName, reportId, workspaceId, dashboardId]
     );
 
-    /* 2. asset link */
-    const [link] = await conn.promise().query(
-      `SELECT asset_id FROM dashboard_and_asset_info
+    /* 2. get current link */
+    const [linkRows] = await conn.promise().query(
+      `SELECT id, asset_id, platform, is_ai_enabled
+         FROM dashboard_and_asset_info
         WHERE dashboard_info_id = ?`,
       [dashboardId]
     );
-    let assetId = link[0]?.asset_id || null;
+    const linkRowId = linkRows[0]?.id ?? null;
+    const oldAssetArr = safeParse(linkRows[0]?.asset_id) || [];
 
-    const replaceAsset = async (newId) => {
-      if (assetId) {
+    /* ── AI OFF branch ───────────────────────────────────────── */
+    if (aiFlag === 0) {
+      if (linkRowId) {
         await conn.promise().query(
-          `DELETE FROM snowflake_table_asset WHERE id = ?`, [assetId]
-        ).catch(() => { });
-        await conn.promise().query(
-          `DELETE FROM mysql_table_asset WHERE id = ?`, [assetId]
-        ).catch(() => { });
-      }
-      assetId = newId;
-      await conn.promise().query(
-        `UPDATE dashboard_and_asset_info
-            SET asset_id = ?
-          WHERE dashboard_info_id = ?`,
-        [assetId, dashboardId]
-      );
-    };
-
-    /* 3. upsert asset */
-    if (databasePlatform === "Snowflake") {
-      if (!accountId || !warehouse || !database || !schema || !table) {
-        await conn.promise().rollback();
-        if (req.file) await unlink(req.file.path).catch(() => { });
-        return res.status(400).json({
-          message:
-            "Missing Snowflake account / warehouse / database / schema / table"
-        });
-      }
-
-      const [isSnow] = assetId
-        ? await conn.promise().query(
-          `SELECT 1 FROM snowflake_table_asset WHERE id = ?`,
-          [assetId]
-        )
-        : [[]];
-
-      if (isSnow.length) {
-        await conn.promise().query(
-          `UPDATE snowflake_table_asset
-              SET warehouse_name = ?,
-                  database_name  = ?,
-                  schema_name    = ?,
-                  table_name     = ?,
-                  platform       = 'Snowflake'
+          `UPDATE dashboard_and_asset_info
+              SET is_ai_enabled = 0
             WHERE id = ?`,
-          [warehouse, database, schema, table, assetId]
+          [linkRowId]
         );
-      } else {
-        const [cfg] = await conn.promise().query(
-          `SELECT id
-             FROM snowflake_config
+      }
+      /* keep any role-mapping update below */
+    }
+
+    /* else update assets/prompts… */
+    let newAssetArr = [];
+
+    if (aiFlag === 1) {
+      /* 0. existing assets */
+      if (Array.isArray(assetIds) && assetIds.length) {
+        newAssetArr = assetIds;
+      }
+
+      /* 1. Snowflake */
+      else if (databasePlatform === "Snowflake") {
+        const tblArr = Array.isArray(tables) && tables.length ? tables : [];
+
+        if (!accountId || !warehouse || !database || !schema || !tblArr.length) {
+          await conn.promise().rollback();
+          if (req.file) await unlink(req.file.path).catch(() => { });
+          return res.status(400).json({ message: "Missing Snowflake connection info" });
+        }
+
+        const [[cfg]] = await conn.promise().query(
+          `SELECT id FROM snowflake_config
             WHERE admin_id = ? AND account_id = ?`,
-          [req.body.userDetails.adminId, accountId]
+          [adminId, accountId]
         );
-        if (!cfg.length) {
+        if (!cfg) {
           await conn.promise().rollback();
           if (req.file) await unlink(req.file.path).catch(() => { });
-          return res
-            .status(404)
-            .json({ message: "Snowflake configuration not found" });
+          return res.status(404).json({ message: "Snowflake configuration not found" });
         }
-        const snowflakeConfigId = cfg[0].id;
+        const snowflakeConfigId = cfg.id;
 
-        const [assetRes] = await conn.promise().query(
-          `INSERT INTO snowflake_table_asset
-             (admin_id, org_id, snowflake_config_id, platform,
-              warehouse_name, database_name, schema_name, table_name, asset_uuid)
-           VALUES (?,?,?,?,?,?,?,?,?)`,
-          [
-            req.body.userDetails.adminId,
-            req.body.userDetails.organisationId,
-            snowflakeConfigId,
-            "Snowflake",
-            warehouse,
-            database,
-            schema,
-            table,
-            uuidv4()
-          ]
+        const [existRows] = oldAssetArr.length
+          ? await conn.promise().query(
+            `SELECT id, table_name
+               FROM snowflake_table_asset
+              WHERE id IN (?)`,
+            [oldAssetArr]
+          )
+          : [[]];
+        const existMap = new Map(existRows.map(r => [r.table_name, r]));
+
+        for (const t of tblArr) {
+          const ex = existMap.get(t.tableName);
+          if (ex) {
+            await conn.promise().query(
+              `UPDATE snowflake_table_asset
+                  SET snowflake_config_id = ? ,
+                      warehouse_name      = ? ,
+                      database_name       = ? ,
+                      schema_name         = ? ,
+                      table_description   = ?
+                WHERE id = ?`,
+              [
+                snowflakeConfigId,
+                warehouse,
+                database,
+                schema,
+                t.tableDescription || "",
+                ex.id
+              ]
+            );
+            newAssetArr.push(ex.id);
+            existMap.delete(t.tableName);
+          } else {
+            const [ins] = await conn.promise().query(
+              `INSERT INTO snowflake_table_asset
+                 (admin_id, org_id, snowflake_config_id, platform,
+                  warehouse_name, database_name, schema_name,
+                  table_name, table_description, asset_uuid)
+               VALUES (?,?,?,?,?,?,?,?,?,?)`,
+              [
+                adminId, orgId,
+                snowflakeConfigId, "Snowflake",
+                warehouse, database, schema,
+                t.tableName, t.tableDescription || "", uuidv4()
+              ]
+            );
+            newAssetArr.push(ins.insertId);
+          }
+        }
+        const del = Array.from(existMap.values()).map(r => r.id);
+        if (del.length)
+          await conn.promise().query(`DELETE FROM snowflake_table_asset WHERE id IN (?)`, [del]);
+      }
+
+      /* 2. MySQL */
+      else if (databasePlatform === "MySQL") {
+        const tblArr = Array.isArray(mysqlTables) && mysqlTables.length ? mysqlTables : [];
+
+        if (!mysqlConfigId || !mysqlDatabase || !tblArr.length) {
+          await conn.promise().rollback();
+          if (req.file) await unlink(req.file.path).catch(() => { });
+          return res.status(400).json({ message: "Missing MySQL connection info" });
+        }
+
+        const [[cfg]] = await conn.promise().query(
+          `SELECT id FROM mysql_config
+            WHERE admin_id = ? AND id = ?`,
+          [adminId, mysqlConfigId]
         );
-        await replaceAsset(assetRes.insertId);
-      }
-    } else if (databasePlatform === "MySQL") {
-      if (!mysqlConfigId || !mysqlDatabase || !mysqlTable) {
-        await conn.promise().rollback();
-        if (req.file) await unlink(req.file.path).catch(() => { });
-        return res.status(400).json({
-          message: "Missing MySQL config / database / table"
-        });
+        if (!cfg) {
+          await conn.promise().rollback();
+          if (req.file) await unlink(req.file.path).catch(() => { });
+          return res.status(404).json({ message: "MySQL configuration not found" });
+        }
+
+        const [existRows] = oldAssetArr.length
+          ? await conn.promise().query(
+            `SELECT id, table_name
+               FROM mysql_table_asset
+              WHERE id IN (?)`,
+            [oldAssetArr]
+          )
+          : [[]];
+        const existMap = new Map(existRows.map(r => [r.table_name, r]));
+
+        for (const t of tblArr) {
+          const ex = existMap.get(t.tableName);
+          if (ex) {
+            await conn.promise().query(
+              `UPDATE mysql_table_asset
+                  SET mysql_config_id  = ? ,
+                      database_name    = ? ,
+                      table_description= ? ,
+                      platform         = 'MySQL'
+                WHERE id = ?`,
+              [mysqlConfigId, mysqlDatabase, t.tableDescription || "", ex.id]
+            );
+            newAssetArr.push(ex.id);
+            existMap.delete(t.tableName);
+          } else {
+            const [ins] = await conn.promise().query(
+              `INSERT INTO mysql_table_asset
+                 (admin_id, org_id, mysql_config_id, platform,
+                  database_name, table_name, table_description, asset_uuid)
+               VALUES (?,?,?,?,?,?,?,?)`,
+              [
+                adminId, orgId, mysqlConfigId, "MySQL",
+                mysqlDatabase, t.tableName, t.tableDescription || "", uuidv4()
+              ]
+            );
+            newAssetArr.push(ins.insertId);
+          }
+        }
+        const del = Array.from(existMap.values()).map(r => r.id);
+        if (del.length)
+          await conn.promise().query(`DELETE FROM mysql_table_asset WHERE id IN (?)`, [del]);
       }
 
-      const [isMy] = assetId
-        ? await conn.promise().query(
-          `SELECT 1 FROM mysql_table_asset WHERE id = ?`,
-          [assetId]
-        )
-        : [[]];
+      /* 3. link-row upsert */
+      const assetJSON = JSON.stringify(newAssetArr);
 
-      if (isMy.length) {
+      if (linkRowId) {
         await conn.promise().query(
-          `UPDATE mysql_table_asset
-              SET mysql_config_id = ?,
-                  platform        = 'MySQL',
-                  database_name   = ?,
-                  table_name      = ?
+          `UPDATE dashboard_and_asset_info
+              SET asset_id       = ? ,
+                  platform       = ? ,
+                  query_prompt   = ? ,
+                  summary_prompt = ? ,
+                  graph_prompt   = ? ,
+                  is_ai_enabled  = 1
             WHERE id = ?`,
-          [mysqlConfigId, mysqlDatabase, mysqlTable, assetId]
+          [
+            assetJSON,
+            databasePlatform,
+            queryPrompt ?? null,
+            summaryPrompt ?? null,
+            graphPrompt ?? null,
+            linkRowId
+          ]
         );
       } else {
-        const [cfg] = await conn.promise().query(
-          `SELECT id
-             FROM mysql_config
-            WHERE admin_id = ? AND id = ?`,
-          [req.body.userDetails.adminId, mysqlConfigId]
-        );
-        if (!cfg.length) {
-          await conn.promise().rollback();
-          if (req.file) await unlink(req.file.path).catch(() => { });
-          return res
-            .status(404)
-            .json({ message: "MySQL configuration not found" });
-        }
-
-        const [assetRes] = await conn.promise().query(
-          `INSERT INTO mysql_table_asset
-             (admin_id, org_id, mysql_config_id, platform,
-              database_name, table_name, asset_uuid)
-           VALUES (?,?,?,?,?,?,?)`,
+        await conn.promise().query(
+          `INSERT INTO dashboard_and_asset_info
+             (dashboard_info_id, asset_id, platform,
+              query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+           VALUES (?,?,?,?,?,?,1)`,
           [
-            req.body.userDetails.adminId,
-            req.body.userDetails.organisationId,
-            mysqlConfigId,
-            "MySQL",
-            mysqlDatabase,
-            mysqlTable,
-            uuidv4()
+            dashboardId,
+            assetJSON,
+            databasePlatform,
+            queryPrompt ?? null,
+            summaryPrompt ?? null,
+            graphPrompt ?? null
           ]
         );
-        await replaceAsset(assetRes.insertId);
       }
     }
 
-    /* 4. prompts */
-    await conn.promise().query(
-      `UPDATE dashboard_and_asset_info
-           SET asset_id = ?, platform = ?
-         WHERE dashboard_info_id = ?`,
-      [assetId, newPlat, dashboardId]
-    );
-
-    /* 5. re-import roles if file */
+    /* 4. role mapping re-import (if file supplied) */
     if (sheetJson.length) {
       await conn.promise().query(
         `DELETE FROM powerbi_dashboards_user_roles
           WHERE dashboard_id = ?`,
         [dashboardId]
       );
-
-      const insertRows = sheetJson.map((row) => [
-        dashboardId,
-        row.Email,
-        row.Roles
-      ]);
+      const rows = sheetJson.map(r => [dashboardId, r.Email, r.Roles]);
       await conn.promise().query(
         `INSERT INTO powerbi_dashboards_user_roles
            (dashboard_id, user_email, roles)
          VALUES ?`,
-        [insertRows]
+        [rows]
       );
-      successCount = insertRows.length;
+      successCount = rows.length;
     }
 
     await conn.promise().commit();
@@ -10773,6 +10224,1050 @@ exports.updatePowerbiDashboardDetailsWithDynamicRole = async (req, res) => {
     if (req.file) await unlink(req.file.path).catch(() => { });
   }
 };
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////
+//// ==================== Save / Update Dashboards for Tableau =============//////
+///////////////////////////////////////////////////////////////////////////////////////////////
+
+
+exports.saveTableauDashboardDetails = async function (req, res) {
+  const conn =
+    connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+
+  try {
+    /* ─── duplicate check ─────────────────────────────────────────────── */
+    const [dup] = await conn
+      .promise()
+      .query(
+        `SELECT 1 FROM dashboard_info WHERE dashboard_embed_id = ? AND org_id = ?`,
+        [req.body.dashboardEmbedLink, req.body.userDetails.organisationId]
+      );
+
+    if (dup.length)
+      return res
+        .status(200)
+        .json({ message: "Dashboard already exixts" /* keep typo */ });
+
+    await conn.promise().beginTransaction();
+
+    /* default to 0 when FE sends nothing */
+    const aiFlag = Number(req.body.ai_is_enabled ?? 0);
+
+    /* ─── insert dashboard_info (platform_flag 2) ─────────────────────── */
+    const [infoRes] = await conn.promise().query(
+      `INSERT INTO dashboard_info
+         (dashboard_name, dashboard_embed_id, org_id, admin_id,
+          trusted_attribute, dashboard_platform_flag)
+       VALUES (?,?,?,?,?,?)`,
+      [
+        req.body.dashboardName,
+        req.body.dashboardEmbedLink,
+        req.body.userDetails.organisationId,
+        req.body.userDetails.adminId,
+        0,
+        2 /* Tableau */
+      ]
+    );
+    const dashId = infoRes.insertId;
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  FAST-PATH  – nothing AI, no DB payload => commit & done │
+       ╰──────────────────────────────────────────────────────────╯ */
+    if (
+      aiFlag === 0 &&
+      !req.body.databasePlatform &&
+      !Array.isArray(req.body.assetIds)
+    ) {
+      await conn.promise().commit();
+      return res.status(201).json({ message: "saved", insertId: dashId });
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  0️⃣  EXISTING ASSETS (Snowflake/MySQL/Excel)            │
+       ╰──────────────────────────────────────────────────────────╯ */
+    if (Array.isArray(req.body.assetIds) && req.body.assetIds.length) {
+      const assetJSON = JSON.stringify(req.body.assetIds);
+
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,?)`,
+        [
+          dashId,
+          assetJSON,
+          req.body.databasePlatform || null,
+          req.body.queryPrompt ?? null,
+          req.body.summaryPrompt ?? null,
+          req.body.graphPrompt ?? null,
+          aiFlag
+        ]
+      );
+
+      await conn.promise().commit();
+      return res.status(201).json({ message: "saved", insertId: dashId });
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  1️⃣  NEW  SNOWFLAKE                                     │
+       ╰──────────────────────────────────────────────────────────╯ */
+    if (req.body.databasePlatform === "Snowflake") {
+      const { accountId, warehouse, database, schema, tables = [] } = req.body;
+
+      if (!accountId || !warehouse || !database || !schema || !tables.length)
+        throw { status: 400, msg: "Missing Snowflake account / WH / DB / schema / table" };
+
+      /* verify config */
+      const [[cfg]] = await conn.promise().query(
+        `SELECT id FROM snowflake_config
+          WHERE admin_id = ? AND account_id = ?`,
+        [req.body.userDetails.adminId, accountId]
+      );
+      if (!cfg) throw { status: 404, msg: "Snowflake configuration not found" };
+
+      /* create asset rows */
+      const assetRows = tables.map(({ tableName, tableDescription }) => [
+        req.body.userDetails.adminId,
+        req.body.userDetails.organisationId,
+        cfg.id,
+        "Snowflake",
+        warehouse,
+        database,
+        schema,
+        tableName,
+        tableDescription ?? null,
+        uuidv4()
+      ]);
+      const [assetRes] = await conn
+        .promise()
+        .query(
+          `INSERT INTO snowflake_table_asset
+             (admin_id, org_id, snowflake_config_id, platform,
+              warehouse_name, database_name, schema_name,
+              table_name, table_description, asset_uuid)
+           VALUES ?`,
+          [assetRows]
+        );
+      /* collect inserted IDs */
+      const first = assetRes.insertId;
+      const ids = assetRows.map((_, i) => first + i);
+      const assetJSON = JSON.stringify(ids);
+
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,?)`,
+        [
+          dashId,
+          assetJSON,
+          "Snowflake",
+          req.body.queryPrompt ?? null,
+          req.body.summaryPrompt ?? null,
+          req.body.graphPrompt ?? null,
+          aiFlag
+        ]
+      );
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  2️⃣  NEW  MySQL                                         │
+       ╰──────────────────────────────────────────────────────────╯ */
+    else if (req.body.databasePlatform === "MySQL") {
+      const { mysqlConfigId, mysqlDatabase, tables = [] } = req.body;
+
+      if (!mysqlConfigId && mysqlConfigId !== 0)
+        throw { status: 400, msg: "Missing MySQL config ID" };
+      if (!mysqlDatabase)
+        throw { status: 400, msg: "Missing MySQL database" };
+      if (!tables.length)
+        throw { status: 400, msg: "Missing MySQL tables" };
+
+      /* verify config */
+      const [[cfg]] = await conn.promise().query(
+        `SELECT id FROM mysql_config
+          WHERE admin_id = ? AND id = ?`,
+        [req.body.userDetails.adminId, mysqlConfigId]
+      );
+      if (!cfg) throw { status: 404, msg: "MySQL configuration not found" };
+
+      const assetRows = tables.map(({ tableName, tableDescription }) => [
+        req.body.userDetails.adminId,
+        req.body.userDetails.organisationId,
+        mysqlConfigId,
+        "MySQL",
+        mysqlDatabase,
+        tableName,
+        tableDescription ?? null,
+        uuidv4()
+      ]);
+      const [assetRes] = await conn.promise().query(
+        `INSERT INTO mysql_table_asset
+           (admin_id, org_id, mysql_config_id, platform,
+            database_name, table_name, table_description, asset_uuid)
+         VALUES ?`,
+        [assetRows]
+      );
+      const first = assetRes.insertId;
+      const ids = assetRows.map((_, i) => first + i);
+      const assetJSON = JSON.stringify(ids);
+
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,?)`,
+        [
+          dashId,
+          assetJSON,
+          "MySQL",
+          req.body.queryPrompt ?? null,
+          req.body.summaryPrompt ?? null,
+          req.body.graphPrompt ?? null,
+          aiFlag
+        ]
+      );
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  3️⃣  NEW  EXCEL  (Documents)                            │
+       ╰──────────────────────────────────────────────────────────╯ */
+    else if (req.body.databasePlatform === "Excel") {
+      const file = req.file;
+      if (!file) throw { status: 400, msg: "No Excel file uploaded" };
+
+      const buf = fs.readFileSync(file.path);
+      const s3Key = `excel-${file.originalname}-${uuidv4()}`;
+
+      await s3Client.send(
+        new PutObjectCommand({
+          Bucket: process.env.S3_BUCKET,
+          Key: s3Key,
+          Body: buf
+        })
+      );
+      await unlink(file.path).catch(() => { });
+
+      const [assetRes] = await conn.promise().query(
+        `INSERT INTO excel_table_asset
+           (admin_id, org_id, asset_uuid, s3_key,
+            platform, table_name, created_at)
+         VALUES (?,?,?,?,?,?,NOW())`,
+        [
+          req.body.userDetails.adminId,
+          req.body.userDetails.organisationId,
+          uuidv4(),
+          s3Key,
+          "Excel",
+          file.originalname
+        ]
+      );
+      const assetJSON = JSON.stringify([assetRes.insertId]);
+
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,?)`,
+        [
+          dashId,
+          assetJSON,
+          "Excel",
+          req.body.queryPrompt ?? null,
+          req.body.summaryPrompt ?? null,
+          req.body.graphPrompt ?? null,
+          aiFlag
+        ]
+      );
+    }
+
+    /* ─── commit & respond ──────────────────────────────────────────── */
+    await conn.promise().commit();
+    res.status(201).json({ message: "saved", insertId: dashId });
+  } catch (e) {
+    await conn.promise().rollback();
+    const status = e.status || 500;
+    res.status(status).json({ message: e.msg || "Internal Server Error" });
+    console.error("saveTableauDashboardDetails:", e);
+  } finally {
+    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
+  }
+};
+
+
+exports.saveTableauDashboardDetailsWithAttributes = async function (req, res) {
+  const conn =
+    connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+
+  try {
+    /* duplication check */
+    const [dup] = await conn
+      .promise()
+      .query(
+        `SELECT 1 FROM dashboard_info WHERE dashboard_embed_id = ? AND org_id = ?`,
+        [req.body.dashboardEmbedLink, req.body.userDetails.organisationId]
+      );
+    if (dup.length)
+      return res
+        .status(200)
+        .json({ message: "Dashboard already exists" });
+
+    await conn.promise().beginTransaction();
+
+    const aiFlag = Number(req.body.ai_is_enabled ?? 0);
+
+    /* dashboard_info row (trusted_attribute = 1) */
+    const [infoRes] = await conn.promise().query(
+      `INSERT INTO dashboard_info
+         (dashboard_name, dashboard_embed_id, org_id, admin_id,
+          trusted_attribute, dashboard_platform_flag)
+       VALUES (?,?,?,?,?,?)`,
+      [
+        req.body.dashboardName,
+        req.body.dashboardEmbedLink,
+        req.body.userDetails.organisationId,
+        req.body.userDetails.adminId,
+        1,
+        2
+      ]
+    );
+    const dashId = infoRes.insertId;
+
+    /* trusted_attribute_info */
+    await conn.promise().query(
+      `INSERT INTO trusted_attribute_info (dashboard_info_id, filter_info)
+       VALUES (?,?)`,
+      [
+        dashId,
+        JSON.stringify([
+          {
+            column: req.body.trustedAttributeColumnName,
+            operator: "IN",
+            values: [String(req.body.trustedAttributeValue).toLowerCase()]
+          }
+        ])
+      ]
+    );
+
+    /* ╭──────────────────────────────────────────────────────────╮
+      │  FAST-PATH  – nothing AI, no DB payload => commit & done │
+      ╰──────────────────────────────────────────────────────────╯ */
+    if (
+      aiFlag === 0 &&
+      !req.body.databasePlatform &&
+      !Array.isArray(req.body.assetIds)
+    ) {
+      await conn.promise().commit();
+      return res.status(201).json({ message: "saved", insertId: dashId });
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  0️⃣  EXISTING ASSETS (Snowflake/MySQL/Excel)            │
+       ╰──────────────────────────────────────────────────────────╯ */
+    if (Array.isArray(req.body.assetIds) && req.body.assetIds.length) {
+      const assetJSON = JSON.stringify(req.body.assetIds);
+
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,?)`,
+        [
+          dashId,
+          assetJSON,
+          req.body.databasePlatform || null,
+          req.body.queryPrompt ?? null,
+          req.body.summaryPrompt ?? null,
+          req.body.graphPrompt ?? null,
+          aiFlag
+        ]
+      );
+
+      await conn.promise().commit();
+      return res.status(201).json({ message: "saved", insertId: dashId });
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  1️⃣  NEW  SNOWFLAKE                                     │
+       ╰──────────────────────────────────────────────────────────╯ */
+    if (req.body.databasePlatform === "Snowflake") {
+      const { accountId, warehouse, database, schema, tables = [] } = req.body;
+
+      if (!accountId || !warehouse || !database || !schema || !tables.length)
+        throw { status: 400, msg: "Missing Snowflake account / WH / DB / schema / table" };
+
+      /* verify config */
+      const [[cfg]] = await conn.promise().query(
+        `SELECT id FROM snowflake_config
+          WHERE admin_id = ? AND account_id = ?`,
+        [req.body.userDetails.adminId, accountId]
+      );
+      if (!cfg) throw { status: 404, msg: "Snowflake configuration not found" };
+
+      /* create asset rows */
+      const assetRows = tables.map(({ tableName, tableDescription }) => [
+        req.body.userDetails.adminId,
+        req.body.userDetails.organisationId,
+        cfg.id,
+        "Snowflake",
+        warehouse,
+        database,
+        schema,
+        tableName,
+        tableDescription ?? null,
+        uuidv4()
+      ]);
+      const [assetRes] = await conn
+        .promise()
+        .query(
+          `INSERT INTO snowflake_table_asset
+             (admin_id, org_id, snowflake_config_id, platform,
+              warehouse_name, database_name, schema_name,
+              table_name, table_description, asset_uuid)
+           VALUES ?`,
+          [assetRows]
+        );
+      /* collect inserted IDs */
+      const first = assetRes.insertId;
+      const ids = assetRows.map((_, i) => first + i);
+      const assetJSON = JSON.stringify(ids);
+
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,?)`,
+        [
+          dashId,
+          assetJSON,
+          "Snowflake",
+          req.body.queryPrompt ?? null,
+          req.body.summaryPrompt ?? null,
+          req.body.graphPrompt ?? null,
+          aiFlag
+        ]
+      );
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  2️⃣  NEW  MySQL                                         │
+       ╰──────────────────────────────────────────────────────────╯ */
+    else if (req.body.databasePlatform === "MySQL") {
+      const { mysqlConfigId, mysqlDatabase, tables = [] } = req.body;
+
+      if (!mysqlConfigId && mysqlConfigId !== 0)
+        throw { status: 400, msg: "Missing MySQL config ID" };
+      if (!mysqlDatabase)
+        throw { status: 400, msg: "Missing MySQL database" };
+      if (!tables.length)
+        throw { status: 400, msg: "Missing MySQL tables" };
+
+      /* verify config */
+      const [[cfg]] = await conn.promise().query(
+        `SELECT id FROM mysql_config
+          WHERE admin_id = ? AND id = ?`,
+        [req.body.userDetails.adminId, mysqlConfigId]
+      );
+      if (!cfg) throw { status: 404, msg: "MySQL configuration not found" };
+
+      const assetRows = tables.map(({ tableName, tableDescription }) => [
+        req.body.userDetails.adminId,
+        req.body.userDetails.organisationId,
+        mysqlConfigId,
+        "MySQL",
+        mysqlDatabase,
+        tableName,
+        tableDescription ?? null,
+        uuidv4()
+      ]);
+      const [assetRes] = await conn.promise().query(
+        `INSERT INTO mysql_table_asset
+           (admin_id, org_id, mysql_config_id, platform,
+            database_name, table_name, table_description, asset_uuid)
+         VALUES ?`,
+        [assetRows]
+      );
+      const first = assetRes.insertId;
+      const ids = assetRows.map((_, i) => first + i);
+      const assetJSON = JSON.stringify(ids);
+
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,?)`,
+        [
+          dashId,
+          assetJSON,
+          "MySQL",
+          req.body.queryPrompt ?? null,
+          req.body.summaryPrompt ?? null,
+          req.body.graphPrompt ?? null,
+          aiFlag
+        ]
+      );
+    }
+
+    /* ╭──────────────────────────────────────────────────────────╮
+       │  3️⃣  NEW  EXCEL  (Documents)                            │
+       ╰──────────────────────────────────────────────────────────╯ */
+    else if (req.body.databasePlatform === "Excel") {
+      const file = req.file;
+      if (!file) throw { status: 400, msg: "No Excel file uploaded" };
+
+      const buf = fs.readFileSync(file.path);
+      const s3Key = `excel-${file.originalname}-${uuidv4()}`;
+
+      await s3Client.send(
+        new PutObjectCommand({
+          Bucket: process.env.S3_BUCKET,
+          Key: s3Key,
+          Body: buf
+        })
+      );
+      await unlink(file.path).catch(() => { });
+
+      const [assetRes] = await conn.promise().query(
+        `INSERT INTO excel_table_asset
+           (admin_id, org_id, asset_uuid, s3_key,
+            platform, table_name, created_at)
+         VALUES (?,?,?,?,?,?,NOW())`,
+        [
+          req.body.userDetails.adminId,
+          req.body.userDetails.organisationId,
+          uuidv4(),
+          s3Key,
+          "Excel",
+          file.originalname
+        ]
+      );
+      const assetJSON = JSON.stringify([assetRes.insertId]);
+
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,?)`,
+        [
+          dashId,
+          assetJSON,
+          "Excel",
+          req.body.queryPrompt ?? null,
+          req.body.summaryPrompt ?? null,
+          req.body.graphPrompt ?? null,
+          aiFlag
+        ]
+      );
+    }
+
+    await conn.promise().commit();
+    res.status(201).json({ message: "saved", insertId: dashId });
+  } catch (e) {
+    await conn.promise().rollback();
+    const status = e.status || 500;
+    res.status(status).json({ message: e.msg || "Internal Server Error" });
+    console.error("saveTableauDashboardDetailsWithAttributes:", e);
+  } finally {
+    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
+  }
+};
+
+
+// exports.editTableauDashboard = async function (request, res) {
+//   const dashboardId = request.params.dashboardId;
+//   const connection =
+//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+//   const query = `select * from dashboard_info where dashboard_embed_id=? and id !=?`;
+//   const payload = [request.body.dashboardEmbedLink, dashboardId];
+//   // const excludedUsers = request.body.excludeUsers;
+//   // console.log("excludedUsers", excludedUsers);
+//   connection.query(query, payload, function (err, rows, fields) {
+//     if (err) {
+//       res.status(500).send("Internal Server Error");
+//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//         connection
+//       );
+//     } else {
+//       if (rows.length) {
+//         res.status(200).json({ message: "Dashboard already exists" });
+//         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//           connection
+//         );
+//       } else {
+//         const query1 =
+//           "select * from trusted_attribute_info where dashboard_info_id=?";
+//         const queryPayload1 = [dashboardId];
+//         connection.query(query1, queryPayload1, function (err, rows1, fields) {
+//           if (err) {
+//             res.status(500).send("Internal Server Error");
+//             connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//               connection
+//             );
+//           } else {
+//             let query = null;
+//             let payload = null;
+//             // let excludeUserQuery = null;
+//             // let excludeUserPayload = null;
+//             let rows1InsertId = rows1[0]?.id;
+//             if (rows1.length && request.body.isTrustedChecked) {
+//               // update
+//               let filter = JSON.stringify([
+//                 {
+//                   column: request.body.trustedAttributeColumnName,
+//                   operator: "IN",
+//                   values: [request.body.trustedAttributeValue.toLowerCase()],
+//                 },
+//               ]);
+//               // excludeUserQuery = `delete from trusted_attribute_excluded_users where dashboard_id = ?`;
+//               // excludeUserPayload = dashboardId;
+//               query = `update trusted_attribute_info set filter_info = ? where id = ?`;
+//               payload = [filter, rows1[0].id];
+//             } else if (!rows1.length && request.body.isTrustedChecked) {
+//               // create
+//               let filter = JSON.stringify([
+//                 {
+//                   column: request.body.trustedAttributeColumnName,
+//                   operator: "IN",
+//                   values: [request.body.trustedAttributeValue.toLowerCase()],
+//                 },
+//               ]);
+//               // if (excludedUsers.length > 0) {
+//               //   excludeUserQuery = `insert into trusted_attribute_excluded_users (trusted_row_id, excluded_user_id, dashboard_id) values ?`;
+//               //   //  excludeUserPayload = excludedUsers.map((user) => [user.value,rowId,insertId]);
+//               // }
+//               query =
+//                 "insert into trusted_attribute_info (dashboard_info_id, filter_info) values (?,?)"; // post api
+//               payload = [dashboardId, filter];
+//             } else if (rows1.length && !request.body.isTrustedChecked) {
+//               // delete
+//               // excludeUserQuery = `delete from trusted_attribute_excluded_users where dashboard_id = ?`;
+//               // excludeUserPayload = dashboardId;
+//               query = "delete from trusted_attribute_info where id = ?";
+//               payload = [rows1[0].id];
+//             }
+//             if (query) {
+//               connection.query(query, payload, function (err, rows, fields) {
+//                 //
+//                 if (err) {
+//                   res.status(500).send("Internal Server Error");
+//                   connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//                     connection
+//                   );
+//                 } else {
+//                   const query = `update dashboard_info set dashboard_name = ? , dashboard_embed_id = ?, trusted_attribute = ? where id = ?`;
+//                   const payload = [
+//                     request.body.dashboardName,
+//                     request.body.dashboardEmbedLink,
+//                     request.body.isTrustedChecked ? 1 : 0,
+//                     dashboardId,
+//                   ];
+
+//                   connection.query(
+//                     query,
+//                     payload,
+//                     function (err, rows2, fields) {
+//                       if (err) {
+//                         res.status(500).send("Internal Server Error");
+//                         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//                           connection
+//                         );
+//                       } else {
+//                         res.status(200).send("updated");
+//                       }
+//                     }
+//                   );
+//                 }
+//               });
+//             } else {
+//               const query = `update dashboard_info set dashboard_name = ? , dashboard_embed_id = ?, trusted_attribute = ? where id = ?`;
+//               const payload = [
+//                 request.body.dashboardName,
+//                 request.body.dashboardEmbedLink,
+//                 request.body.isTrustedChecked ? 1 : 0,
+//                 dashboardId,
+//               ];
+
+//               connection.query(query, payload, function (err, rows2, fields) {
+//                 if (err) {
+//                   res.status(500).send("Internal Server Error");
+//                   connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//                     connection
+//                   );
+//                 } else {
+//                   res.status(200).send("updated");
+//                 }
+//               });
+//             }
+//           }
+//         });
+//       }
+//     }
+//   });
+// };
+
+exports.editTableauDashboard = async (req, res) => {
+  const dashboardId = req.params.dashboardId;
+
+  /* ── unpack request ─────────────────────────────────────────── */
+  const {
+    dashboardName,
+    dashboardEmbedLink,
+
+    /* trusted-attribute */
+    isTrustedChecked,
+    trustedAttributeColumnName,
+    trustedAttributeValue,
+    excludeUsers = [],
+
+    /* AI */
+    ai_is_enabled = 0,
+
+    /* platform selector */
+    databasePlatform = "",
+    assetIds = [],
+
+    /* Snowflake */
+    accountId, warehouse, database, schema, tables = [],
+
+    /* MySQL */
+    mysqlConfigId, mysqlDatabase, mysqlTables = [],
+
+    /* prompts */
+    queryPrompt, summaryPrompt, graphPrompt,
+
+    userDetails: { adminId, organisationId }
+  } = req.body;
+
+  const aiFlag = Number(ai_is_enabled ?? 0);
+  const safeParse = (x) => { try { return Array.isArray(x) ? x : JSON.parse(x); } catch { return []; } };
+
+  const conn =
+    connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+
+  try {
+    /* dup-check for embedLink */
+    const [dup] = await conn.promise().query(
+      `SELECT 1
+         FROM dashboard_info
+        WHERE dashboard_embed_id = ?
+          AND id               <> ?`,
+      [dashboardEmbedLink, dashboardId]
+    );
+    if (dup.length)
+      return res.status(409).json({ message: "Dashboard already exists" });
+
+    await conn.promise().beginTransaction();
+
+    /* ────────────────────────────────────────────────────────────
+       1. TRUSTED ATTRIBUTE block  (same as DOMO)
+       ──────────────────────────────────────────────────────────── */
+    const [currTA] = await conn.promise().query(
+      `SELECT id
+         FROM trusted_attribute_info
+        WHERE dashboard_info_id = ?`,
+      [dashboardId]
+    );
+    let taRowId = currTA[0]?.id ?? null;
+
+    const filterJson = JSON.stringify([
+      {
+        column: trustedAttributeColumnName,
+        operator: "IN",
+        values: [String(trustedAttributeValue || "").toLowerCase()]
+      }
+    ]);
+
+    if (isTrustedChecked) {
+      if (taRowId) {
+        await conn.promise().query(
+          `UPDATE trusted_attribute_info
+              SET filter_info = ?
+            WHERE id = ?`,
+          [filterJson, taRowId]
+        );
+      } else {
+        const [ins] = await conn.promise().query(
+          `INSERT INTO trusted_attribute_info
+             (dashboard_info_id, filter_info)
+           VALUES (?,?)`,
+          [dashboardId, filterJson]
+        );
+        taRowId = ins.insertId;
+      }
+
+      /* exclude users */
+      await conn.promise().query(
+        `DELETE FROM trusted_attribute_excluded_users
+          WHERE dashboard_id = ?`,
+        [dashboardId]
+      );
+      if (excludeUsers.length) {
+        const rows = excludeUsers.map(u => [
+          taRowId,
+          u.value,
+          dashboardId
+        ]);
+        await conn.promise().query(
+          `INSERT INTO trusted_attribute_excluded_users
+             (trusted_row_id, excluded_user_id, dashboard_id)
+           VALUES ?`,
+          [rows]
+        );
+      }
+    } else {
+      if (taRowId)
+        await conn.promise().query(
+          `DELETE FROM trusted_attribute_info WHERE id = ?`, [taRowId]
+        );
+      await conn.promise().query(
+        `DELETE FROM trusted_attribute_excluded_users
+          WHERE dashboard_id = ?`,
+        [dashboardId]
+      );
+    }
+
+    /* ────────────────────────────────────────────────────────────
+       2. update dashboard_info basics
+       ──────────────────────────────────────────────────────────── */
+    await conn.promise().query(
+      `UPDATE dashboard_info
+          SET dashboard_name     = ? ,
+              dashboard_embed_id = ? ,
+              trusted_attribute  = ?
+        WHERE id = ?`,
+      [dashboardName, dashboardEmbedLink, isTrustedChecked ? 1 : 0, dashboardId]
+    );
+
+    /* ────────────────────────────────────────────────────────────
+       3. link row & existing assets
+       ──────────────────────────────────────────────────────────── */
+    const [linkRows] = await conn.promise().query(
+      `SELECT id, asset_id, platform
+         FROM dashboard_and_asset_info
+        WHERE dashboard_info_id = ?`,
+      [dashboardId]
+    );
+    const linkRowId = linkRows[0]?.id ?? null;
+    const oldAssetArr = safeParse(linkRows[0]?.asset_id) || [];
+
+    /* ────────────────────────────────────────────────────────────
+       4. AI OFF → just flip flag & exit
+       ──────────────────────────────────────────────────────────── */
+    if (aiFlag === 0) {
+      if (linkRowId) {
+        await conn.promise().query(
+          `UPDATE dashboard_and_asset_info
+              SET is_ai_enabled = 0
+            WHERE id = ?`,
+          [linkRowId]
+        );
+      }
+      await conn.promise().commit();
+      return res.status(200).json({ message: "updated" });
+    }
+
+    /* ────────────────────────────────────────────────────────────
+       5. asset upsert
+       ──────────────────────────────────────────────────────────── */
+    let newAssetArr = [];
+
+    if (Array.isArray(assetIds) && assetIds.length) {
+      newAssetArr = assetIds;
+    }
+
+    /* --- Snowflake --- */
+    else if (databasePlatform === "Snowflake") {
+      const tblArr = Array.isArray(tables) && tables.length ? tables : [];
+
+      if (!accountId || !warehouse || !database || !schema || !tblArr.length) {
+        await conn.promise().rollback();
+        return res.status(400).json({
+          message: "Missing Snowflake account / warehouse / database / schema / table"
+        });
+      }
+
+      const [[cfg]] = await conn.promise().query(
+        `SELECT id
+           FROM snowflake_config
+          WHERE admin_id = ? AND account_id = ?`,
+        [adminId, accountId]
+      );
+      if (!cfg) {
+        await conn.promise().rollback();
+        return res.status(404).json({ message: "Snowflake configuration not found" });
+      }
+      const snowflakeConfigId = cfg.id;
+
+      const [existRows] = oldAssetArr.length
+        ? await conn.promise().query(
+          `SELECT id, table_name
+             FROM snowflake_table_asset
+            WHERE id IN (?)`,
+          [oldAssetArr]
+        )
+        : [[]];
+      const existMap = new Map(existRows.map(r => [r.table_name, r]));
+
+      for (const t of tblArr) {
+        const ex = existMap.get(t.tableName);
+        if (ex) {
+          await conn.promise().query(
+            `UPDATE snowflake_table_asset
+                SET snowflake_config_id = ? ,
+                    warehouse_name      = ? ,
+                    database_name       = ? ,
+                    schema_name         = ? ,
+                    table_description   = ?
+              WHERE id = ?`,
+            [
+              snowflakeConfigId,
+              warehouse,
+              database,
+              schema,
+              t.tableDescription || "",
+              ex.id
+            ]
+          );
+          newAssetArr.push(ex.id);
+          existMap.delete(t.tableName);
+        } else {
+          const [ins] = await conn.promise().query(
+            `INSERT INTO snowflake_table_asset
+               (admin_id, org_id, snowflake_config_id, platform,
+                warehouse_name, database_name, schema_name,
+                table_name, table_description, asset_uuid)
+             VALUES (?,?,?,?,?,?,?,?,?,?)`,
+            [
+              adminId, organisationId, snowflakeConfigId, "Snowflake",
+              warehouse, database, schema,
+              t.tableName, t.tableDescription || "", uuidv4()
+            ]
+          );
+          newAssetArr.push(ins.insertId);
+        }
+      }
+      const del = Array.from(existMap.values()).map(r => r.id);
+      if (del.length)
+        await conn.promise().query(`DELETE FROM snowflake_table_asset WHERE id IN (?)`, [del]);
+    }
+
+    /* --- MySQL --- */
+    else if (databasePlatform === "MySQL") {
+      const tblArr = Array.isArray(mysqlTables) && mysqlTables.length ? mysqlTables : [];
+
+      if (!mysqlConfigId || !mysqlDatabase || !tblArr.length) {
+        await conn.promise().rollback();
+        return res.status(400).json({
+          message: "Missing MySQL config / database / table"
+        });
+      }
+
+      const [[cfg]] = await conn.promise().query(
+        `SELECT id
+           FROM mysql_config
+          WHERE admin_id = ? AND id = ?`,
+        [adminId, mysqlConfigId]
+      );
+      if (!cfg) {
+        await conn.promise().rollback();
+        return res.status(404).json({ message: "MySQL configuration not found" });
+      }
+
+      const [existRows] = oldAssetArr.length
+        ? await conn.promise().query(
+          `SELECT id, table_name
+             FROM mysql_table_asset
+            WHERE id IN (?)`,
+          [oldAssetArr]
+        )
+        : [[]];
+      const existMap = new Map(existRows.map(r => [r.table_name, r]));
+
+      for (const t of tblArr) {
+        const ex = existMap.get(t.tableName);
+        if (ex) {
+          await conn.promise().query(
+            `UPDATE mysql_table_asset
+                SET mysql_config_id  = ? ,
+                    database_name    = ? ,
+                    table_description= ? ,
+                    platform         = 'MySQL'
+              WHERE id = ?`,
+            [mysqlConfigId, mysqlDatabase, t.tableDescription || "", ex.id]
+          );
+          newAssetArr.push(ex.id);
+          existMap.delete(t.tableName);
+        } else {
+          const [ins] = await conn.promise().query(
+            `INSERT INTO mysql_table_asset
+               (admin_id, org_id, mysql_config_id, platform,
+                database_name, table_name, table_description, asset_uuid)
+             VALUES (?,?,?,?,?,?,?,?)`,
+            [
+              adminId, organisationId, mysqlConfigId, "MySQL",
+              mysqlDatabase, t.tableName, t.tableDescription || "", uuidv4()
+            ]
+          );
+          newAssetArr.push(ins.insertId);
+        }
+      }
+      const del = Array.from(existMap.values()).map(r => r.id);
+      if (del.length)
+        await conn.promise().query(`DELETE FROM mysql_table_asset WHERE id IN (?)`, [del]);
+    }
+
+    /* 6. link row upsert */
+    const assetJSON = JSON.stringify(newAssetArr);
+
+    if (linkRowId) {
+      await conn.promise().query(
+        `UPDATE dashboard_and_asset_info
+            SET asset_id       = ? ,
+                platform       = ? ,
+                query_prompt   = ? ,
+                summary_prompt = ? ,
+                graph_prompt   = ? ,
+                is_ai_enabled  = 1
+          WHERE id = ?`,
+        [
+          assetJSON,
+          databasePlatform,
+          queryPrompt ?? null,
+          summaryPrompt ?? null,
+          graphPrompt ?? null,
+          linkRowId
+        ]
+      );
+    } else {
+      await conn.promise().query(
+        `INSERT INTO dashboard_and_asset_info
+           (dashboard_info_id, asset_id, platform,
+            query_prompt, summary_prompt, graph_prompt, is_ai_enabled)
+         VALUES (?,?,?,?,?,?,1)`,
+        [
+          dashboardId,
+          assetJSON,
+          databasePlatform,
+          queryPrompt ?? null,
+          summaryPrompt ?? null,
+          graphPrompt ?? null
+        ]
+      );
+    }
+
+    await conn.promise().commit();
+    res.status(200).json({ message: "updated" });
+  } catch (err) {
+    console.error("editTableauDashboard:", err);
+    await conn.promise().rollback();
+    res.status(500).send("Internal Server Error");
+  } finally {
+    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(conn);
+  }
+};
+
 
 
 ////////////////////////////////////////////////////////////////
@@ -11378,574 +11873,6 @@ exports.getSnowflakeTables = async (req, res) => {
 //// --------- CRUD Functions Snowflake Credentials into Database  -----------////
 //////////////////////////////////////////////////////////////////////////////////
 
-// exports.saveSnowflakeTableAssetCredentials = async function (req, res) {
-//   const connection = connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   console.log("Request Body: ", req.body);
-
-//   // Extract details from the request body
-//   const {
-//     platform,
-//     warehouseName,
-//     databaseName,
-//     schemaName,
-//     tableName,
-//     tableDescription,
-//     accountId,
-
-//   } = req.body;
-
-//   const adminId = req.body.userDetails.adminId;
-//   const organisationId = req.body.userDetails.organisationId;
-
-//   if (!adminId) {
-//     console.log("Admin ID is missing from request body");
-//     return res.status(400).json({ message: "Admin ID is required." });
-//   }
-
-//   if (!accountId) {
-//     console.log("Account ID is required");
-//     return res.status(400).json({ message: "Account ID is required." });
-//   }
-
-//   if (!tableName || typeof tableName !== 'string') {
-//     return res.status(400).json({ message: 'Table name is required.' });
-//   }
-
-//   // Find the snowflake_config_id
-//   const selectConfigQuery = 'SELECT id FROM snowflake_config WHERE admin_id = ? AND account_id = ?';
-//   const configPayload = [adminId, accountId];
-
-//   connection.query(selectConfigQuery, configPayload, function (err, configRows) {
-//     if (err) {
-//       console.error("Error executing SELECT query for snowflake_config: ", err);
-//       res.status(500).send("Internal Server Error - SELECT query failed");
-//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//       return;
-//     }
-
-//     if (configRows.length === 0) {
-//       console.log("No matching Snowflake configuration found");
-//       res.status(404).json({ message: "Snowflake configuration not found." });
-//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//       return;
-//     }
-
-//     const snowflakeConfigId = configRows[0].id;
-
-//     // Prepare insert query for bulk insert
-//     const insertQuery = `
-//       INSERT INTO snowflake_table_asset (admin_id, org_id, snowflake_config_id, platform, warehouse_name, database_name, schema_name, table_name, table_description, asset_uuid) 
-//       VALUES ?`; // Use bulk insert
-
-//     // Prepare values for bulk insert
-//     const values = [[
-//       adminId,
-//       organisationId,
-//       snowflakeConfigId,
-//       platform,
-//       warehouseName,
-//       databaseName,
-//       schemaName,
-//       tableName,
-//       tableDescription,
-//       uuidv4()
-//     ]];
-
-//     // Execute the insert query
-//     connection.query(insertQuery, [values], function (err, result) {
-//       if (err) {
-//         console.error("Error executing INSERT query: ", err); // Log the exact SQL error
-//         res.status(500).send("Internal Server Error - INSERT query failed");
-//         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//         return;
-//       }
-
-//       console.log("New credentials inserted. Number of rows inserted: ", result.affectedRows);
-//       res.json({ message: "Credentials saved successfully", affectedRows: result.affectedRows });
-//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//     });
-//   });
-// };
-
-// exports.saveSnowflakeTableAssetCredentials = async function (req, res) {
-//   const connection = connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   console.log("Request Body: ", req.body);
-
-//   // Extract details from the request body
-//   const {
-//     platform,
-//     warehouseName,
-//     databaseName,
-//     schemaName,
-//     tableName,
-//     tableDescription,
-//     accountId,
-
-//   } = req.body;
-
-//   const adminId = req.body.userDetails.adminId;
-//   const organisationId = req.body.userDetails.organisationId;
-
-//   if (!adminId) {
-//     console.log("Admin ID is missing from request body");
-//     return res.status(400).json({ message: "Admin ID is required." });
-//   }
-
-//   if (!accountId) {
-//     console.log("Account ID is required");
-//     return res.status(400).json({ message: "Account ID is required." });
-//   }
-
-//   if (!tableName || typeof tableName !== 'string') {
-//     return res.status(400).json({ message: 'Table name is required.' });
-//   }
-
-//   // Find the snowflake_config_id
-//   const selectConfigQuery = 'SELECT id FROM snowflake_config WHERE admin_id = ? AND account_id = ?';
-//   const configPayload = [adminId, accountId];
-
-//   connection.query(selectConfigQuery, configPayload, function (err, configRows) {
-//     if (err) {
-//       console.error("Error executing SELECT query for snowflake_config: ", err);
-//       res.status(500).send("Internal Server Error - SELECT query failed");
-//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//       return;
-//     }
-
-//     if (configRows.length === 0) {
-//       console.log("No matching Snowflake configuration found");
-//       res.status(404).json({ message: "Snowflake configuration not found." });
-//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//       return;
-//     }
-
-//     const snowflakeConfigId = configRows[0].id;
-
-//     // CHECKPOINT: Check if dataset already exists
-//     const checkExistingQuery = `
-//       SELECT id FROM snowflake_table_asset 
-//       WHERE snowflake_config_id = ? 
-//         AND warehouse_name = ? 
-//         AND database_name = ? 
-//         AND schema_name = ? 
-//         AND table_name = ?
-//     `;
-//     const checkPayload = [snowflakeConfigId, warehouseName, databaseName, schemaName, tableName];
-
-//     connection.query(checkExistingQuery, checkPayload, function (err, existingRows) {
-//       if (err) {
-//         console.error("Error executing CHECK query for existing dataset: ", err);
-//         res.status(500).send("Internal Server Error - CHECK query failed");
-//         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//         return;
-//       }
-
-//       // If dataset already exists, return error message
-//       if (existingRows.length > 0) {
-//         console.log("Dataset already exists");
-//         res.status(400).json({ message: "Dataset already exists" });
-//         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//         return;
-//       }
-
-//       // Continue with original process - dataset doesn't exist, proceed with insert
-//       const insertQuery = `
-//         INSERT INTO snowflake_table_asset (admin_id, org_id, snowflake_config_id, platform, warehouse_name, database_name, schema_name, table_name, table_description, asset_uuid) 
-//         VALUES ?`; // Use bulk insert
-
-//       // Prepare values for bulk insert
-//       const values = [[
-//         adminId,
-//         organisationId,
-//         snowflakeConfigId,
-//         platform,
-//         warehouseName,
-//         databaseName,
-//         schemaName,
-//         tableName,
-//         tableDescription,
-//         uuidv4()
-//       ]];
-
-//       // Execute the insert query
-//       connection.query(insertQuery, [values], function (err, result) {
-//         if (err) {
-//           console.error("Error executing INSERT query: ", err); // Log the exact SQL error
-//           res.status(500).send("Internal Server Error - INSERT query failed");
-//           connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//           return;
-//         }
-
-//         console.log("New credentials inserted. Number of rows inserted: ", result.affectedRows);
-//         res.json({ message: "Credentials saved successfully", affectedRows: result.affectedRows });
-//         connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//       });
-//     });
-//   });
-// };
-
-// exports.updateSnowflakeTableAssetCredentials = function (req, res) {
-//   const connection = connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   // Extract details from the request body
-//   const {
-//     id,
-//     warehouseName,
-//     databaseName,
-//     schemaName,
-//     tableName,
-//     tableDescription
-//   } = req.body;
-
-//   const adminId = req.body.userDetails.adminId;
-//   if (!id) {
-//     return res.status(400).json({ message: "Missing 'id' for update." });
-//   }
-//   if (!adminId) {
-//     return res.status(400).json({ message: "Missing 'adminId' in request body." });
-//   }
-
-//   // Build a simple UPDATE query
-//   const updateQuery = `
-//     UPDATE snowflake_table_asset
-//     SET
-//       warehouse_name = ?,
-//       database_name = ?,
-//       schema_name = ?,
-//       table_name = ?,
-//       table_description = ?
-//     WHERE id = ?
-//       AND admin_id = ?
-//   `;
-
-//   // We'll match both the asset ID and the admin_id to ensure only
-//   // the owner can update their own record.
-//   const payload = [
-//     warehouseName || null,
-//     databaseName || null,
-//     schemaName || null,
-//     tableName || null,
-//     tableDescription || null,
-//     id,
-//     adminId
-//   ];
-
-//   connection.query(updateQuery, payload, (err, result) => {
-//     if (err) {
-//       console.error("Error updating Snowflake table asset:", err);
-//       res.status(500).json({ message: "Internal Server Error" });
-//     } else if (result.affectedRows === 0) {
-//       // No rows updated => either no record with that ID/adminId or no changes
-//       res.status(404).json({ message: "No matching Snowflake asset found or no changes made." });
-//     } else {
-//       // Successfully updated
-//       res.status(200).json({ message: "Snowflake asset updated successfully." });
-//     }
-
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//   });
-// };
-
-
-// exports.saveSnowflakeTableAssetCredentials = async function (req, res) {
-//   const connection =
-//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   try {
-//     const {
-//       platform,
-//       warehouseName,
-//       databaseName,
-//       schemaName,
-//       tableName,          // string | string[]
-//       tableDescription,
-//       accountId,
-//       userDetails = {},
-//     } = req.body;
-//     const adminId        = userDetails.adminId;
-//     const organisationId = userDetails.organisationId;
-
-//     /* ──────────── validation ──────────── */
-//     if (!adminId)     return res.status(400).json({ message: 'Admin ID is required.' });
-//     if (!accountId)   return res.status(400).json({ message: 'Account ID is required.' });
-
-//     const tables = Array.isArray(tableName) ? tableName : [tableName];
-//     if (!tables.length || tables.some(t => typeof t !== 'string' || !t.trim()))
-//       return res.status(400).json({ message: 'At least one valid table name is required.' });
-
-//     /* ──────────── 1. locate snowflake_config.id ──────────── */
-//     const cfgRows = await new Promise((resolve, reject) => {
-//       const sql = 'SELECT id FROM snowflake_config WHERE admin_id = ? AND account_id = ?';
-//       connection.query(sql, [adminId, accountId],
-//         (e, r) => (e ? reject(e) : resolve(r)));
-//     });
-//     if (!cfgRows.length)
-//       return res.status(404).json({ message: 'Snowflake configuration not found.' });
-
-//     const snowflakeConfigId = cfgRows[0].id;
-
-//     /* ──────────── 2. weed out duplicates (one query) ──────────── */
-//     const inClause = tables.map(() => '?').join(',');
-//     const dupSql = `
-//       SELECT table_name FROM snowflake_table_asset
-//       WHERE snowflake_config_id = ?
-//         AND warehouse_name = ?
-//         AND database_name  = ?
-//         AND schema_name    = ?
-//         AND table_name     IN (${inClause})
-//     `;
-//     const dupRows = await new Promise((resolve, reject) => {
-//       connection.query(
-//         dupSql,
-//         [snowflakeConfigId, warehouseName, databaseName, schemaName, ...tables],
-//         (e, r) => (e ? reject(e) : resolve(r))
-//       );
-//     });
-//     const duplicates = dupRows.map(r => r.table_name);
-//     const toInsert   = tables.filter(t => !duplicates.includes(t));
-
-//     if (!toInsert.length)
-//       return res.status(400).json({ message: 'Dataset already exists.' });
-
-//     /* ──────────── 3. bulk insert ──────────── */
-//     const insertSql = `
-//       INSERT INTO snowflake_table_asset
-//         (admin_id, org_id, snowflake_config_id, platform,
-//          warehouse_name, database_name, schema_name,
-//          table_name, table_description, asset_uuid)
-//       VALUES ?
-//     `;
-//     const rows = toInsert.map(t => [
-//       adminId,
-//       organisationId,
-//       snowflakeConfigId,
-//       platform,
-//       warehouseName,
-//       databaseName,
-//       schemaName,
-//       t,
-//       tableDescription,
-//       uuidv4()
-//     ]);
-
-//     await new Promise((resolve, reject) => {
-//       connection.query(insertSql, [rows],
-//         (e, r) => (e ? reject(e) : resolve(r)));
-//     });
-
-//     /* ──────────── 4. done ──────────── */
-//     res.json({
-//       message: 'Credentials saved successfully',
-//       inserted: rows.length,
-//       skipped: duplicates.length
-//     });
-//   } catch (err) {
-//     console.error('Snowflake SAVE error:', err);
-//     res.status(500).json({ message: 'Internal Server Error' });
-//   } finally {
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//   }
-// };
-
-// exports.saveSnowflakeTableAssetCredentials = async (req, res) => {
-//   const connection =
-//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   try {
-//     /* ──────────── parse & validate ──────────── */
-//     const {
-//       platform,
-//       warehouseName,
-//       databaseName,
-//       schemaName,
-//       tables = [],          // ← NEW
-//       accountId,
-//       userDetails = {},
-//     } = req.body;
-
-//     const adminId = userDetails.adminId;
-//     const organisationId = userDetails.organisationId;
-
-//     if (!adminId) return res.status(400).json({ message: 'Admin ID is required.' });
-//     if (!accountId) return res.status(400).json({ message: 'Account ID is required.' });
-
-//     /* tables must be array of objects {tableName, tableDescription} */
-//     if (
-//       !Array.isArray(tables) ||
-//       !tables.length ||
-//       tables.some(t => !t.tableName || typeof t.tableName !== 'string')
-//     ) {
-//       return res.status(400).json({ message: 'At least one valid table entry is required.' });
-//     }
-
-//     /* ──────────── 1. locate snowflake_config.id ──────────── */
-//     const [cfgRows] = await connection
-//       .promise()
-//       .query('SELECT id FROM snowflake_config WHERE admin_id = ? AND account_id = ?',
-//         [adminId, accountId]);
-
-//     if (!cfgRows.length)
-//       return res.status(404).json({ message: 'Snowflake configuration not found.' });
-
-//     const snowflakeConfigId = cfgRows[0].id;
-
-//     /* ──────────── 2. weed out duplicates ──────────── */
-//     const names = tables.map(t => t.tableName.trim());
-//     const inClause = names.map(() => '?').join(',');
-//     const [dupRows] = await connection
-//       .promise()
-//       .query(
-//         `SELECT table_name FROM snowflake_table_asset
-//          WHERE snowflake_config_id = ?
-//            AND warehouse_name = ?
-//            AND database_name  = ?
-//            AND schema_name    = ?
-//            AND table_name IN (${inClause})`,
-//         [snowflakeConfigId, warehouseName, databaseName, schemaName, ...names]
-//       );
-
-//     const duplicates = dupRows.map(r => r.table_name);
-//     const toInsert = tables.filter(t => !duplicates.includes(t.tableName));
-
-//     if (!toInsert.length)
-//       return res.status(400).json({ message: 'Dataset already exists.' });
-
-//     /* ──────────── 3. bulk insert ──────────── */
-//     const insertSql = `
-//       INSERT INTO snowflake_table_asset
-//         (admin_id, org_id, snowflake_config_id, platform,
-//          warehouse_name, database_name, schema_name,
-//          table_name, table_description, asset_uuid)
-//       VALUES ?
-//     `;
-
-//     const rows = toInsert.map(t => [
-//       adminId,
-//       organisationId,
-//       snowflakeConfigId,
-//       platform,
-//       warehouseName,
-//       databaseName,
-//       schemaName,
-//       t.tableName.trim(),
-//       t.tableDescription || null,
-//       uuidv4(),
-//     ]);
-
-//     await connection.promise().query(insertSql, [rows]);
-
-//     res.json({
-//       message: 'Credentials saved successfully',
-//       inserted: rows.length,
-//       skipped: duplicates.length,
-//     });
-//   } catch (err) {
-//     console.error('Snowflake SAVE error:', err);
-//     res.status(500).json({ message: 'Internal Server Error' });
-//   } finally {
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//   }
-// };
-
-
-// exports.updateSnowflakeTableAssetCredentials = function (req, res) {
-//   const connection =
-//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   const {
-//     id,
-//     warehouseName,
-//     databaseName,
-//     schemaName,
-//     tableName,
-//     tableDescription,
-//     userDetails = {}
-//   } = req.body;
-//   const adminId = userDetails.adminId;
-
-//   if (!id || !adminId)
-//     return res.status(400).json({ message: 'Missing id or adminId.' });
-
-//   const sql = `
-//     UPDATE snowflake_table_asset
-//        SET warehouse_name   = ?,
-//            database_name    = ?,
-//            schema_name      = ?,
-//            table_name       = ?,
-//            table_description= ?
-//      WHERE id = ? AND admin_id = ?
-//   `;
-//   const payload = [
-//     warehouseName || null,
-//     databaseName || null,
-//     schemaName || null,
-//     tableName || null,
-//     tableDescription || null,
-//     id,
-//     adminId
-//   ];
-
-//   connection.query(sql, payload, (err, result) => {
-//     if (err) {
-//       console.error('Snowflake UPDATE error:', err);
-//       res.status(500).json({ message: 'Internal Server Error' });
-//     } else if (!result.affectedRows) {
-//       res.status(404).json({ message: 'Snowflake asset not found or no changes made.' });
-//     } else {
-//       res.json({ message: 'Snowflake asset updated successfully.' });
-//     }
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//   });
-// };
-
-
-
-// exports.deleteSnowflakeTableAssetCredentials = function (req, res) {
-//   const connection = connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-
-//   const { id } = req.body;
-//   const adminId = req.body.userDetails.adminId;
-
-//   if (!id) {
-//     return res.status(400).json({ message: "ID is required for deletion." });
-//   }
-//   if (!adminId) {
-//     return res.status(400).json({ message: "Admin ID is required." });
-//   }
-
-//   // First, ensure the asset belongs to this user
-//   const selectQuery = "SELECT admin_id FROM snowflake_table_asset WHERE id = ?";
-//   connection.query(selectQuery, [id], (err, results) => {
-//     if (err) {
-//       console.error("Error fetching Snowflake asset:", err);
-//       res.status(500).json({ message: "Internal Server Error" });
-//       return connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//     }
-
-//     if (results.length === 0) {
-//       res.status(404).json({ message: "Asset not found or already deleted." });
-//       return connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//     }
-
-
-//     // If the user is the owner, perform the delete
-//     const deleteQuery = "DELETE FROM snowflake_table_asset WHERE id = ?";
-//     connection.query(deleteQuery, [id], (err, deleteResult) => {
-//       if (err) {
-//         console.error("Error deleting Snowflake asset:", err);
-//         res.status(500).json({ message: "Internal Server Error" });
-//       } else if (deleteResult.affectedRows === 0) {
-//         res.status(404).json({ message: "Asset not found or already deleted." });
-//       } else {
-//         res.status(200).json({ message: "Snowflake asset deleted successfully", id });
-//       }
-
-//       connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
-//     });
-//   });
-// };
 
 /**
  * Save one or more Snowflake table assets.
@@ -12897,6 +12824,156 @@ exports.deleteMysqlTableAsset = async function (req, res) {
 };
 
 
+////////////////////////////////////////////////////////////////
+//// --------- MsSQL Configration functions -----------//////
+////////////////////////////////////////////////////////////////
+
+
+// ──────────────────────────────────
+// 1️⃣  READ  – fetch by admin_id
+// ──────────────────────────────────
+exports.getMssqlConfigById = async function (req, res) {
+  const connection = connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+  const { adminId } = req.body.userDetails;                         // ← coming from your auth middleware
+
+  const sql   = 'SELECT * FROM mssql_config WHERE admin_id = ?';
+  const parms = [adminId];
+
+  connection.query(sql, parms, (err, rows) => {
+    if (err) {
+      res.status(500).send('Internal Server Error');
+    } else if (rows.length === 0) {
+      res.status(404).send('MSSQL configuration not found');
+    } else {
+      res.json({ mssqlConfig: rows });
+    }
+    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
+  });
+};
+
+// ──────────────────────────────────
+// 2️⃣  CREATE – insert new record
+// ──────────────────────────────────
+exports.saveMssqlConfiguration = async function (req, res) {
+  const connection = connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+  const { adminId, organisationId } = req.body.userDetails;
+
+  const sql = `
+    INSERT INTO mssql_config
+      (admin_id, org_id, username, password, server_name, created_at)
+    VALUES (?, ?, ?, ?, ?, NOW())
+  `;
+
+  const parms = [
+    adminId,
+    organisationId,
+    req.body.username.trim(),
+    req.body.password.trim(),
+    req.body.serverName.trim()
+  ];
+
+  connection.query(sql, parms, (err, rows) => {
+    if (err) {
+      // UNIQUE(server_name) recommended in the DDL
+      if (err.code === 'ER_DUP_ENTRY' && err.sqlMessage.includes('server_name')) {
+        res.status(409).json({ error: 'Server name already exists. Choose a different one.' });
+      } else {
+        console.error('DB error:', err);
+        res.status(500).json({ error: 'Internal Server Error' });
+      }
+    } else {
+      res.json({ message: 'MSSQL configuration saved successfully', data: rows });
+    }
+    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
+  });
+};
+
+// ──────────────────────────────────
+// 3️⃣  UPDATE – change username/pw/server
+// ──────────────────────────────────
+exports.updateMssqlConfiguration = async function (req, res) {
+  const connection = connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+
+  try {
+    const adminId  = req.body.userDetails.adminId;
+    const configId = req.body.configId;            // must be supplied by client
+    const username = req.body.username.trim();
+    const password = req.body.password.trim();
+    const server   = req.body.serverName.trim();
+
+    // ── Step-1: guard against duplicate server_name in **other** rows
+    const dupCheckSQL   = 'SELECT id FROM mssql_config WHERE server_name = ? AND id != ?';
+    const dupCheckParms = [server, configId];
+
+    connection.query(dupCheckSQL, dupCheckParms, (dupErr, dupRows) => {
+      if (dupErr) {
+        console.error('DB error (dup-check):', dupErr);
+        res.status(500).json({ error: 'Internal Server Error' });
+        return connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
+      }
+      if (dupRows.length > 0) {
+        res.status(409).json({ error: 'Server name already exists. Choose a different one.' });
+        return connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
+      }
+
+      // ── Step-2: perform the UPDATE
+      const upSQL = `
+        UPDATE mssql_config
+        SET username = ?, password = ?, server_name = ?, last_updated_at = NOW()
+        WHERE admin_id = ? AND id = ?
+      `;
+      const upParms = [username, password, server, adminId, configId];
+
+      connection.query(upSQL, upParms, (upErr, upResult) => {
+        if (upErr) {
+          console.error('DB error (update):', upErr);
+          res.status(500).json({ error: 'Internal Server Error' });
+        } else if (upResult.affectedRows === 0) {
+          res.status(404).json({ error: 'MSSQL configuration not found' });
+        } else {
+          res.json({ message: 'MSSQL configuration updated successfully' });
+        }
+        connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
+      });
+    });
+  } catch (ex) {
+    console.error('Unexpected error:', ex);
+    res.status(500).json({ error: 'Internal Server Error' });
+    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
+  }
+};
+
+// ──────────────────────────────────
+// 4️⃣  DELETE – by admin & server_name
+// ──────────────────────────────────
+exports.deleteMssqlConfiguration = async function (req, res) {
+  const connection = connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+  const adminId    = req.body.userDetails.adminId;
+  const serverName = req.body.serverName;
+
+  if (!serverName) {
+    res.status(400).json({ error: 'Server name is required' });
+    return;
+  }
+
+  const sql   = 'DELETE FROM mssql_config WHERE admin_id = ? AND server_name = ?';
+  const parms = [adminId, serverName.trim()];
+
+  connection.query(sql, parms, (err, result) => {
+    if (err) {
+      console.error('DB error:', err);
+      res.status(500).json({ error: 'Internal Server Error' });
+    } else if (result.affectedRows === 0) {
+      res.status(404).json({ error: 'MSSQL configuration not found' });
+    } else {
+      res.json({ message: 'MSSQL configuration deleted successfully' });
+    }
+    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
+  });
+};
+
+
+
 /**
  * Helper 1: Get Domo credentials from MySQL based on adminId
  */
@@ -13236,8 +13313,6 @@ async function getAssetMetadata(dashboardId) {
   });
 }
 
-
-
 /**
  * ──────────────────────────────────────────────────────────────────────
  *  applyColumnFormatting v3 – score-driven semantic labeller
@@ -13245,6 +13320,7 @@ async function getAssetMetadata(dashboardId) {
  *     • keeps `$`   on  total_refund_amount / total_spent / budget_spent
  *     • handles snake_case, kebab-case, camelCase, spaces
  *     • percentage / date / number logic intact
+ *     • FIXED: contextual date detection to prevent sales/revenue misclassification
  * ──────────────────────────────────────────────────────────────────────
  */
 const applyColumnFormatting = (columns = []) => {
@@ -13252,7 +13328,7 @@ const applyColumnFormatting = (columns = []) => {
 
   /*─────────────────────────── 0. TOKEN BANKS ───────────────────────────*/
 
-  // critical “never format” signals
+  // critical "never format" signals
   const dateWords = new Set([
     'date', 'time', 'timestamp', 'datetime', 'year', 'month', 'day', 'week', 'quarter',
     'hour', 'minute', 'second', 'created', 'updated', 'modified', 'expires', 'expiry',
@@ -13260,7 +13336,7 @@ const applyColumnFormatting = (columns = []) => {
   ]);
   const dateRegex = /\b(created|updated|modified|deleted|inserted|start|end|birth|due|expiry)(_|-|\s)?(at|on|date|time)\b|\b\d{4}\b|(?:^|[^a-z])q[1-4](?:[^a-z]|$)/i;
 
-  /*  money “cores” → strong +2 points                                     */
+  /*  money "cores" → strong +2 points                                     */
   const moneyCore = new Set([
     'amount', 'price', 'cost', 'fee', 'charge', 'payment', 'paid', 'payable',
     'salary', 'wage', 'income', 'expense', 'budget', 'commission', 'invoice',
@@ -13269,7 +13345,7 @@ const applyColumnFormatting = (columns = []) => {
     'sales', 'revenue', 'profit', 'margin', 'earnings', 'net', 'gross'
   ]);
 
-  /*  money “modifiers” → weak +1 point                                    */
+  /*  money "modifiers" → weak +1 point                                    */
   const moneyWeak = new Set(['total', 'sum', 'avg', 'average', 'target', 'forecast']);
 
   /*  pure-count words → −2 points when no money cores around              */
@@ -13305,13 +13381,19 @@ const applyColumnFormatting = (columns = []) => {
 
   const isDate = (name) => {
     const tokens = tokenize(name);
+    const hasYear = tokens.includes('year');
+    const hasSalesContext = tokens.some(t => moneyCore.has(t));
+
+    // If it has 'year' but also sales context, it's probably not a date column
+    if (hasYear && hasSalesContext) return false;
+
     return tokens.some(t => dateWords.has(t)) || dateRegex.test(name);
   };
 
   const isPercentage = (name) => {
     const tokens = tokenize(name);
     if (tokens.some(t => percentWords.has(t))) return true;
-    if (percentRegex.test(name)) return true;        // literal “%”
+    if (percentRegex.test(name)) return true;        // literal "%"
     // names ending in _rate or _ratio are usually %
     return /(?:^|[^a-z])(rate|ratio|pct)(?:[^a-z]|$)/i.test(name);
   };
@@ -13327,7 +13409,7 @@ const applyColumnFormatting = (columns = []) => {
       else if (nonMoneyUnits.has(t)) score -= 3;
     });
 
-    // if “time spent” → 0 (not money)
+    // if "time spent" → 0 (not money)
     if (tokens.includes('time') && tokens.includes('spent') && score < 4) score = 0;
 
     return score;
@@ -13362,6 +13444,398 @@ const applyColumnFormatting = (columns = []) => {
     return col;   // fallback – leave unknowns alone
   });
 };
+
+/* ================================================================== */
+/*  Shared Text→SQL Resilience Helpers                                */
+/*  Used by: Snowflake, MySQL, Excel/SQLite                           */
+/* ================================================================== */
+
+/* Escape single quotes for safe string literal insertion. */
+function safeSQLString(s) {
+  return String(s).replace(/'/g, "''");
+}
+
+/* Escape regex metachars. */
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/* Heuristic: is token likely a code/ID (vs free-text name)? */
+function isLikelyCodeToken(tok) {
+  const t = tok.trim();
+  if (!t) return false;
+  if (/\s/.test(t)) return false;
+  if (t.length > 32) return false;
+  if (/[0-9]/.test(t)) return true;           // any digit = code-ish
+  if (t === t.toUpperCase() && t.length <= 10) return true; // short ALLCAPS
+  return false;
+}
+
+/* Pull code-like tokens out of free text. */
+function extractLikelyCodeTokens(text) {
+  const out = new Set();
+  const re = /\b[a-z0-9][a-z0-9-_]*\b/gi;
+  let m;
+  while ((m = re.exec(text || '')) !== null) {
+    const tok = m[0];
+    if (isLikelyCodeToken(tok)) out.add(tok.toUpperCase());
+  }
+  return Array.from(out);
+}
+
+/* Gather candidate *name* columns from a schemaMap {tbl:{columns:[...]}}. */
+function getLikelyNameColumns(schemaMap) {
+  const arr = [];
+  const pat = /(NAME|ACCOUNT|CUSTOMER|COMPANY|REP|SELLER|VENDOR)/i;
+  for (const [tbl, meta] of Object.entries(schemaMap || {})) {
+    (meta.columns || []).forEach(c => {
+      if (pat.test(c.column_name)) arr.push({ tbl, col: c.column_name });
+    });
+  }
+  return arr;
+}
+
+/* Heuristically find first table token after FROM. (Uppercased.) */
+function detectPrimaryTableFromSQL(sql) {
+  const m = /\bFROM\s+([A-Z0-9_."`]+)/i.exec(sql || '');
+  if (!m) return null;
+  return m[1].replace(/["`]/g, '').split('.')[0].toUpperCase();
+}
+
+/* Get name columns (array of col names) for a given table (uppercased). */
+function getNameColsForTable(tblUpper, schemaMap) {
+  let found;
+  for (const [tbl, meta] of Object.entries(schemaMap || {})) {
+    if (tbl.toUpperCase() === tblUpper) {
+      found = meta;
+      break;
+    }
+  }
+  if (!found) return [];
+  const pat = /(NAME|ACCOUNT|CUSTOMER|COMPANY|REP|SELLER|VENDOR)/i;
+  return (found.columns || [])
+    .filter(c => pat.test(c.column_name))
+    .map(c => c.column_name);
+}
+
+/* Build a dialect-aware OR predicate for name columns. */
+function buildNameOrPredicate(cols, lit, dialect /* 'snowflake'|'mysql'|'sqlite' */) {
+  if (!cols?.length) return null;
+  const esc = safeSQLString(lit);
+  switch ((dialect || '').toLowerCase()) {
+    case 'snowflake':
+      return '(' + cols.map(c => `${c} ILIKE '%${esc}%'`).join(' OR ') + ')';
+    case 'mysql':
+      // Use LOWER() to enforce case-ins. Backticks optional; we assume bare names are safe.
+      return '(' + cols.map(c => `LOWER(${c}) LIKE '%${esc.toLowerCase()}%'`).join(' OR ') + ')';
+    case 'sqlite':
+    case 'excel':
+      // SQLite LIKE is case-ins for ASCII; ensure by UPPER wrap.
+      return '(' + cols.map(c => `UPPER(${c}) LIKE UPPER('%${esc}%')`).join(' OR ') + ')';
+    default:
+      return '(' + cols.map(c => `${c} LIKE '%${esc}%'`).join(' OR ') + ')';
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Zero-row relax pipelines (dialect-specific)                       */
+/*  Each returns { rows, sql, stage, reason } or null.                 */
+/*  Executors are injected so we don't re-implement DB wrappers.       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Snowflake relax pipeline.
+ * executor(sql) -> Promise<rows[]>
+ */
+async function relaxOnZeroRowsSnowflake({ sql, schemaMap, executor }) {
+  console.log('RELAX (SNOWFLAKE): start.');
+  // collect equality preds col='lit'
+  const eqs = [];
+  const reEq = /([A-Z_][A-Z0-9_$]*)\s*=\s*'([^']*)'/gi;
+  let m;
+  while ((m = reEq.exec(sql)) !== null) eqs.push({ col: m[1], lit: m[2] });
+  console.log('RELAX (SNOWFLAKE): eq preds →', eqs);
+
+  if (!eqs.length) {
+    console.log('RELAX (SNOWFLAKE): no eq preds; abort.');
+    return null;
+  }
+
+  const primaryTable = detectPrimaryTableFromSQL(sql);
+  console.log('RELAX (SNOWFLAKE): primary table →', primaryTable);
+  const nameCols = primaryTable ? getNameColsForTable(primaryTable, schemaMap) : [];
+  console.log('RELAX (SNOWFLAKE): name cols →', nameCols);
+
+  /* STAGE1: code tokens to UPPER() = UPPER() */
+  let s1 = sql, changed1 = false;
+  eqs.forEach(({ col, lit }) => {
+    if (isLikelyCodeToken(lit)) {
+      const rx = new RegExp(`\\b${escapeRegExp(col)}\\s*=\\s*'${escapeRegExp(lit)}'`, 'gi');
+      const rep = `UPPER(${col}) = UPPER('${safeSQLString(lit)}')`;
+      if (rx.test(s1)) {
+        s1 = s1.replace(rx, rep);
+        changed1 = true;
+      }
+    }
+  });
+  if (changed1) {
+    console.log('RELAX (SNOWFLAKE) STAGE1 SQL →', s1);
+    try {
+      const r1 = await executor(s1);
+      console.log('RELAX STAGE1 ROWS →', r1.length);
+      if (r1.length) return { rows: r1, sql: s1, stage: 'STAGE1_UPPER_EQ', reason: 'case-insensitive code match' };
+    } catch (e) {
+      console.warn('RELAX STAGE1 error:', e.message);
+    }
+  }
+
+  /* STAGE2: name-likes to ILIKE '%lit%' */
+  let s2 = sql, changed2 = false;
+  eqs.forEach(({ col, lit }) => {
+    if (!isLikelyCodeToken(lit)) {
+      const rx = new RegExp(`\\b${escapeRegExp(col)}\\s*=\\s*'${escapeRegExp(lit)}'`, 'gi');
+      const rep = `${col} ILIKE '%${safeSQLString(lit)}%'`;
+      if (rx.test(s2)) {
+        s2 = s2.replace(rx, rep);
+        changed2 = true;
+      }
+    }
+  });
+  if (changed2) {
+    console.log('RELAX (SNOWFLAKE) STAGE2 SQL →', s2);
+    try {
+      const r2 = await executor(s2);
+      console.log('RELAX STAGE2 ROWS →', r2.length);
+      if (r2.length) return { rows: r2, sql: s2, stage: 'STAGE2_ILIKE', reason: 'partial name match' };
+    } catch (e) {
+      console.warn('RELAX STAGE2 error:', e.message);
+    }
+  }
+
+  /* STAGE3: expand first name literal across all name cols */
+  if (primaryTable && nameCols.length) {
+    const nameLits = eqs.filter(({ lit }) => !isLikelyCodeToken(lit));
+    if (nameLits.length) {
+      const lit0 = nameLits[0].lit;
+      const orExpr = buildNameOrPredicate(nameCols, lit0, 'snowflake');
+      const rx0 = new RegExp(`\\b${escapeRegExp(nameLits[0].col)}\\s*=\\s*'${escapeRegExp(lit0)}'`, 'i');
+      let s3 = sql;
+      if (rx0.test(s3)) {
+        s3 = s3.replace(rx0, orExpr);
+        console.log('RELAX (SNOWFLAKE) STAGE3 SQL →', s3);
+        try {
+          const r3 = await executor(s3);
+          console.log('RELAX STAGE3 ROWS →', r3.length);
+          if (r3.length) return { rows: r3, sql: s3, stage: 'STAGE3_NAME_OR', reason: 'broaden name across columns' };
+        } catch (e) {
+          console.warn('RELAX STAGE3 error:', e.message);
+        }
+      }
+    }
+  }
+
+  /* STAGE4: fuzzy editdistance (Snowflake func EDITDISTANCE) */
+  if (primaryTable && eqs.length === 1) {
+    const { col: col0, lit: lit0 } = eqs[0];
+    const esc = safeSQLString(lit0);
+    const isCode = isLikelyCodeToken(lit0);
+    let fuzzyLitSQL;
+    if (isCode) {
+      fuzzyLitSQL = `(SELECT DISTINCT ${col0} FROM ${primaryTable} WHERE EDITDISTANCE(UPPER(${col0}), UPPER('${esc}')) <= 2 ORDER BY EDITDISTANCE(UPPER(${col0}), UPPER('${esc}')) LIMIT 1)`;
+    } else {
+      const candidateCols = nameCols.length ? nameCols : [col0];
+      const unionParts = candidateCols.map(c =>
+        `SELECT ${c} AS VAL, EDITDISTANCE(UPPER(${c}), UPPER('${esc}')) AS DIST FROM ${primaryTable}`
+      );
+      fuzzyLitSQL = `(SELECT VAL FROM (${unionParts.join(' UNION ALL ')}) ORDER BY DIST LIMIT 1)`;
+    }
+    const rxF = new RegExp(`\\b${escapeRegExp(col0)}\\s*=\\s*'${escapeRegExp(lit0)}'`, 'i');
+    let s4 = sql;
+    if (rxF.test(s4)) {
+      s4 = s4.replace(rxF, `${col0} = ${fuzzyLitSQL}`);
+      console.log('RELAX (SNOWFLAKE) STAGE4 SQL →', s4);
+      try {
+        const r4 = await executor(s4);
+        console.log('RELAX STAGE4 ROWS →', r4.length);
+        if (r4.length) return { rows: r4, sql: s4, stage: 'STAGE4_FUZZY', reason: 'fuzzy editdistance match' };
+      } catch (e) {
+        console.warn('RELAX STAGE4 error:', e.message);
+      }
+    }
+  }
+
+  console.log('RELAX (SNOWFLAKE): no recovery.');
+  return null;
+}
+
+/**
+ * MySQL relax pipeline (no built-in editdistance by default; omit STAGE4).
+ * executor(sql) -> Promise<rows[]>
+ */
+async function relaxOnZeroRowsMysql({ sql, schemaMap, executor }) {
+  console.log('RELAX (MYSQL): start.');
+  const eqs = [];
+  const reEq = /`?([A-Z_][A-Z0-9_$]*)`?\s*=\s*'([^']*)'/gi;
+  let m;
+  while ((m = reEq.exec(sql)) !== null) eqs.push({ col: m[1], lit: m[2] });
+  console.log('RELAX (MYSQL): eq preds →', eqs);
+  if (!eqs.length) return null;
+
+  const primaryTable = detectPrimaryTableFromSQL(sql);
+  console.log('RELAX (MYSQL): primary table →', primaryTable);
+  const nameCols = primaryTable ? getNameColsForTable(primaryTable, schemaMap) : [];
+  console.log('RELAX (MYSQL): name cols →', nameCols);
+
+  // STAGE1: code tokens to UPPER() eq
+  let s1 = sql, changed1 = false;
+  eqs.forEach(({ col, lit }) => {
+    if (isLikelyCodeToken(lit)) {
+      const rx = new RegExp(`\\b\`?${escapeRegExp(col)}\`?\\s*=\\s*'${escapeRegExp(lit)}'`, 'gi');
+      const rep = `UPPER(${col}) = UPPER('${safeSQLString(lit)}')`;
+      if (rx.test(s1)) { s1 = s1.replace(rx, rep); changed1 = true; }
+    }
+  });
+  if (changed1) {
+    console.log('RELAX (MYSQL) STAGE1 SQL →', s1);
+    try {
+      const r1 = await executor(s1);
+      console.log('RELAX STAGE1 ROWS →', r1.length);
+      if (r1.length) return { rows: r1, sql: s1, stage: 'STAGE1_UPPER_EQ', reason: 'case-ins code match' };
+    } catch (e) {
+      console.warn('RELAX STAGE1 error:', e.message);
+    }
+  }
+
+  // STAGE2: name-likes to LOWER(col) LIKE '%lit%'
+  let s2 = sql, changed2 = false;
+  eqs.forEach(({ col, lit }) => {
+    if (!isLikelyCodeToken(lit)) {
+      const rx = new RegExp(`\\b\`?${escapeRegExp(col)}\`?\\s*=\\s*'${escapeRegExp(lit)}'`, 'gi');
+      const rep = `LOWER(${col}) LIKE '%${safeSQLString(lit).toLowerCase()}%'`;
+      if (rx.test(s2)) { s2 = s2.replace(rx, rep); changed2 = true; }
+    }
+  });
+  if (changed2) {
+    console.log('RELAX (MYSQL) STAGE2 SQL →', s2);
+    try {
+      const r2 = await executor(s2);
+      console.log('RELAX STAGE2 ROWS →', r2.length);
+      if (r2.length) return { rows: r2, sql: s2, stage: 'STAGE2_LIKE', reason: 'partial name match' };
+    } catch (e) {
+      console.warn('RELAX STAGE2 error:', e.message);
+    }
+  }
+
+  // STAGE3: OR across name cols
+  if (primaryTable && nameCols.length) {
+    const nameLits = eqs.filter(({ lit }) => !isLikelyCodeToken(lit));
+    if (nameLits.length) {
+      const lit0 = nameLits[0].lit;
+      const orExpr = buildNameOrPredicate(nameCols, lit0, 'mysql');
+      const rx0 = new RegExp(`\\b\`?${escapeRegExp(nameLits[0].col)}\`?\\s*=\\s*'${escapeRegExp(lit0)}'`, 'i');
+      let s3 = sql;
+      if (rx0.test(s3)) {
+        s3 = s3.replace(rx0, orExpr);
+        console.log('RELAX (MYSQL) STAGE3 SQL →', s3);
+        try {
+          const r3 = await executor(s3);
+          console.log('RELAX STAGE3 ROWS →', r3.length);
+          if (r3.length) return { rows: r3, sql: s3, stage: 'STAGE3_NAME_OR', reason: 'broaden name across cols' };
+        } catch (e) {
+          console.warn('RELAX STAGE3 error:', e.message);
+        }
+      }
+    }
+  }
+
+  console.log('RELAX (MYSQL): no recovery.');
+  return null;
+}
+
+/**
+ * SQLite/Excel relax pipeline (no fuzzy).
+ * executor(sql) -> Promise<rows[]>
+ */
+async function relaxOnZeroRowsSqlite({ sql, schemaMap, executor, tableName }) {
+  console.log('RELAX (SQLITE): start.');
+  const eqs = [];
+  const reEq = /"?(?:([A-Z_][A-Z0-9_$]*?)\.)?([A-Z_][A-Z0-9_$]*)"?\s*=\s*'([^']*)'/gi;
+  let m;
+  while ((m = reEq.exec(sql)) !== null) {
+    // m[1] optional tbl; m[2] col; m[3] lit
+    const col = m[2];
+    const lit = m[3];
+    eqs.push({ col, lit });
+  }
+  console.log('RELAX (SQLITE): eq preds →', eqs);
+  if (!eqs.length) return null;
+
+  // SQLite queries may be single-table; use passed tableName if not parseable.
+  const primaryTable = detectPrimaryTableFromSQL(sql) || (tableName ? tableName.toUpperCase() : null);
+  console.log('RELAX (SQLITE): primary table →', primaryTable);
+  const nameCols = primaryTable ? getNameColsForTable(primaryTable, schemaMap) : [];
+  console.log('RELAX (SQLITE): name cols →', nameCols);
+
+  // STAGE1: UPPER eq for code tokens
+  let s1 = sql, changed1 = false;
+  eqs.forEach(({ col, lit }) => {
+    if (isLikelyCodeToken(lit)) {
+      const rx = new RegExp(`\\b${escapeRegExp(col)}\\s*=\\s*'${escapeRegExp(lit)}'`, 'gi');
+      const rep = `UPPER(${col}) = UPPER('${safeSQLString(lit)}')`;
+      if (rx.test(s1)) { s1 = s1.replace(rx, rep); changed1 = true; }
+    }
+  });
+  if (changed1) {
+    console.log('RELAX (SQLITE) STAGE1 SQL →', s1);
+    try {
+      const r1 = await executor(s1);
+      console.log('RELAX STAGE1 ROWS →', r1.length);
+      if (r1.length) return { rows: r1, sql: s1, stage: 'STAGE1_UPPER_EQ', reason: 'case-ins code match' };
+    } catch (e) { console.warn('RELAX STAGE1 error:', e.message); }
+  }
+
+  // STAGE2: UPPER LIKE
+  let s2 = sql, changed2 = false;
+  eqs.forEach(({ col, lit }) => {
+    if (!isLikelyCodeToken(lit)) {
+      const rx = new RegExp(`\\b${escapeRegExp(col)}\\s*=\\s*'${escapeRegExp(lit)}'`, 'gi');
+      const rep = `UPPER(${col}) LIKE UPPER('%${safeSQLString(lit)}%')`;
+      if (rx.test(s2)) { s2 = s2.replace(rx, rep); changed2 = true; }
+    }
+  });
+  if (changed2) {
+    console.log('RELAX (SQLITE) STAGE2 SQL →', s2);
+    try {
+      const r2 = await executor(s2);
+      console.log('RELAX STAGE2 ROWS →', r2.length);
+      if (r2.length) return { rows: r2, sql: s2, stage: 'STAGE2_LIKE', reason: 'partial name match' };
+    } catch (e) { console.warn('RELAX STAGE2 error:', e.message); }
+  }
+
+  // STAGE3: OR across name cols
+  if (primaryTable && nameCols.length) {
+    const nameLits = eqs.filter(({ lit }) => !isLikelyCodeToken(lit));
+    if (nameLits.length) {
+      const lit0 = nameLits[0].lit;
+      const orExpr = buildNameOrPredicate(nameCols, lit0, 'sqlite');
+      const rx0 = new RegExp(`\\b${escapeRegExp(nameLits[0].col)}\\s*=\\s*'${escapeRegExp(lit0)}'`, 'i');
+      let s3 = sql;
+      if (rx0.test(s3)) {
+        s3 = s3.replace(rx0, orExpr);
+        console.log('RELAX (SQLITE) STAGE3 SQL →', s3);
+        try {
+          const r3 = await executor(s3);
+          console.log('RELAX STAGE3 ROWS →', r3.length);
+          if (r3.length) return { rows: r3, sql: s3, stage: 'STAGE3_NAME_OR', reason: 'broaden name across cols' };
+        } catch (e) { console.warn('RELAX STAGE3 error:', e.message); }
+      }
+    }
+  }
+
+  console.log('RELAX (SQLITE): no recovery.');
+  return null;
+}
+
 
 /******************************************************************
 *  ASK and RECOMMENDED Functions FOR Snowflake 
@@ -13694,10 +14168,959 @@ Return your response precisely in the following JSON format:
 /* ------------------------------------------------------------------ */
 /*  askQuestionForSnowflake  — fully instrumented, multi-asset fix    */
 /* ------------------------------------------------------------------ */
+// exports.askQuestionForSnowflake = async (req, res) => {
+//   const t0 = Date.now();
+//   console.log('\n=== askQuestionForSnowflake ENTER ===================================');
+//   console.log('RAW BODY →', JSON.stringify(req.body, null, 2));
+
+//   /* ───── 0. unpack & normalise ─────────────────────────────────── */
+//   let {
+//     question,
+//     queryInput,
+
+//     dashboardId,
+
+//     /* modern fields */
+//     assetIds,
+//     tables,
+
+//     /* legacy fall-backs */
+//     assetId,
+//     table,
+//   } = req.body;
+
+//   // /* legacy → modern coercion */
+//   // if (!assetIds) {
+//   //   if (Array.isArray(assetId)) assetIds = assetId;     // already an array
+//   //   else if (assetId != null) assetIds = [assetId];   // wrap single id
+//   // }
+//   // if (!tables) {
+//   //   if (Array.isArray(table)) tables = table;
+//   //   else if (table != null) tables = [table];
+//   // }
+
+//   // /* flatten [[50,51,52]] → [50,51,52] */
+//   // if (Array.isArray(assetIds) &&
+//   //   assetIds.length === 1 &&
+//   //   Array.isArray(assetIds[0])) {
+//   //   assetIds = assetIds[0];
+//   // }
+
+//   assetIds = normaliseIdArray(assetIds ?? assetId);
+//   // tables = normaliseIdArray(tables ?? table);
+//   tables = normaliseFlatArray(tables ?? table);
+//   console.log('NORMALISED →', {
+//     dashboardId, assetIds, tables, question, queryInput
+//   });
+
+//   const multiMode = Array.isArray(assetIds) && assetIds.length;
+//   if (!dashboardId && !multiMode)
+//     return res.status(400).json({
+//       error: 'Provide dashboardId OR a non-empty assetIds[] array',
+//     });
+
+//   if (!question && !queryInput)
+//     return res.status(400).json({
+//       error: 'Either "question" or "queryInput" must be supplied',
+//     });
+
+//   /* ───── 1. metadata lookup ──────────────────────────────────── */
+//   let meta, conn;
+//   try {
+//     /* multi-ID  → ignore caller’s tables[] override */
+//     const tableArg =
+//       multiMode && assetIds.length > 1 ? null : tables || null;
+
+//     console.log('META CALL →', { dashboardId, assetIds, tableArg });
+
+//     meta = dashboardId
+//       ? await getSnowflakeMetadata(dashboardId)
+//       : await getSnowflakeMetadata(null, assetIds, tableArg);
+
+//     const {
+//       dataset,
+//       schema_name,
+//       tables: richTables,            // [{ name, description }]
+//       tables_names: tableNames,      // simple array of names
+//       queryPrompt,
+//       platform,
+//       account_id,
+//       username,
+//       assetIds: resolvedAssetIds,
+//     } = meta;
+
+//     console.log('META DATASET      :', dataset);
+//     console.log('META SCHEMA       :', schema_name);
+//     console.log('META TABLES NAMES :', tableNames);
+//     console.log('META ACCOUNT      :', account_id, username);
+//     console.log('META ASSET IDS    :', resolvedAssetIds);
+
+//     /* ───── FIX: choose table list ──────────────────────────────
+//        • multi-asset  → always use the physical names from metadata
+//        • single-asset → honour a one-item override if supplied     */
+//     const requestedTables =
+//       (multiMode && assetIds.length > 1)
+//         ? tableNames
+//         : (tables && tables.length ? tables : tableNames);
+
+//     console.log('REQUESTED TABLES  :', requestedTables);
+
+//     if (!requestedTables.length)
+//       throw new Error('No table names resolved for this request');
+
+//     /* ───── 2. connect to Snowflake ─────────────────────────── */
+//     console.log('Connecting to Snowflake…');
+//     conn = await exports.createSnowflakeConnection(account_id, username);
+//     console.log('Snowflake CONNECTED');
+
+//     await executeQuery(conn, `USE DATABASE "${dataset}"`);
+//     await executeQuery(conn, `USE SCHEMA "${schema_name}"`);
+//     console.log('Snowflake CONTEXT set →', dataset, schema_name);
+
+//     /* ───── 3. pull column catalogue ─────────────────────────── */
+//     const inList = requestedTables.map(t => `'${t}'`).join(',');
+//     const colSQL = `
+//       SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
+//       FROM   INFORMATION_SCHEMA.COLUMNS
+//       WHERE  TABLE_SCHEMA = '${schema_name.replace(/'/g, "''")}'
+//         AND  TABLE_NAME   IN (${inList})
+//     `;
+//     console.log('COLUMN LOOKUP SQL:', colSQL);
+
+//     const colRows = await executeQuery(conn, colSQL);
+//     console.log('COLUMN ROW COUNT  :', colRows.length);
+
+//     /* build schemaMap {TABLE:{description,columns:[…]}} */
+//     const schemaMap = {};
+//     requestedTables.forEach(tbl => {
+//       const desc =
+//         richTables.find(r => r.name.toUpperCase() === tbl.toUpperCase())
+//           ?.description || '(no description)';
+//       schemaMap[tbl] = { description: desc, columns: [] };
+//     });
+//     colRows.forEach(r =>
+//       schemaMap[r.TABLE_NAME].columns.push({
+//         column_name: r.COLUMN_NAME,
+//         data_type: r.DATA_TYPE,
+//       })
+//     );
+//     console.log('SCHEMA MAP BUILT for', Object.keys(schemaMap));
+
+//     /* ───── 3·b. per-table date min/max discovery ───────────── */
+//     const dateStats = {};
+//     for (const [tbl, metaInfo] of Object.entries(schemaMap)) {
+//       const dateCol = metaInfo.columns.find(c =>
+//         /^(DATE|TIMESTAMP)/i.test(c.data_type)
+//       )?.column_name;
+//       if (!dateCol) continue;
+
+//       try {
+//         const [{ MIN_DATE, MAX_DATE }] =
+//           await executeQuery(conn,
+//             `SELECT MIN(${dateCol}) AS MIN_DATE, MAX(${dateCol}) AS MAX_DATE FROM ${tbl}`);
+//         if (MIN_DATE != null && MAX_DATE != null)
+//           dateStats[tbl] = { dateCol, MIN_DATE, MAX_DATE };
+//       } catch (e) {
+//         console.warn(`Date stats failed for ${tbl}`, e.message);
+//       }
+//     }
+//     console.log('DATE STATS        :', dateStats);
+
+//     /* ───── 4. decide SQL source ─────────────────────────────── */
+//     let sqlQuery;
+//     let chosenTables = [];
+//     const isUserGeneratedQuery = Boolean(queryInput);
+
+//     console.log('QUERY MODE        :', isUserGeneratedQuery ? 'USER SQL' : 'AI');
+
+//     if (isUserGeneratedQuery) {
+//       /* A) user provided SQL directly */
+//       sqlQuery = queryInput;
+//       chosenTables = requestedTables;
+//       console.log('USER SQL RECEIVED :', sqlQuery);
+
+//     } else {
+//       /* B) AI path – natural language question */
+//       console.log('NATURAL LANGUAGE Q:', question);
+
+//       const dateHintLines = Object.entries(dateStats)
+//         .map(([tbl, s]) => `${tbl}.${s.dateCol} ranges ${s.MIN_DATE} → ${s.MAX_DATE}`)
+//         .join('\n');
+
+//       const combinedPrompt = `
+// You are a Snowflake SQL expert and data architect.
+// <business_question>
+// ${question}
+// </business_question>
+
+// <available_schema>
+// ${Object.entries(schemaMap).map(([tbl, meta]) =>
+//         `TABLE: ${tbl}
+// PURPOSE: ${meta.description}
+// COLUMNS: ${meta.columns.map(c => `${c.column_name} (${c.data_type})`).join(', ')}`).join('\n\n')}
+// </available_schema>
+// <additional_guidelines>
+// • Whenever the user requests a “top N …”, “top-10 …”, “top customers”, etc.:
+//   – Build the aggregate normally.
+//   – **Exclude** any groups where the ranking metric is NULL
+//     (e.g. \`HAVING metric IS NOT NULL\`, or \`COALESCE(metric,0)\` if zero is acceptable).
+//   – Sort the results in descending order of that metric.
+//   – Apply \`LIMIT N\` and ensure exactly N non-NULL rows are returned.
+// </additional_guidelines>
+
+// ${dateHintLines ? `\n<data_hints>\n${dateHintLines}\n</data_hints>` : ''}
+
+// ${queryPrompt ? `\n<additional_guidelines>\n${queryPrompt}\n</additional_guidelines>` : ''}
+// `.trim();
+
+//       console.log('AI PROMPT LENGTH  :', combinedPrompt.length);
+
+//       const llmResp = await openai.chat.completions.create({
+//         model: 'gpt-4o-mini',
+//         temperature: 0.1,
+//         max_tokens: 2000,
+//         messages: [{ role: 'user', content: combinedPrompt }],
+//         tools: [{
+//           type: 'function',
+//           function: {
+//             name: 'generate_snowflake_query',
+//             description: 'Analyse schema, pick tables, return SQL',
+//             parameters: {
+//               type: 'object',
+//               properties: {
+//                 selected_tables: { type: 'array', items: { type: 'string' } },
+//                 reasoning: { type: 'string' },
+//                 query: { type: 'string' }
+//               },
+//               required: ['selected_tables', 'reasoning', 'query'],
+//             },
+//           },
+//         }],
+//         tool_choice: { type: 'function', function: { name: 'generate_snowflake_query' } },
+//       });
+
+//       const toolCall = llmResp.choices?.[0]?.message?.tool_calls?.[0];
+//       console.log('AI TOOLCALL RAW   :', toolCall?.function?.arguments);
+
+//       if (!toolCall) throw new Error('LLM omitted tool call');
+
+//       const parsed = JSON.parse(toolCall.function.arguments);
+//       console.log('AI PARSED         :', parsed);
+
+//       const { selected_tables, reasoning, query } = parsed;
+//       chosenTables = selected_tables;
+//       sqlQuery = query;
+
+//       console.log('AI SELECTED TABLES:', selected_tables);
+//       console.log('AI REASONING      :', reasoning);
+//       console.log('AI SQL            :', sqlQuery);
+//     }
+
+//     /* ───── 5. run the SQL ───────────────────────────────────── */
+//     console.log('EXECUTING SQL …');
+//     let raw = await executeQuery(conn, sqlQuery);
+//     console.log('SQL ROWS          :', raw.length);
+
+//     /* zero-row relax logic unchanged … */
+
+//     const rows = raw.filter(r => Object.values(r).some(v => v != null)).slice(0, 1000);
+//     console.log('RETURN ROWS       :', rows.length);
+
+//     const domoResult = {
+//       // columns: Object.keys(rows[0] || {}).map(name => ({ name })),
+//       columns: applyColumnFormatting(                               // ← format
+//         Object.keys(rows[0] || {}).map(name => ({ name }))
+//       ),
+//       rows: rows.map(r => Object.values(r)),
+//     };
+
+//     /* column formatting unchanged … */
+
+//     /* ───── 6. respond ───────────────────────────────────────── */
+//     console.log('SUCCESS → returning JSON');
+//     res.json({
+//       domoResult,
+//       query: sqlQuery,
+//       completion_tokens: 0,
+//       prompt_tokens: 0,
+//       assetIds: meta.assetIds,
+//       platform,
+//       isUserGeneratedQuery,
+//       ...(chosenTables.length && !isUserGeneratedQuery && { aiSelectedTables: chosenTables })
+//     });
+
+//   } catch (err) {
+//     console.error('askQuestionForSnowflake ERROR:', err);
+//     res.status(500).json({ error: err.message || 'Internal Server Error' });
+//   } finally {
+//     if (conn) conn.destroy?.();
+//     console.log('askQuestionForSnowflake ⏱', Date.now() - t0, 'ms');
+//   }
+// };
+
+// /* ------------------------------------------------------------------ */
+// /*  askQuestionForSnowflake  — fully instrumented, multi-asset fix    */
+// /*      + resilient text filters (case-ins, partial, code tokens)     */
+// /*      + zero-row relax pipeline                                     */
+// /* ------------------------------------------------------------------ */
+// exports.askQuestionForSnowflake = async (req, res) => {
+//   const t0 = Date.now();
+//   console.log('\n=== askQuestionForSnowflake ENTER ===================================');
+//   console.log('RAW BODY →', JSON.stringify(req.body, null, 2));
+
+//   /* ---------------------------------------------------------------- */
+//   /* ★ NEW: local helper utilities (scoped here; no external changes) */
+//   /* ---------------------------------------------------------------- */
+
+//   // Escape single quotes for SQL literals.
+//   function safeSQLString(s) {
+//     return String(s).replace(/'/g, "''");
+//   }
+
+//   // Escape for regex building.
+//   function escapeRegExp(s) {
+//     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+//   }
+
+//   // Heuristic: detect code-like tokens (IDs, SKUs) — alnum, no spaces, length <= 32.
+//   // Strong signal: contains a digit OR is all caps.
+//   function isLikelyCodeToken(tok) {
+//     const t = tok.trim();
+//     if (!t) return false;
+//     if (/\s/.test(t)) return false;
+//     if (t.length > 32) return false;
+//     if (/[0-9]/.test(t)) return true;
+//     if (t === t.toUpperCase() && t.length <= 10) return true;
+//     return false;
+//   }
+
+//   // Extract code-like tokens from free text question (very lightweight).
+//   function extractLikelyCodeTokens(text) {
+//     const out = new Set();
+//     const re = /\b[a-z0-9][a-z0-9-_]*\b/gi;
+//     let m;
+//     while ((m = re.exec(text)) !== null) {
+//       const tok = m[0];
+//       if (isLikelyCodeToken(tok)) out.add(tok.toUpperCase());
+//     }
+//     return Array.from(out);
+//   }
+
+//   // Build a list of candidate "name" columns from schemaMap
+//   // (columns whose names contain NAME, ACCOUNT, CUSTOMER, COMPANY, REP, SELLER, VENDOR).
+//   function getLikelyNameColumns(schemaMap) {
+//     const arr = [];
+//     const pat = /(NAME|ACCOUNT|CUSTOMER|COMPANY|REP|SELLER|VENDOR)/i;
+//     for (const [tbl, meta] of Object.entries(schemaMap || {})) {
+//       meta.columns.forEach(c => {
+//         if (pat.test(c.column_name)) arr.push({ tbl, col: c.column_name });
+//       });
+//     }
+//     return arr;
+//   }
+
+//   // Return string columns map: {TBL -> Set(col)} for VARCHAR/CHAR/TEXT-ish.
+//   function getStringColumns(schemaMap) {
+//     const out = {};
+//     for (const [tbl, meta] of Object.entries(schemaMap || {})) {
+//       out[tbl] = new Set(
+//         meta.columns
+//           .filter(c => /CHAR|TEXT|STRING|VAR/i.test(c.data_type))
+//           .map(c => c.column_name)
+//       );
+//     }
+//     return out;
+//   }
+
+//   // Attempt to detect the primary table name from a simple SELECT ... FROM X query
+//   // (works for 1-table queries; leaves null if multi-join / subquery).
+//   function detectPrimaryTableFromSQL(sql) {
+//     const m = /\bFROM\s+([A-Z0-9_."`]+)/i.exec(sql);
+//     if (!m) return null;
+//     // Strip quotes/delims
+//     return m[1].replace(/["`]/g, '').toUpperCase();
+//   }
+
+//   // Given a table and schemaMap, return an array of *valid* name columns in that table.
+//   function getNameColsForTable(tblUpper, schemaMap) {
+//     const meta = Object.entries(schemaMap).find(([t]) => t.toUpperCase() === tblUpper);
+//     if (!meta) return [];
+//     const pat = /(NAME|ACCOUNT|CUSTOMER|COMPANY|REP|SELLER|VENDOR)/i;
+//     return meta[1].columns.filter(c => pat.test(c.column_name)).map(c => c.column_name);
+//   }
+
+//   // Generate OR expression across name columns for a given literal.
+//   function buildNameOrPredicate(cols, lit) {
+//     if (!cols.length) return null;
+//     const esc = safeSQLString(lit);
+//     return '(' + cols.map(c => `${c} ILIKE '%${esc}%'`).join(' OR ') + ')';
+//   }
+
+//   // -----------------------------------------------------------------
+//   // Zero-row relaxation pipeline
+//   //   Given original SQL & schema context, produce successively looser
+//   //   variants to recover rows when the LLM was too strict / case-sensitive.
+//   //   Returns { rows, sql, stage, reason } or null if no recovery.
+//   // -----------------------------------------------------------------
+//   async function relaxOnZeroRows({ conn, sql, schemaMap }) {
+//     console.log('RELAX: starting zero-row relax pipeline.');
+
+//     // Gather equality predicates col='literal' (very simple regex; no join alias support).
+//     const eqs = [];
+//     const reEq = /([A-Z_][A-Z0-9_$]*)\s*=\s*'([^']*)'/gi;
+//     let m;
+//     while ((m = reEq.exec(sql)) !== null) {
+//       eqs.push({ col: m[1], lit: m[2] });
+//     }
+//     console.log('RELAX: detected equality predicates →', eqs);
+
+//     // If no equality predicates, nothing to relax.
+//     if (!eqs.length) {
+//       console.log('RELAX: no equality predicates found; aborting relax.');
+//       return null;
+//     }
+
+//     // Identify primary table (best-effort).
+//     const primaryTable = detectPrimaryTableFromSQL(sql);
+//     console.log('RELAX: primary table heuristic →', primaryTable);
+
+//     // Precompute name columns for primary table.
+//     const nameCols = primaryTable ? getNameColsForTable(primaryTable, schemaMap) : [];
+//     console.log('RELAX: candidate name columns in primary table →', nameCols);
+
+//     // STAGE 1 --------------------------------------------------------
+//     // Convert equality on likely *code* tokens to case-insensitive UPPER() equality.
+//     let s1 = sql;
+//     let changed1 = false;
+//     eqs.forEach(({ col, lit }) => {
+//       if (isLikelyCodeToken(lit)) {
+//         const rx = new RegExp(`\\b${escapeRegExp(col)}\\s*=\\s*'${escapeRegExp(lit)}'`, 'gi');
+//         const rep = `UPPER(${col}) = UPPER('${safeSQLString(lit)}')`;
+//         if (rx.test(s1)) {
+//           s1 = s1.replace(rx, rep);
+//           changed1 = true;
+//         }
+//       }
+//     });
+//     if (changed1) {
+//       console.log('RELAX STAGE1 SQL →', s1);
+//       try {
+//         const r1 = await executeQuery(conn, s1);
+//         console.log('RELAX STAGE1 ROWS →', r1.length);
+//         if (r1.length) return { rows: r1, sql: s1, stage: 'STAGE1_UPPER_EQ', reason: 'case-insensitive code match' };
+//       } catch (e) {
+//         console.warn('RELAX STAGE1 error:', e.message);
+//       }
+//     }
+
+//     // STAGE 2 --------------------------------------------------------
+//     // Replace remaining equality predicates with ILIKE '%lit%' (name fuzzy).
+//     let s2 = sql;
+//     let changed2 = false;
+//     eqs.forEach(({ col, lit }) => {
+//       if (!isLikelyCodeToken(lit)) {
+//         const rx = new RegExp(`\\b${escapeRegExp(col)}\\s*=\\s*'${escapeRegExp(lit)}'`, 'gi');
+//         const rep = `${col} ILIKE '%${safeSQLString(lit)}%'`;
+//         if (rx.test(s2)) {
+//           s2 = s2.replace(rx, rep);
+//           changed2 = true;
+//         }
+//       }
+//     });
+//     if (changed2) {
+//       console.log('RELAX STAGE2 SQL →', s2);
+//       try {
+//         const r2 = await executeQuery(conn, s2);
+//         console.log('RELAX STAGE2 ROWS →', r2.length);
+//         if (r2.length) return { rows: r2, sql: s2, stage: 'STAGE2_ILIKE', reason: 'partial name match' };
+//       } catch (e) {
+//         console.warn('RELAX STAGE2 error:', e.message);
+//       }
+//     }
+
+//     // STAGE 3 --------------------------------------------------------
+//     // If still no rows & we have primary table name cols, broaden to OR across them
+//     // for ANY equality literal that looked like a *name* (not code).
+//     if (primaryTable && nameCols.length) {
+//       // We only attempt if at least one non-code literal was present.
+//       const nameLits = eqs.filter(({ lit }) => !isLikelyCodeToken(lit));
+//       if (nameLits.length) {
+//         // Use first name literal as driver (common case: user name fragment).
+//         const lit0 = nameLits[0].lit;
+//         const orExpr = buildNameOrPredicate(nameCols, lit0);
+//         if (orExpr) {
+//           // Replace the *first* equality predicate (name one) with OR expr; leave others intact.
+//           const rx0 = new RegExp(`\\b${escapeRegExp(nameLits[0].col)}\\s*=\\s*'${escapeRegExp(nameLits[0].lit)}'`, 'i');
+//           let s3 = sql;
+//           if (rx0.test(s3)) {
+//             s3 = s3.replace(rx0, orExpr);
+//             console.log('RELAX STAGE3 SQL →', s3);
+//             try {
+//               const r3 = await executeQuery(conn, s3);
+//               console.log('RELAX STAGE3 ROWS →', r3.length);
+//               if (r3.length) return { rows: r3, sql: s3, stage: 'STAGE3_NAME_OR', reason: 'broaden name across columns' };
+//             } catch (e) {
+//               console.warn('RELAX STAGE3 error:', e.message);
+//             }
+//           }
+//         }
+//       }
+//     }
+
+//     // STAGE 4 (optional fuzzy) --------------------------------------
+//     // Attempt Levenshtein fuzzy if EDITDISTANCE available & we can fully parse query.
+//     // For simplicity, we attempt only when query appears to be an aggregate SELECT
+//     // from a *single* table with one grouping + one SUM metric.
+//     // This is a narrow rescue but catches the Sophia Jacksn / P0200 typos if prior sts fail.
+//     if (primaryTable && eqs.length === 1) {
+//       const { col: col0, lit: lit0 } = eqs[0];
+//       const esc = safeSQLString(lit0);
+//       // We'll build a small WITH fuzzy AS (...) then re-run the aggregate substituting the best match.
+//       // NOTE: This is conservative; if the literal is code-like we upper() eq; else we top-1 closest name.
+//       const isCode = isLikelyCodeToken(lit0);
+//       let fuzzyLitSQL;
+//       if (isCode) {
+//         fuzzyLitSQL = `(SELECT DISTINCT ${col0} FROM ${primaryTable} WHERE EDITDISTANCE(UPPER(${col0}), UPPER('${esc}')) <= 2 ORDER BY EDITDISTANCE(UPPER(${col0}), UPPER('${esc}')) LIMIT 1)`;
+//       } else {
+//         // Use nameCols if we have them; fallback to the original column.
+//         const candidateCols = nameCols.length ? nameCols : [col0];
+//         const unionParts = candidateCols.map(c =>
+//           `SELECT ${c} AS VAL, EDITDISTANCE(UPPER(${c}), UPPER('${esc}')) AS DIST FROM ${primaryTable}`
+//         );
+//         fuzzyLitSQL = `(SELECT VAL FROM (${unionParts.join(' UNION ALL ')}) ORDER BY DIST LIMIT 1)`;
+//       }
+
+//       // Replace original literal with fuzzy derived subquery
+//       const rxF = new RegExp(`\\b${escapeRegExp(col0)}\\s*=\\s*'${escapeRegExp(lit0)}'`, 'i');
+//       let s4 = sql;
+//       if (rxF.test(s4)) {
+//         s4 = s4.replace(rxF, `${col0} = ${fuzzyLitSQL}`);
+//         console.log('RELAX STAGE4 SQL →', s4);
+//         try {
+//           const r4 = await executeQuery(conn, s4);
+//           console.log('RELAX STAGE4 ROWS →', r4.length);
+//           if (r4.length) return { rows: r4, sql: s4, stage: 'STAGE4_FUZZY', reason: 'fuzzy editdistance match' };
+//         } catch (e) {
+//           console.warn('RELAX STAGE4 error:', e.message);
+//         }
+//       }
+//     }
+
+//     // Nothing worked
+//     console.log('RELAX: no variants returned rows.');
+//     return null;
+//   }
+
+//   /* ───── 0. unpack & normalise ─────────────────────────────────── */
+//   let {
+//     question,
+//     queryInput,
+
+//     dashboardId,
+
+//     /* modern fields */
+//     assetIds,
+//     tables,
+
+//     /* legacy fall-backs */
+//     assetId,
+//     table,
+//   } = req.body;
+
+//   // /* legacy → modern coercion */
+//   // if (!assetIds) {
+//   //   if (Array.isArray(assetId)) assetIds = assetId;     // already an array
+//   //   else if (assetId != null) assetIds = [assetId];   // wrap single id
+//   // }
+//   // if (!tables) {
+//   //   if (Array.isArray(table)) tables = table;
+//   //   else if (table != null) tables = [table];
+//   // }
+
+//   // /* flatten [[50,51,52]] → [50,51,52] */
+//   // if (Array.isArray(assetIds) &&
+//   //   assetIds.length === 1 &&
+//   //   Array.isArray(assetIds[0])) {
+//   //   assetIds = assetIds[0];
+//   // }
+
+//   assetIds = normaliseIdArray(assetIds ?? assetId);
+//   // tables = normaliseIdArray(tables ?? table);
+//   tables = normaliseFlatArray(tables ?? table);
+//   console.log('NORMALISED →', {
+//     dashboardId, assetIds, tables, question, queryInput
+//   });
+
+//   const multiMode = Array.isArray(assetIds) && assetIds.length;
+//   if (!dashboardId && !multiMode)
+//     return res.status(400).json({
+//       error: 'Provide dashboardId OR a non-empty assetIds[] array',
+//     });
+
+//   if (!question && !queryInput)
+//     return res.status(400).json({
+//       error: 'Either "question" or "queryInput" must be supplied',
+//     });
+
+//   /* ───── 1. metadata lookup ──────────────────────────────────── */
+//   let meta, conn;
+//   try {
+//     /* multi-ID  → ignore caller’s tables[] override */
+//     const tableArg =
+//       multiMode && assetIds.length > 1 ? null : tables || null;
+
+//     console.log('META CALL →', { dashboardId, assetIds, tableArg });
+
+//     meta = dashboardId
+//       ? await getSnowflakeMetadata(dashboardId)
+//       : await getSnowflakeMetadata(null, assetIds, tableArg);
+
+//     const {
+//       dataset,
+//       schema_name,
+//       tables: richTables,            // [{ name, description }]
+//       tables_names: tableNames,      // simple array of names
+//       queryPrompt,
+//       platform,
+//       account_id,
+//       username,
+//       assetIds: resolvedAssetIds,
+//     } = meta;
+
+//     console.log('META DATASET      :', dataset);
+//     console.log('META SCHEMA       :', schema_name);
+//     console.log('META TABLES NAMES :', tableNames);
+//     console.log('META ACCOUNT      :', account_id, username);
+//     console.log('META ASSET IDS    :', resolvedAssetIds);
+
+//     /* ───── FIX: choose table list ──────────────────────────────
+//        • multi-asset  → always use the physical names from metadata
+//        • single-asset → honour a one-item override if supplied     */
+//     const requestedTables =
+//       (multiMode && assetIds.length > 1)
+//         ? tableNames
+//         : (tables && tables.length ? tables : tableNames);
+
+//     console.log('REQUESTED TABLES  :', requestedTables);
+
+//     if (!requestedTables.length)
+//       throw new Error('No table names resolved for this request');
+
+//     /* ───── 2. connect to Snowflake ─────────────────────────── */
+//     console.log('Connecting to Snowflake…');
+//     conn = await exports.createSnowflakeConnection(account_id, username);
+//     console.log('Snowflake CONNECTED');
+
+//     await executeQuery(conn, `USE DATABASE "${dataset}"`);
+//     await executeQuery(conn, `USE SCHEMA "${schema_name}"`);
+//     console.log('Snowflake CONTEXT set →', dataset, schema_name);
+
+//     /* ───── 3. pull column catalogue ─────────────────────────── */
+//     const inList = requestedTables.map(t => `'${t}'`).join(',');
+//     const colSQL = `
+//       SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
+//       FROM   INFORMATION_SCHEMA.COLUMNS
+//       WHERE  TABLE_SCHEMA = '${schema_name.replace(/'/g, "''")}'
+//         AND  TABLE_NAME   IN (${inList})
+//     `;
+//     console.log('COLUMN LOOKUP SQL:', colSQL);
+
+//     const colRows = await executeQuery(conn, colSQL);
+//     console.log('COLUMN ROW COUNT  :', colRows.length);
+
+//     /* build schemaMap {TABLE:{description,columns:[…]}} */
+//     const schemaMap = {};
+//     requestedTables.forEach(tbl => {
+//       const desc =
+//         richTables.find(r => r.name.toUpperCase() === tbl.toUpperCase())
+//           ?.description || '(no description)';
+//       schemaMap[tbl] = { description: desc, columns: [] };
+//     });
+//     colRows.forEach(r =>
+//       schemaMap[r.TABLE_NAME].columns.push({
+//         column_name: r.COLUMN_NAME,
+//         data_type: r.DATA_TYPE,
+//       })
+//     );
+//     console.log('SCHEMA MAP BUILT for', Object.keys(schemaMap));
+
+//     /* ───── 3·b. per-table date min/max discovery ───────────── */
+//     const dateStats = {};
+//     for (const [tbl, metaInfo] of Object.entries(schemaMap)) {
+//       const dateCol = metaInfo.columns.find(c =>
+//         /^(DATE|TIMESTAMP)/i.test(c.data_type)
+//       )?.column_name;
+//       if (!dateCol) continue;
+
+//       try {
+//         const [{ MIN_DATE, MAX_DATE }] =
+//           await executeQuery(conn,
+//             `SELECT MIN(${dateCol}) AS MIN_DATE, MAX(${dateCol}) AS MAX_DATE FROM ${tbl}`);
+//         if (MIN_DATE != null && MAX_DATE != null)
+//           dateStats[tbl] = { dateCol, MIN_DATE, MAX_DATE };
+//       } catch (e) {
+//         console.warn(`Date stats failed for ${tbl}`, e.message);
+//       }
+//     }
+//     console.log('DATE STATS        :', dateStats);
+
+//     /* ---------------------------------------------------------------- */
+//     /* ★ NEW: dynamic matching context derived from question & schema   */
+//     /* ---------------------------------------------------------------- */
+//     const codeTokens = extractLikelyCodeTokens(question || '');
+//     console.log('AI CODE TOKENS    :', codeTokens);
+
+//     const allNameCols = getLikelyNameColumns(schemaMap).map(x => `${x.tbl}.${x.col}`);
+//     console.log('AI NAME COLS      :', allNameCols);
+
+//     const codeHintLines = codeTokens.length
+//       ? codeTokens.map(ct => `User mentioned code ${ct}; treat code comparisons as case-insensitive.`).join('\n')
+//       : '';
+
+//     const nameColsHintLines = allNameCols.length
+//       ? `Candidate name columns: ${allNameCols.join(', ')}`
+//       : '';
+
+//     // Guidelines that instruct the LLM to be resilient to casing & partials.
+//     const textMatchGuidelines = `
+// • Treat user-provided text filters as case-insensitive.
+//   – For free-text names (people / companies), use ILIKE with %wildcards (e.g., \`COL ILIKE '%text%'\`).
+//   – For code-like fields (IDs, SKUs, product numbers) compare case-insensitive (e.g., \`UPPER(COL) = UPPER('CODE')\`).
+// • If a user text fragment could match multiple name columns, apply an OR across those columns that exist in the tables you select.
+// • Avoid over-restricting: prefer partial matches unless the user explicitly says "exact".
+// ${nameColsHintLines ? '• ' + nameColsHintLines : ''}
+// ${codeHintLines ? '• ' + codeHintLines : ''}
+// `.trim();
+
+//     /* ───── 4. decide SQL source ─────────────────────────────── */
+//     let sqlQuery;
+//     let chosenTables = [];
+//     const isUserGeneratedQuery = Boolean(queryInput);
+
+//     console.log('QUERY MODE        :', isUserGeneratedQuery ? 'USER SQL' : 'AI');
+
+//     if (isUserGeneratedQuery) {
+//       /* A) user provided SQL directly */
+//       sqlQuery = queryInput;
+//       chosenTables = requestedTables;
+//       console.log('USER SQL RECEIVED :', sqlQuery);
+
+//     } else {
+//       /* B) AI path – natural language question */
+//       console.log('NATURAL LANGUAGE Q:', question);
+
+//       const dateHintLines = Object.entries(dateStats)
+//         .map(([tbl, s]) => `${tbl}.${s.dateCol} ranges ${s.MIN_DATE} → ${s.MAX_DATE}`)
+//         .join('\n');
+
+//       // ----------------------------------------------------------------
+//       // ORIGINAL PROMPT (augmented with textMatchGuidelines + code hints)
+//       // ----------------------------------------------------------------
+//       const combinedPrompt = `
+// You are a Snowflake SQL expert and data architect.
+// You MUST generate *read-only* SQL (SELECT-only); no DDL, no writes.
+// Follow all schema & matching rules. Output valid Snowflake SQL.
+
+// <business_question>
+// ${question}
+// </business_question>
+
+// <available_schema>
+// ${Object.entries(schemaMap).map(([tbl, meta]) =>
+//         `TABLE: ${tbl}
+// PURPOSE: ${meta.description}
+// COLUMNS: ${meta.columns.map(c => `${c.column_name} (${c.data_type})`).join(', ')}`).join('\n\n')}
+// </available_schema>
+
+// <additional_guidelines>
+// • Whenever the user requests a “top N …”, “top-10 …”, “top customers”, etc.:
+//   – Build the aggregate normally.
+//   – **Exclude** any groups where the ranking metric is NULL
+//     (e.g. \`HAVING metric IS NOT NULL\`, or \`COALESCE(metric,0)\` if zero is acceptable).
+//   – Sort the results in descending order of that metric.
+//   – Apply \`LIMIT N\` and ensure exactly N non-NULL rows are returned.
+// </additional_guidelines>
+
+// <text_matching_rules>
+// ${textMatchGuidelines}
+// </text_matching_rules>
+// ${dateHintLines ? `\n<data_hints>\n${dateHintLines}\n</data_hints>` : ''}
+
+// ${queryPrompt ? `\n<additional_guidelines>\n${queryPrompt}\n</additional_guidelines>` : ''}
+// `.trim();
+
+//       // For debugging you can temporarily log the full prompt (commented out to avoid log bloat):
+//       // console.log('AI PROMPT FULL    :\n', combinedPrompt);
+//       console.log('AI PROMPT LENGTH  :', combinedPrompt.length);
+
+//       // ----------------------------------------------------------------
+//       // ★ NEW: add system message enforcing read-only + table allowlist
+//       // (We don't *block* in code; this steers the model.)
+//       // ----------------------------------------------------------------
+//       const systemMsg = {
+//         role: 'system',
+//         content: `
+// You generate Snowflake SQL.
+// Allowed tables: ${requestedTables.join(', ')}.
+// Do NOT reference tables outside this allowlist.
+// Only SELECT queries; no multi-statement; no writes.
+// Return JSON through the function call as specified.`.trim()
+//       };
+
+//       const userMsg = { role: 'user', content: combinedPrompt };
+
+//       const llmResp = await openai.chat.completions.create({
+//         model: 'gpt-4o-mini',
+//         temperature: 0.1,
+//         max_tokens: 2000,
+//         messages: [systemMsg, userMsg],  // ★ CHANGED: include system + user
+//         tools: [{
+//           type: 'function',
+//           function: {
+//             name: 'generate_snowflake_query',
+//             description: 'Analyse schema, pick tables, return SQL',
+//             parameters: {
+//               type: 'object',
+//               properties: {
+//                 selected_tables: { type: 'array', items: { type: 'string' } },
+//                 reasoning: { type: 'string' },
+//                 query: { type: 'string' }
+//               },
+//               required: ['selected_tables', 'reasoning', 'query'],
+//             },
+//           },
+//         }],
+//         tool_choice: { type: 'function', function: { name: 'generate_snowflake_query' } },
+//       });
+
+//       const toolCall = llmResp.choices?.[0]?.message?.tool_calls?.[0];
+//       console.log('AI TOOLCALL RAW   :', toolCall?.function?.arguments);
+
+//       if (!toolCall) throw new Error('LLM omitted tool call');
+
+//       let parsed;
+//       try {
+//         parsed = JSON.parse(toolCall.function.arguments);
+//       } catch (e) {
+//         console.error('AI PARSE ERROR    :', e);
+//         throw new Error('LLM tool call JSON parse failed');
+//       }
+//       console.log('AI PARSED         :', parsed);
+
+//       const { selected_tables, reasoning, query } = parsed;
+//       chosenTables = selected_tables;
+//       sqlQuery = query;
+
+//       console.log('AI SELECTED TABLES:', selected_tables);
+//       console.log('AI REASONING      :', reasoning);
+//       console.log('AI SQL            :', sqlQuery);
+
+//       /* -------------------------------------------------------------- */
+//       /* ★ NEW: light allowlist validation (warn-only by default)       */
+//       /*    You can flip `STRICT_ENFORCE` to true to hard-block.        */
+//       /* -------------------------------------------------------------- */
+//       const STRICT_ENFORCE = false;  // change to true to reject out-of-bounds tables
+//       const reqSetUpper = new Set(requestedTables.map(t => t.toUpperCase()));
+//       // naive parse: capture bare identifiers after FROM / JOIN
+//       const tblMatches = [];
+//       const reTbl = /\b(?:FROM|JOIN)\s+([A-Z0-9_."`]+)/gi;
+//       let mt;
+//       while ((mt = reTbl.exec(sqlQuery)) !== null) {
+//         const raw = mt[1].replace(/["`]/g, '');
+//         const upper = raw.split('.')[0].toUpperCase(); // drop db.schema qualifiers
+//         tblMatches.push(upper);
+//       }
+//       const bad = tblMatches.filter(t => !reqSetUpper.has(t));
+//       if (bad.length) {
+//         const msg = `AI query references unauthorized tables: ${bad.join(', ')}`;
+//         if (STRICT_ENFORCE) {
+//           console.error('AI TABLE VIOLATION:', msg);
+//           throw new Error(msg);
+//         } else {
+//           console.warn('AI TABLE VIOLATION (warn-only):', msg);
+//         }
+//       }
+//     }
+
+//     /* ───── 5. run the SQL ───────────────────────────────────── */
+//     console.log('EXECUTING SQL …');
+//     let raw = await executeQuery(conn, sqlQuery);
+//     console.log('SQL ROWS          :', raw.length);
+
+//     /* zero-row relax logic unchanged … */
+//     /* ---------------------------------------------------------------- */
+//     /* ★ NEW ZERO-ROW RECOVERY                                         */
+//     /*   - Case-insensitive code match                                 */
+//     /*   - ILIKE partial name match                                    */
+//     /*   - Name-column OR expansion                                    */
+//     /*   - Optional fuzzy editdistance                                 */
+//     /* ---------------------------------------------------------------- */
+//     let relaxInfo = null;
+//     if (!raw.length) {
+//       try {
+//         relaxInfo = await relaxOnZeroRows({ conn, sql: sqlQuery, schemaMap });
+//         if (relaxInfo) {
+//           raw = relaxInfo.rows;
+//           sqlQuery = relaxInfo.sql; // adopt relaxed SQL
+//           console.log(`RELAX APPLIED     : ${relaxInfo.stage} (${relaxInfo.reason})`);
+//         } else {
+//           console.log('RELAX RESULT      : no recovery; keeping original zero-row result.');
+//         }
+//       } catch (e) {
+//         console.warn('RELAX PIPE ERROR  :', e.message);
+//       }
+//     }
+
+//     const rows = raw.filter(r => Object.values(r).some(v => v != null)).slice(0, 1000);
+//     console.log('RETURN ROWS       :', rows.length);
+
+//     const domoResult = {
+//       // columns: Object.keys(rows[0] || {}).map(name => ({ name })),
+//       columns: applyColumnFormatting(                               // ← format
+//         Object.keys(rows[0] || {}).map(name => ({ name }))
+//       ),
+//       rows: rows.map(r => Object.values(r)),
+//     };
+
+//     /* column formatting unchanged … */
+
+//     /* ───── 6. respond ───────────────────────────────────────── */
+//     console.log('SUCCESS → returning JSON');
+//     res.json({
+//       domoResult,
+//       query: sqlQuery,
+//       completion_tokens: 0,
+//       prompt_tokens: 0,
+//       assetIds: meta.assetIds,
+//       platform,
+//       isUserGeneratedQuery,
+//       ...(chosenTables.length && !isUserGeneratedQuery && { aiSelectedTables: chosenTables }),
+//       ...(relaxInfo && { queryRelaxedFrom: relaxInfo.stage })  // ★ NEW telemetry (optional)
+//     });
+
+//   } catch (err) {
+//     console.error('askQuestionForSnowflake ERROR:', err);
+//     res.status(500).json({ error: err.message || 'Internal Server Error' });
+//   } finally {
+//     if (conn) conn.destroy?.();
+//     console.log('askQuestionForSnowflake ⏱', Date.now() - t0, 'ms');
+//   }
+// };
+
+
+/* ------------------------------------------------------------------ */
+/*  askQuestionForSnowflake  — fully instrumented, multi-asset fix    */
+/*      + resilient text filters (case-ins, partial, code tokens)     */
+/*      + zero-row relax pipeline                                     */
+/* ------------------------------------------------------------------ */
 exports.askQuestionForSnowflake = async (req, res) => {
   const t0 = Date.now();
   console.log('\n=== askQuestionForSnowflake ENTER ===================================');
   console.log('RAW BODY →', JSON.stringify(req.body, null, 2));
+
+  /* ---------------------------------------------------------------- */
+  /* ★ NEW: helpers now shared (see top of file).                     */
+  /* ---------------------------------------------------------------- */
 
   /* ───── 0. unpack & normalise ─────────────────────────────────── */
   let {
@@ -13852,6 +15275,34 @@ exports.askQuestionForSnowflake = async (req, res) => {
     }
     console.log('DATE STATS        :', dateStats);
 
+    /* ---------------------------------------------------------------- */
+    /* ★ NEW: dynamic matching context derived from question & schema   */
+    /* ---------------------------------------------------------------- */
+    const codeTokens = extractLikelyCodeTokens(question || '');
+    console.log('AI CODE TOKENS    :', codeTokens);
+
+    const allNameCols = getLikelyNameColumns(schemaMap).map(x => `${x.tbl}.${x.col}`);
+    console.log('AI NAME COLS      :', allNameCols);
+
+    const codeHintLines = codeTokens.length
+      ? codeTokens.map(ct => `User mentioned code ${ct}; treat code comparisons as case-insensitive.`).join('\n')
+      : '';
+
+    const nameColsHintLines = allNameCols.length
+      ? `Candidate name columns: ${allNameCols.join(', ')}`
+      : '';
+
+    // Guidelines that instruct the LLM to be resilient to casing & partials.
+    const textMatchGuidelines = `
+• Treat user-provided text filters as case-insensitive.
+  – For free-text names (people / companies), use ILIKE with %wildcards (e.g., \`COL ILIKE '%text%'\`).
+  – For code-like fields (IDs, SKUs, product numbers) compare case-insensitive (e.g., \`UPPER(COL) = UPPER('CODE')\`).
+• If a user text fragment could match multiple name columns, apply an OR across those columns that exist in the tables you select.
+• Avoid over-restricting: prefer partial matches unless the user explicitly says "exact".
+${nameColsHintLines ? '• ' + nameColsHintLines : ''}
+${codeHintLines ? '• ' + codeHintLines : ''}
+`.trim();
+
     /* ───── 4. decide SQL source ─────────────────────────────── */
     let sqlQuery;
     let chosenTables = [];
@@ -13875,6 +15326,9 @@ exports.askQuestionForSnowflake = async (req, res) => {
 
       const combinedPrompt = `
 You are a Snowflake SQL expert and data architect.
+You MUST generate *read-only* SQL (SELECT-only); no DDL, no writes.
+Follow all schema & matching rules. Output valid Snowflake SQL.
+
 <business_question>
 ${question}
 </business_question>
@@ -13885,18 +15339,46 @@ ${Object.entries(schemaMap).map(([tbl, meta]) =>
 PURPOSE: ${meta.description}
 COLUMNS: ${meta.columns.map(c => `${c.column_name} (${c.data_type})`).join(', ')}`).join('\n\n')}
 </available_schema>
+
+<additional_guidelines>
+• Whenever the user requests a “top N …”, “top-10 …”, “top customers”, etc.:
+  – Build the aggregate normally.
+  – **Exclude** any groups where the ranking metric is NULL
+    (e.g. \`HAVING metric IS NOT NULL\`, or \`COALESCE(metric,0)\` if zero is acceptable).
+  – Sort the results in descending order of that metric.
+  – Apply \`LIMIT N\` and ensure exactly N non-NULL rows are returned.
+</additional_guidelines>
+
+<text_matching_rules>
+${textMatchGuidelines}
+</text_matching_rules>
 ${dateHintLines ? `\n<data_hints>\n${dateHintLines}\n</data_hints>` : ''}
 
 ${queryPrompt ? `\n<additional_guidelines>\n${queryPrompt}\n</additional_guidelines>` : ''}
-      `.trim();
+`.trim();
 
+      // console.log('AI PROMPT FULL    :\n', combinedPrompt); // uncomment for debug
       console.log('AI PROMPT LENGTH  :', combinedPrompt.length);
 
-      const llmResp = await openai.chat.completions.create({
+      // ★ NEW system message to enforce read-only + allowlist
+      const systemMsg = {
+        role: 'system',
+        content: `
+You generate Snowflake SQL.
+Allowed tables: ${requestedTables.join(', ')}.
+Do NOT reference tables outside this allowlist.
+Only SELECT queries; no multi-statement; no writes.
+Return JSON through the function call as specified.`.trim()
+      };
+
+      const userMsg = { role: 'user', content: combinedPrompt };
+
+      // const llmResp = await openai.chat.completions.create({ ... ORIGINAL ... });
+      const llmResp = await openai.chat.completions.create({         // ★ NEW
         model: 'gpt-4o-mini',
         temperature: 0.1,
         max_tokens: 2000,
-        messages: [{ role: 'user', content: combinedPrompt }],
+        messages: [systemMsg, userMsg],                              // ★ NEW
         tools: [{
           type: 'function',
           function: {
@@ -13921,7 +15403,13 @@ ${queryPrompt ? `\n<additional_guidelines>\n${queryPrompt}\n</additional_guideli
 
       if (!toolCall) throw new Error('LLM omitted tool call');
 
-      const parsed = JSON.parse(toolCall.function.arguments);
+      let parsed;
+      try {
+        parsed = JSON.parse(toolCall.function.arguments);
+      } catch (e) {
+        console.error('AI PARSE ERROR    :', e);
+        throw new Error('LLM tool call JSON parse failed');
+      }
       console.log('AI PARSED         :', parsed);
 
       const { selected_tables, reasoning, query } = parsed;
@@ -13931,6 +15419,30 @@ ${queryPrompt ? `\n<additional_guidelines>\n${queryPrompt}\n</additional_guideli
       console.log('AI SELECTED TABLES:', selected_tables);
       console.log('AI REASONING      :', reasoning);
       console.log('AI SQL            :', sqlQuery);
+
+      /* -------------------------------------------------------------- */
+      /* ★ NEW: light allowlist validation (warn-only by default)       */
+      /* -------------------------------------------------------------- */
+      const STRICT_ENFORCE = false;
+      const reqSetUpper = new Set(requestedTables.map(t => t.toUpperCase()));
+      const tblMatches = [];
+      const reTbl = /\b(?:FROM|JOIN)\s+([A-Z0-9_."`]+)/gi;
+      let mt;
+      while ((mt = reTbl.exec(sqlQuery)) !== null) {
+        const raw = mt[1].replace(/["`]/g, '');
+        const upper = raw.split('.')[0].toUpperCase();
+        tblMatches.push(upper);
+      }
+      const bad = tblMatches.filter(t => !reqSetUpper.has(t));
+      if (bad.length) {
+        const msg = `AI query references unauthorized tables: ${bad.join(', ')}`;
+        if (STRICT_ENFORCE) {
+          console.error('AI TABLE VIOLATION:', msg);
+          throw new Error(msg);
+        } else {
+          console.warn('AI TABLE VIOLATION (warn-only):', msg);
+        }
+      }
     }
 
     /* ───── 5. run the SQL ───────────────────────────────────── */
@@ -13939,6 +15451,26 @@ ${queryPrompt ? `\n<additional_guidelines>\n${queryPrompt}\n</additional_guideli
     console.log('SQL ROWS          :', raw.length);
 
     /* zero-row relax logic unchanged … */
+    /* ---------------------------------------------------------------- */
+    /* ★ NEW ZERO-ROW RECOVERY                                         */
+    /* ---------------------------------------------------------------- */
+    let relaxInfo = null;
+    if (!raw.length) {
+      try {
+        // adapter: executor wrapper
+        const executor = (sql) => executeQuery(conn, sql);
+        relaxInfo = await relaxOnZeroRowsSnowflake({ sql: sqlQuery, schemaMap, executor });
+        if (relaxInfo) {
+          raw = relaxInfo.rows;
+          sqlQuery = relaxInfo.sql;
+          console.log(`RELAX APPLIED     : ${relaxInfo.stage} (${relaxInfo.reason})`);
+        } else {
+          console.log('RELAX RESULT      : no recovery; keeping original zero-row result.');
+        }
+      } catch (e) {
+        console.warn('RELAX PIPE ERROR  :', e.message);
+      }
+    }
 
     const rows = raw.filter(r => Object.values(r).some(v => v != null)).slice(0, 1000);
     console.log('RETURN ROWS       :', rows.length);
@@ -13963,7 +15495,8 @@ ${queryPrompt ? `\n<additional_guidelines>\n${queryPrompt}\n</additional_guideli
       assetIds: meta.assetIds,
       platform,
       isUserGeneratedQuery,
-      ...(chosenTables.length && !isUserGeneratedQuery && { aiSelectedTables: chosenTables })
+      ...(chosenTables.length && !isUserGeneratedQuery && { aiSelectedTables: chosenTables }),
+      ...(relaxInfo && { queryRelaxedFrom: relaxInfo.stage })  // ★ NEW telemetry
     });
 
   } catch (err) {
@@ -13974,6 +15507,7 @@ ${queryPrompt ? `\n<additional_guidelines>\n${queryPrompt}\n</additional_guideli
     console.log('askQuestionForSnowflake ⏱', Date.now() - t0, 'ms');
   }
 };
+
 
 
 
@@ -14247,6 +15781,262 @@ Return only:
 /* ────────────────────────────────────────────────────────────────── */
 /* 3.  askQuestionForMysql                                           */
 /* ────────────────────────────────────────────────────────────────── */
+// exports.askQuestionForMysql = async (req, res) => {
+//   /* ───── 0. unpack + normalise legacy keys ───────────────────── */
+//   let {
+//     dashboardId,
+//     assetIds,
+//     assetId,
+//     tables,
+//     table,
+//     question,
+//     queryInput
+//   } = req.body;
+
+//   // if (!assetIds && assetId != null) assetIds = [assetId];
+//   // if (!tables && table) tables = [table];
+
+//   // /* flatten accidental nesting */
+//   // if (Array.isArray(assetIds) &&
+//   //   assetIds.length === 1 &&
+//   //   Array.isArray(assetIds[0])) {
+//   //   assetIds = assetIds[0];
+//   // }
+
+//   assetIds = normaliseIdArray(assetIds ?? assetId);
+//   // tables = normaliseIdArray(tables ?? table);
+//   tables = normaliseFlatArray(tables ?? table);
+
+//   const multiMode = Array.isArray(assetIds) && assetIds.length;
+
+//   if (!dashboardId && !multiMode)
+//     return res.status(400).json({ error: 'Provide dashboardId OR assetId/assetIds[]' });
+
+//   if (!question && !queryInput)
+//     return res.status(400).json({ error: 'Either question or queryInput is required' });
+
+//   /* ───── 1. resolve metadata ───────────────────────────────── */
+//   let meta, conn;
+//   let prompt_tokens = 0, completion_tokens = 0;
+
+//   try {
+//     const tableArg =
+//       multiMode && assetIds.length > 1 ? null : tables || null;
+
+//     meta = dashboardId
+//       ? await getMysqlMetadata(dashboardId)
+//       : await getMysqlMetadata(null, assetIds, tableArg);
+
+//     const {
+//       dataset,
+//       queryPrompt,
+//       host,
+//       mysql_config_id,
+//       tables_names: tableNames,
+//       tables: richTables,
+//       assetIds: resolvedAssetIds,
+//       platform
+//     } = meta;
+
+//     /* ─── decide table list ─────────────────────────────────── */
+//     const targetTables =
+//       (multiMode && assetIds.length > 1)
+//         ? tableNames
+//         : (tables?.length ? tables : tableNames);
+
+//     if (!targetTables.length) throw new Error('No table names resolved');
+
+//     /* ───── 2. connect ─────────────────────────────────────── */
+//     conn = await exports.createMysqlConnection(mysql_config_id, host, dataset);
+
+//     /* ───── 3. pull schema + date stats ────────────────────── */
+//     const schemaMap = {};
+//     for (const tbl of targetTables) {
+//       const cols = await new Promise((resolve, reject) => {
+//         conn.query('SHOW COLUMNS FROM ??', [tbl], (e, rows) =>
+//           e ? reject(e) : resolve(rows)
+//         );
+//       });
+//       const desc =
+//         richTables.find(r => r.name.toUpperCase() === tbl.toUpperCase())
+//           ?.description || '(no description provided)';
+//       schemaMap[tbl] = {
+//         description: desc,
+//         columns: cols.map(c => ({
+//           column_name: c.Field,
+//           data_type: c.Type
+//         }))
+//       };
+//     }
+
+//     const dateStats = {};
+//     for (const [tbl, info] of Object.entries(schemaMap)) {
+//       const dateCol =
+//         info.columns.find(c => /^(date|datetime|timestamp)/i.test(c.data_type))
+//           ?.column_name;
+//       if (!dateCol) continue;
+//       try {
+//         const [row] = await new Promise((resolve, reject) => {
+//           conn.query(
+//             `SELECT MIN(${dateCol}) AS min_d, MAX(${dateCol}) AS max_d FROM \`${tbl}\``,
+//             (e, rows) => e ? reject(e) : resolve(rows)
+//           );
+//         });
+//         if (row && row.min_d != null && row.max_d != null)
+//           dateStats[tbl] = { dateCol, MIN_DATE: row.min_d, MAX_DATE: row.max_d };
+//       } catch (e) {
+//         console.warn(`Date stats fetch failed for ${tbl}`, e.message);
+//       }
+//     }
+
+//     /* ───── 4. decide SQL source ───────────────────────────── */
+//     let sqlQuery, isUserGeneratedQuery = false, chosenTables = [];
+
+//     if (queryInput && queryInput.trim()) {
+//       sqlQuery = queryInput.trim();
+//       isUserGeneratedQuery = true;
+//       chosenTables = targetTables;
+//     } else {
+//       const dateHintLines = Object.entries(dateStats)
+//         .map(([t, s]) => `${t}.${s.dateCol} ranges ${s.MIN_DATE} → ${s.MAX_DATE}`)
+//         .join('\n');
+
+//       const prompt = `
+//         You are a MySQL SQL expert and data architect.
+
+//         **Business question**
+//         "${question}"
+
+//         **Available database schema**
+//         ${Object.entries(schemaMap)
+//           .map(([tbl, meta]) =>
+//             `TABLE: ${tbl}
+//         PURPOSE: ${meta.description}
+//         COLUMNS: ${meta.columns.map(c => `${c.column_name} (${c.data_type})`).join(', ')}`)
+//           .join('\n\n')}
+
+//         ${dateHintLines ? `**Data availability hints**\n${dateHintLines}\n` : ''}
+
+//         Your task:
+//         1. Decide which tables are STRICTLY REQUIRED to answer the question
+//         2. Generate the optimal MySQL SQL query using ONLY those tables
+//         3. Smartly join tables when necessary
+//         4. Prefer latest-period logic over "= CURDATE()" unless the user explicitly says "today"
+//         5. Return JSON only via the given function.
+
+//         ${queryPrompt ? `Additional guidelines:\n${queryPrompt}` : ''}
+
+//         IMPORTANT: Use only the tables and columns listed above.
+//         `.trim();
+
+//       const ai = await openai.chat.completions.create({
+//         model: 'gpt-4o-mini',
+//         temperature: 0.1,
+//         max_tokens: 1500,
+//         messages: [{ role: 'user', content: prompt }],
+//         tools: [{
+//           type: 'function',
+//           function: {
+//             name: 'generate_mysql_query',
+//             description: 'Selects required tables and returns query',
+//             parameters: {
+//               type: 'object',
+//               properties: {
+//                 selected_tables: { type: 'array', items: { type: 'string' } },
+//                 reasoning: { type: 'string' },
+//                 query: { type: 'string' }
+//               },
+//               required: ['selected_tables', 'reasoning', 'query']
+//             }
+//           }
+//         }],
+//         tool_choice: { type: 'function', function: { name: 'generate_mysql_query' } }
+//       });
+
+//       prompt_tokens = ai.usage.prompt_tokens;
+//       completion_tokens = ai.usage.completion_tokens;
+
+//       const call = ai.choices?.[0]?.message?.tool_calls?.[0];
+//       if (!call) throw new Error('LLM did not return function output');
+
+//       const { selected_tables, reasoning, query } =
+//         JSON.parse(call.function.arguments);
+
+//       console.log('AI TABLE SELECTION:', selected_tables);
+//       console.log('AI REASONING      :', reasoning);
+//       console.log('AI SQL            :', query);
+
+//       /* validation */
+//       if (!Array.isArray(selected_tables) || !selected_tables.length)
+//         throw new Error('LLM returned empty selected_tables');
+
+//       const upperAvail = Object.keys(schemaMap).map(t => t.toUpperCase());
+//       const invalid = selected_tables.filter(
+//         t => !upperAvail.includes(t.toUpperCase())
+//       );
+//       if (invalid.length)
+//         throw new Error(`LLM selected unknown tables: ${invalid.join(',')}`);
+
+//       const lowerSQL = query.toLowerCase();
+//       if (!selected_tables.some(t => lowerSQL.includes(t.toLowerCase())))
+//         throw new Error('Generated SQL does not mention selected tables');
+
+//       const leaked = upperAvail.some(av =>
+//         lowerSQL.includes(av.toLowerCase()) &&
+//         !selected_tables.some(sel => sel.toUpperCase() === av)
+//       );
+//       if (leaked)
+//         throw new Error('SQL references table outside selected_tables');
+
+//       chosenTables = selected_tables;
+//       sqlQuery = query;
+//     }
+
+//     /* ───── 5. execute & zero-row retry ───────────────────── */
+//     let raw = await new Promise((resolve, reject) =>
+//       conn.query(sqlQuery, (e, rows) => e ? reject(e) : resolve(rows))
+//     );
+
+//     /* zero-row retry block unchanged … */
+
+//     const rows = raw
+//       .filter(r => Object.values(r).some(v => v != null))
+//       .slice(0, 1000);
+
+//     const domoResult = {
+//       // columns: Object.keys(rows[0] || {}).map(name => ({ name })),
+//       columns: applyColumnFormatting(                               // ← format
+//         Object.keys(rows[0] || {}).map(name => ({ name }))
+//       ),
+//       rows: rows.map(r => Object.values(r))
+//     };
+//     if (domoResult.columns.length)
+//       domoResult.columns = applyColumnFormatting(domoResult.columns);
+
+//     /* ───── 6. respond ───────────────────────────────────── */
+//     return res.json({
+//       domoResult,
+//       query: sqlQuery,
+//       completion_tokens,
+//       prompt_tokens,
+//       assetIds: resolvedAssetIds,
+//       platform,
+//       isUserGeneratedQuery,
+//       ...(chosenTables.length && !isUserGeneratedQuery && {
+//         aiSelectedTables: chosenTables
+//       })
+//     });
+
+//   } catch (err) {
+//     console.error('askQuestionForMysql:', err);
+//     res.status(500).json({ error: err.message || 'Internal Server Error' });
+
+//   } finally {
+//     if (conn) conn.end();
+//   }
+// };
+
+
 exports.askQuestionForMysql = async (req, res) => {
   /* ───── 0. unpack + normalise legacy keys ───────────────────── */
   let {
@@ -14315,6 +16105,11 @@ exports.askQuestionForMysql = async (req, res) => {
     /* ───── 2. connect ─────────────────────────────────────── */
     conn = await exports.createMysqlConnection(mysql_config_id, host, dataset);
 
+    /* small async wrapper for convenience ----------------------------------- */
+    const execMysql = (sql) => new Promise((resolve, reject) => {
+      conn.query(sql, (e, rows) => e ? reject(e) : resolve(rows));
+    });
+
     /* ───── 3. pull schema + date stats ────────────────────── */
     const schemaMap = {};
     for (const tbl of targetTables) {
@@ -14354,6 +16149,33 @@ exports.askQuestionForMysql = async (req, res) => {
         console.warn(`Date stats fetch failed for ${tbl}`, e.message);
       }
     }
+
+    /* ---------------------------------------------------------------- */
+    /* ★ NEW: dynamic matching context derived from question & schema   */
+    /* ---------------------------------------------------------------- */
+    const codeTokens = extractLikelyCodeTokens(question || '');
+    console.log('MYSQL AI CODE TOKENS    :', codeTokens);
+
+    const allNameCols = getLikelyNameColumns(schemaMap).map(x => `${x.tbl}.${x.col}`);
+    console.log('MYSQL AI NAME COLS      :', allNameCols);
+
+    const codeHintLines = codeTokens.length
+      ? codeTokens.map(ct => `User mentioned code ${ct}; treat code comparisons as case-insensitive.`).join('\n')
+      : '';
+
+    const nameColsHintLines = allNameCols.length
+      ? `Candidate name columns: ${allNameCols.join(', ')}`
+      : '';
+
+    const textMatchGuidelines = `
+• Treat user-provided text filters as case-insensitive.
+  – For free-text names, use LOWER(col) LIKE '%lower(text)%' wildcard matching.
+  – For code-like IDs/SKUs, compare case-insensitive using UPPER(col) = UPPER('CODE').
+• If text could match multiple name columns, OR across them.
+• Avoid over-restricting unless the user requests an exact match.
+${nameColsHintLines ? '• ' + nameColsHintLines : ''}
+${codeHintLines ? '• ' + codeHintLines : ''}
+`.trim();
 
     /* ───── 4. decide SQL source ───────────────────────────── */
     let sqlQuery, isUserGeneratedQuery = false, chosenTables = [];
@@ -14395,11 +16217,29 @@ exports.askQuestionForMysql = async (req, res) => {
         IMPORTANT: Use only the tables and columns listed above.
         `.trim();
 
-      const ai = await openai.chat.completions.create({
+      /* ★ NEW: augment prompt with resilient matching rules */
+      const prompt_aug = `${prompt}
+
+        ## Text Matching Rules
+        ${textMatchGuidelines}
+      `;
+
+      /* ★ NEW systemMsg for allowlist + read-only */
+      const systemMsg = {
+        role: 'system',
+        content: `
+You generate MySQL SQL.
+Allowed tables: ${targetTables.join(', ')}.
+SELECT-only. No DDL. No writes. No multi-statement.
+Return JSON via function call.`.trim()
+      };
+
+      // const ai = await openai.chat.completions.create({ model:'gpt-4o-mini', messages:[{role:'user',content:prompt}], ... });
+      const ai = await openai.chat.completions.create({                 // ★ NEW
         model: 'gpt-4o-mini',
         temperature: 0.1,
         max_tokens: 1500,
-        messages: [{ role: 'user', content: prompt }],
+        messages: [systemMsg, { role: 'user', content: prompt_aug }],   // ★ NEW
         tools: [{
           type: 'function',
           function: {
@@ -14464,6 +16304,25 @@ exports.askQuestionForMysql = async (req, res) => {
     );
 
     /* zero-row retry block unchanged … */
+    /* ---------------------------------------------------------------- */
+    /* ★ NEW ZERO-ROW RECOVERY (MySQL)                                  */
+    /* ---------------------------------------------------------------- */
+    let relaxInfo = null;
+    if (!raw.length) {
+      try {
+        const executor = (sql) => execMysql(sql);
+        relaxInfo = await relaxOnZeroRowsMysql({ sql: sqlQuery, schemaMap, executor });
+        if (relaxInfo) {
+          raw = relaxInfo.rows;
+          sqlQuery = relaxInfo.sql;
+          console.log(`RELAX (MYSQL) APPLIED : ${relaxInfo.stage} (${relaxInfo.reason})`);
+        } else {
+          console.log('RELAX (MYSQL) RESULT  : no recovery; keeping zero-row result.');
+        }
+      } catch (e) {
+        console.warn('RELAX (MYSQL) ERROR   :', e.message);
+      }
+    }
 
     const rows = raw
       .filter(r => Object.values(r).some(v => v != null))
@@ -14490,7 +16349,8 @@ exports.askQuestionForMysql = async (req, res) => {
       isUserGeneratedQuery,
       ...(chosenTables.length && !isUserGeneratedQuery && {
         aiSelectedTables: chosenTables
-      })
+      }),
+      ...(relaxInfo && { queryRelaxedFrom: relaxInfo.stage })          // ★ NEW telemetry
     });
 
   } catch (err) {
@@ -14501,8 +16361,6 @@ exports.askQuestionForMysql = async (req, res) => {
     if (conn) conn.end();
   }
 };
-
-
 
 
 /******************************************************************
@@ -14647,6 +16505,170 @@ CRITICAL: Don't use the exact column name in questions as those can be ambiguous
 
 
 
+// exports.askQuestionForExcel = async function (req, res) {
+//   const { dashboardId, assetId, table, question, queryInput } = req.body;
+
+//   if (!dashboardId && !assetId)
+//     return res.status(400).json({ error: 'Provide dashboardId OR assetId' });
+
+//   // Either question OR queryInput must be provided
+//   if (!question && !queryInput)
+//     return res.status(400).json({ error: 'Either question or queryInput is required' });
+
+//   let db;
+//   let prompt_tokens = 0;
+//   let completion_tokens = 0;
+//   try {
+//     /* 1. metadata & S3 --------------------------------------------- */
+//     const meta = dashboardId
+//       ? await getExcelMetadata(dashboardId)
+//       : await getExcelMetadata(null, assetId, table);
+
+//     const { s3_key, tables_name, queryPrompt, assetId: resolvedAssetId,   // NEW
+//       platform } = meta;
+
+//     /* ── normalise requested sheet name ──────────────────────────── */
+//     const rawSheet = (table || tables_name || '').trim();
+//     const sheetWanted = rawSheet.replace(/\.[^.]+$/, ''); // remove .csv/.xlsx/…
+
+//     /* download ----------------------------------------------------- */
+//     const obj = await s3Client.send(new GetObjectCommand({
+//       Bucket: process.env.S3_BUCKET,
+//       Key: s3_key
+//     }));
+//     const buf = await streamToBuffer(obj.Body);
+//     const wb = XLSX.read(buf, { type: 'buffer' });
+
+//     /* pick sheet – try requested, else first ----------------------- */
+//     let sheetName = wb.SheetNames[0];           // default
+//     if (sheetWanted) {
+//       const found = wb.SheetNames.find(
+//         s => s.toLowerCase() === sheetWanted.toLowerCase()
+//       );
+//       if (found) sheetName = found;
+//     }
+
+//     const data = XLSX.utils.sheet_to_json(wb.Sheets[sheetName]);
+//     if (!data.length)
+//       throw new Error(`Excel sheet "${sheetName}" is empty`);
+
+//     /* ---- existing logic below is unchanged ----------------------- */
+
+//     const toNum = v => {
+//       if (typeof v === 'number') return v;
+//       if (typeof v !== 'string') return v;
+//       const n = parseFloat(v.replace(/[%$,]/g, '').replace(/\s+/g, ''));
+//       return Number.isFinite(n) ? n : v;
+//     };
+//     data.forEach(r => Object.keys(r).forEach(c => (r[c] = toNum(r[c]))));
+
+//     const cols = Object.keys(data[0]);
+//     const tableName = sheetName.replace(/\W/g, '_') || 'excel_data';
+
+//     db = new sqlite3.Database(':memory:');
+//     await new Promise((res, rej) =>
+//       db.run(
+//         `CREATE TABLE ${tableName} (${cols.map(c => `"${c}" TEXT`).join(', ')})`,
+//         e => (e ? rej(e) : res())
+//       )
+//     );
+//     const ins = `INSERT INTO ${tableName} (${cols.map(c => `"${c}"`).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
+//     const st = db.prepare(ins);
+//     data.forEach(r => st.run(cols.map(c => r[c] ?? '')));
+//     st.finalize();
+
+//     /* ❃  determine SQL source ---------------------------------------- */
+//     let sqlQuery = null;
+//     let isUserGeneratedQuery = false;
+
+//     if (queryInput) {
+//       /* Case 1: User is editing/providing a query directly */
+//       sqlQuery = queryInput;
+//       isUserGeneratedQuery = true;
+//       console.log('Using provided query (editing mode)');
+//     } else if (question) {
+//       /* Case 2: User is asking a question (first time or new question) */
+//       console.log('Generating query from question (new question mode)');
+
+//       const schemaObj = Object.fromEntries(
+//         cols.map(c => [c, { column_name: c, data_type: 'TEXT' }])
+//       );
+
+//       const prompt = `
+// You have an in-memory SQLite table "${tableName}" (sheet "${sheetName}").
+// Generate a query that answers:
+// "${question}"
+
+// Schema:
+// ${JSON.stringify(schemaObj, null, 2)}
+
+// ${queryPrompt ? `Guidelines:\n${queryPrompt}` : ''}
+// Respond ONLY with: {"query":"SELECT ..."}.
+// `;
+//       const llm = await openai.chat.completions.create({
+//         model: 'gpt-4o-mini',
+//         messages: [{ role: 'user', content: prompt }],
+//         tools: [{
+//           type: 'function',
+//           function: {
+//             name: 'return_sql_query',
+//             description: 'Returns SQL query.',
+//             parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] }
+//           }
+//         }],
+//         tool_choice: { type: 'function', function: { name: 'return_sql_query' } },
+//         max_tokens: 800
+//       });
+
+//       prompt_tokens = llm.usage.prompt_tokens;
+//       completion_tokens = llm.usage.completion_tokens;
+
+//       sqlQuery = JSON.parse(
+//         llm.choices[0].message.tool_calls[0].function.arguments
+//       ).query.replace(/your_table_name/gi, tableName);
+//     }
+
+//     const raw = await new Promise((res, rej) =>
+//       db.all(sqlQuery, (e, rows) => e ? rej(e) : res(rows))
+//     );
+//     const rows = raw.filter(r => Object.values(r).some(v => v != null)).slice(0, 1000);
+
+//     const domoResult = {
+//       // columns: Object.keys(rows[0] || {}).map(name => ({ name })),
+//       columns: applyColumnFormatting(                               // ← format
+//         Object.keys(rows[0] || {}).map(name => ({ name }))
+//       ),
+//       rows: rows.map(r => Object.values(r))
+//     };
+
+//     /* semantic tagging */
+//     if (domoResult.columns.length) {
+//       domoResult.columns = applyColumnFormatting(domoResult.columns);
+//     }
+
+//     return res.json({
+//       domoResult,
+//       query: sqlQuery,
+//       completion_tokens,
+//       prompt_tokens,
+//       assetId: resolvedAssetId,
+//       platform,
+//       isUserGeneratedQuery // Indicate whether this was from user editing or AI generation
+//     });
+//   } catch (err) {
+//     console.error('askQuestionForExcel:', err);
+//     res.status(500).json({ error: err.message || 'Internal Server Error' });
+//   } finally {
+//     if (db) db.close();
+//   }
+// };
+
+
+////////////////////////////////////////////////////////////////
+//// --------- Charts and Insight GLOBAL function -----------//////
+////////////////////////////////////////////////////////////////
+
+
 exports.askQuestionForExcel = async function (req, res) {
   const { dashboardId, assetId, table, question, queryInput } = req.body;
 
@@ -14719,9 +16741,39 @@ exports.askQuestionForExcel = async function (req, res) {
     data.forEach(r => st.run(cols.map(c => r[c] ?? '')));
     st.finalize();
 
+    /* ★ NEW: build schemaMap for relax + prompt hints ---------------------- */
+    const schemaMap = {
+      [tableName]: {
+        description: `(Excel sheet "${sheetName}")`,
+        columns: cols.map(c => ({ column_name: c, data_type: 'TEXT' }))
+      }
+    };
+
+    const codeTokens = extractLikelyCodeTokens(question || '');
+    console.log('EXCEL AI CODE TOKENS    :', codeTokens);
+    const allNameCols = getLikelyNameColumns(schemaMap).map(x => `${x.tbl}.${x.col}`);
+    console.log('EXCEL AI NAME COLS      :', allNameCols);
+
+    const codeHintLines = codeTokens.length
+      ? codeTokens.map(ct => `User mentioned code ${ct}; treat code comparisons as case-insensitive.`).join('\n')
+      : '';
+    const nameColsHintLines = allNameCols.length
+      ? `Candidate name columns: ${allNameCols.join(', ')}`
+      : '';
+
+    const textMatchGuidelines = `
+• Treat user text filters as case-insensitive.
+  – Use UPPER(col) = UPPER('value') for code-like IDs.
+  – Use UPPER(col) LIKE UPPER('%value%') for names / partial text.
+• OR across plausible name columns when ambiguous.
+${nameColsHintLines ? '• ' + nameColsHintLines : ''}
+${codeHintLines ? '• ' + codeHintLines : ''}
+`.trim();
+
     /* ❃  determine SQL source ---------------------------------------- */
     let sqlQuery = null;
     let isUserGeneratedQuery = false;
+    let relaxInfo = null;                                  // ★ NEW telemetry
 
     if (queryInput) {
       /* Case 1: User is editing/providing a query directly */
@@ -14745,11 +16797,29 @@ Schema:
 ${JSON.stringify(schemaObj, null, 2)}
 
 ${queryPrompt ? `Guidelines:\n${queryPrompt}` : ''}
+
 Respond ONLY with: {"query":"SELECT ..."}.
 `;
-      const llm = await openai.chat.completions.create({
+
+      /* ★ NEW: augment with text matching rules */
+      const prompt_aug = `${prompt}
+
+## Text Matching Rules
+${textMatchGuidelines}
+`;
+
+      /* ★ NEW system message for allowlist + read-only */
+      const systemMsg = {
+        role: 'system',
+        content: `
+You generate SQLite-compatible SQL for an in-memory table "${tableName}".
+SELECT-only. No writes. Use only columns provided.`.trim()
+      };
+
+      // const llm = await openai.chat.completions.create({ model:'gpt-4o-mini', messages:[{ role:'user', content: prompt }], ... });
+      const llm = await openai.chat.completions.create({        // ★ NEW
         model: 'gpt-4o-mini',
-        messages: [{ role: 'user', content: prompt }],
+        messages: [systemMsg, { role: 'user', content: prompt_aug }],
         tools: [{
           type: 'function',
           function: {
@@ -14770,10 +16840,38 @@ Respond ONLY with: {"query":"SELECT ..."}.
       ).query.replace(/your_table_name/gi, tableName);
     }
 
+    /* executor for relax pipeline */
+    const execSqlite = (sql) => new Promise((res, rej) =>
+      db.all(sql, (e, rows) => e ? rej(e) : res(rows))
+    );
+
     const raw = await new Promise((res, rej) =>
       db.all(sqlQuery, (e, rows) => e ? rej(e) : res(rows))
     );
-    const rows = raw.filter(r => Object.values(r).some(v => v != null)).slice(0, 1000);
+
+    /* ★ NEW: zero-row relax for Excel/SQLite -------------------------- */
+    let rows = raw;
+    if (!rows.length && !isUserGeneratedQuery) {
+      try {
+        relaxInfo = await relaxOnZeroRowsSqlite({
+          sql: sqlQuery,
+          schemaMap,
+          executor: execSqlite,
+          tableName
+        });
+        if (relaxInfo) {
+          rows = relaxInfo.rows;
+          sqlQuery = relaxInfo.sql;
+          console.log(`RELAX (EXCEL) APPLIED : ${relaxInfo.stage} (${relaxInfo.reason})`);
+        } else {
+          console.log('RELAX (EXCEL) RESULT  : no recovery; keeping zero-row result.');
+        }
+      } catch (e) {
+        console.warn('RELAX (EXCEL) ERROR   :', e.message);
+      }
+    }
+
+    rows = rows.filter(r => Object.values(r).some(v => v != null)).slice(0, 1000);
 
     const domoResult = {
       // columns: Object.keys(rows[0] || {}).map(name => ({ name })),
@@ -14795,7 +16893,8 @@ Respond ONLY with: {"query":"SELECT ..."}.
       prompt_tokens,
       assetId: resolvedAssetId,
       platform,
-      isUserGeneratedQuery // Indicate whether this was from user editing or AI generation
+      isUserGeneratedQuery, // Indicate whether this was from user editing or AI generation
+      ...(relaxInfo && { queryRelaxedFrom: relaxInfo.stage })   // ★ NEW telemetry
     });
   } catch (err) {
     console.error('askQuestionForExcel:', err);
@@ -14805,10 +16904,6 @@ Respond ONLY with: {"query":"SELECT ..."}.
   }
 };
 
-
-////////////////////////////////////////////////////////////////
-//// --------- Charts and Insight GLOBAL function -----------//////
-////////////////////////////////////////////////////////////////
 
 async function logTokens({
   adminId,
@@ -14863,1029 +16958,39 @@ async function logTokens({
 
 
 /*────────────────── helper – pulls first {...} JSON object ───────────────*/
-// function extractFirstJson(resp, keyName) {
-//   // Llama wrapper is usually {generation:"…"}
-//   // const txt = typeof resp === 'string'
-//   //   ? resp
-//   //   : typeof resp?.generation === 'string'
-//   //     ? resp.generation
-//   //     : '';
 
-//   // const m = txt.match(/\{[\s\S]*?\}/);   // first `{ ... }`
-//   // if (!m) return null;
-//   // try { return JSON.parse(m[0]); }
-//   // catch { return null; }
-
-//   const txt = typeof resp?.generation === 'string' ? resp.generation : String(resp);
-//   const matches = [...txt.matchAll(/\{[\s\S]*?\}/g)];   // every {...}
-
-//   for (const m of matches) {
-//     try {
-//       const obj = JSON.parse(m[0]);
-//       if (obj && Object.prototype.hasOwnProperty.call(obj, keyName)) return obj;
-//     } catch { /* ignore parse errors */ }
-//   }
-//   return null;  // none matched
-// }
 
 function extractFirstJson(resp, keyName) {
-  const txt =
-    typeof resp?.generation === 'string' ? resp.generation : String(resp);
+  // 0️⃣  get the raw text that came back from the LLM
+  const rawText =
+    typeof resp?.generation === 'string'
+      ? resp.generation
+      : String(resp ?? '');
 
-  /* 1️⃣  grab only those {...} blocks that mention the key   */
-  const needle = new RegExp(`\\{[\\s\\S]*?"${keyName}"[\\s\\S]*?\\}`, 'g');
-  const candidates = txt.match(needle) || [];
+  /* 1️⃣  strip ``` fences (e.g. ```json … ``` or plain ```)  */
+  const text = rawText.replace(/```[\s\S]*?```/g, m => {
+    // keep inner content but drop the fences
+    return m.replace(/^```[\w-]*\s*/, '').replace(/```$/, '');
+  });
 
+  /* 2️⃣  find every {...} block that mentions the key          */
+  const braceRe = new RegExp(`\\{[\\s\\S]*?"${keyName}"[\\s\\S]*?\\}`, 'g');
+  const candidates = text.match(braceRe) || [];
+
+  /* 3️⃣  try to repair & parse each candidate                  */
   for (const raw of candidates) {
     try {
-      /* 2️⃣  salvage illegal JSON (unescaped newlines, trailing commas, …)   */
-      const fixed = jsonrepair(raw);
+      const fixed = jsonrepair(raw);          // heals minor JSON sins
       const obj = JSON.parse(fixed);
 
       if (obj && Object.prototype.hasOwnProperty.call(obj, keyName)) {
-        return obj;                          // ✅ first good hit
+        return obj;                           // ✅ first valid hit
       }
-    } catch { /* ignore & keep looking */ }
+    } catch { /* keep looking */ }
   }
-  return null;                               // nothing usable
+
+  return null;                                // nothing usable
 }
-
-
-// exports.getChartTypeMappingsandInsights = async (req, res) => {
-//   console.log("Starting getChartTypeMappingsandInsights function");
-//   const startTime = Date.now();
-
-//   let {
-//     question,
-//     dashboardId = null,
-//     responseData,
-//     completion_tokens: queryCompletion = 0,
-//     prompt_tokens: queryPrompt = 0,
-//     assetId = null,
-//     platform = null
-//   } = req.body;
-//   const adminId = req.body.userDetails.adminId;
-//   console.log(`Input: question="${question}", dashboardId=${dashboardId}`);
-
-//   /*────────────────── 0) validate responseData ───────────────────────────────*/
-//   if (
-//     !responseData ||
-//     !Array.isArray(responseData.columns) ||
-//     !Array.isArray(responseData.rows)
-//   ) {
-//     console.error("Invalid responseData format");
-//     return res.status(400).json({
-//       error:
-//         "Invalid responseData format. Expected { columns:[{name}], rows:[[...]] }"
-//     });
-//   }
-
-
-//   if (dashboardId) {
-//     try {
-//       const meta = await getAssetMetadata(dashboardId);
-//       assetId = meta.assetId;
-//       platform = meta.platform;
-//     } catch (err) {
-//       console.error('getAssetMetadata error:', err);
-//       return res.status(400).json({ error: err.message });
-//     }
-//   } else {
-//     // direct-asset call must provide both values
-//     assetId;
-//     platform;
-//     if (!assetId || !platform) {
-//       return res.status(400).json({
-//         error: 'assetId and platform are required when dashboardId is absent.'
-//       });
-//     }
-//   }
-
-//   console.log(
-//     `Data validation passed: ${responseData.columns.length} columns, ${responseData.rows.length} rows`
-//   );
-
-//   const { columns, rows } = responseData;
-
-//   /*──── format lookup ($ / %) ────────────────────────────────────────────────*/
-//   const columnFormats = columns.reduce((m, c) => {
-//     if (c.format) m[c.name] = c.format;
-//     return m;
-//   }, {});
-//   const getFmt = col => columnFormats[col];
-
-
-//   /* rows ➜ array-of-objects --------------------------------------------------*/
-//   const data = rows.map(r =>
-//     columns.reduce((o, col, i) => ((o[col.name] = r[i]), o), {})
-//   );
-//   console.log(`Transformed data into object format: ${data.length} rows`);
-
-//   /* ─────────────────────────────────────────────────────────────
-//   ★ NEW – keep only a SAMPLE of rows for the LLM prompt
-//   ( avoids occasional token-limit errors on large ad-hoc tables )
-// ───────────────────────────────────────────────────────────── */
-//   const SAMPLE_ROWS = 1000;
-//   const dataForLLM = data.slice(0, SAMPLE_ROWS);
-//   console.log(
-//     `LLM will see first ${dataForLLM.length} rows (of ${data.length} total)`
-//   );
-
-
-//   /*────────────────── 1) fetch chart types / dashboard prompts ──────────────*/
-// console.log("Fetching chart types and dashboard data from database");
-// const connection =
-//   connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-// let chartTypes = [];
-// let dashboardData = {};
-// const useDashboard = Boolean(dashboardId);
-
-// try {
-//   const [rows] = await connection
-//     .promise()
-//     .query(
-//       "SELECT chart_name, chart_category, chart_structure FROM chart_types"
-//     );
-//   chartTypes = rows;
-//   console.log(`Retrieved ${chartTypes.length} chart types from database`);
-
-//     if (useDashboard) {
-//       const [dashboardRows] = await connection
-//         .promise()
-//         .query(
-//           "SELECT graph_prompt, summary_prompt FROM dashboard_and_asset_info WHERE id = ?",
-//           [dashboardId]
-//         );
-//       dashboardData = dashboardRows[0] || {};
-//       console.log(`Retrieved dashboard data for ID ${dashboardId}`);
-//     }
-//   } finally {
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-//       connection
-//     );
-//     console.log("Database connection closed");
-//   }
-
-//   /* dashboardData will be {} in ad-hoc mode → the defaults below
-//     quietly become empty strings, so the later prompt-building
-//     code behaves exactly the same.                                   */
-//   const {
-//     graph_prompt: graphPrompt = "",
-//     summary_prompt: summaryPrompt = ""
-//   } = dashboardData;
-
-//   /*────────────────── 2) type-detection helpers ─────────────────────────────*/
-//   const cols = Object.keys(data[0]);
-//   console.log(`Analyzing ${cols.length} columns for type detection`);
-
-//   const uniqSize = c => new Set(data.map(r => r[c]).filter(v => v != null)).size;
-//   const LOW_CARD = Math.ceil(data.length * 0.2);
-
-//   const numericCols = cols.filter(c =>
-//     data.some(
-//       r =>
-//         typeof r[c] === "number" ||
-//         (!isNaN(parseFloat(r[c])) && r[c] !== null && r[c] !== "")
-//     )
-//   );
-
-//   const isYearColName = c => /(^|_)year(s)?$/i.test(c) || /\byear\b/i.test(c);
-
-//   /* ★ TIME helpers */
-//   const isMonthColName = c => /(^|_)month(s)?$/i.test(c) || /\bmonth\b/i.test(c);
-//   const isQuarterColName = c => /(^|_)qtr|quarter(s)?$/i.test(c);
-//   const isWeekColName = c => /(^|_)week(s)?$/i.test(c) || /\bweek\b/i.test(c);
-//   const isDayColName = c => /(^|_)day(s)?$/i.test(c) || /\bday\b/i.test(c);
-
-
-
-//   const YEAR_MAX_CARDINALITY = 120;        // 1900-2020 is 121 distinct values
-//   const isYear = c =>
-//     numericCols.includes(c) &&
-//     uniqSize(c) <= YEAR_MAX_CARDINALITY &&  // allow up to 120 different years
-//     (
-//       isYearColName(c) ||                  // hint in the name
-//       data.every(r =>
-//         Number.isInteger(r[c]) &&
-//         r[c] >= 1900 &&
-//         r[c] <= new Date().getFullYear() + 1
-//       )
-//     );
-
-//   const isMonth = c =>
-//     numericCols.includes(c) &&
-//     uniqSize(c) <= 12 &&
-//     (isMonthColName(c) ||
-//       data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 12));
-
-//   const isQuarter = c =>
-//     numericCols.includes(c) &&
-//     uniqSize(c) <= 4 &&
-//     (isQuarterColName(c) ||
-//       data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 4));
-
-
-//   const isWeek = c =>
-//     numericCols.includes(c) &&
-//     isWeekColName(c) &&             // ← now MUST mention “week”
-//     uniqSize(c) <= 53 &&
-//     data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 53);
-
-
-
-//   const isDay = c =>
-//     numericCols.includes(c) &&
-//     isDayColName(c) &&               // MUST mention "day"
-//     uniqSize(c) <= 31 &&
-//     data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 31);
-//   const isTimeNumeric = c => isYear(c) || isMonth(c) || isQuarter(c) || isWeek(c) || isDay(c);
-
-//   const dateCols = cols
-//     .filter(c =>
-//       data.some(
-//         r =>
-//           r[c] instanceof Date ||
-//           (typeof r[c] === "string" && !isNaN(Date.parse(r[c])))
-//       )
-//     )
-//     .concat(numericCols.filter(isTimeNumeric));
-
-//   console.log(`Detected ${dateCols.length} date columns: ${dateCols.join(", ")}`);
-
-//   const stringCols = cols.filter(c =>
-//     data.some(r => typeof r[c] === "string" && r[c] !== null)
-//   );
-//   console.log(
-//     `Detected ${numericCols.length} numeric columns: ${numericCols.join(", ")}`
-//   );
-//   console.log(
-//     `Detected ${stringCols.length} string columns: ${stringCols.join(", ")}`
-//   );
-
-//   const looksNumericId = c =>
-//     numericCols.includes(c) && /(^id_?|_?id$)/i.test(c);
-
-//   const measureRe =
-//     /total|sum|amount|quantity|qty|sales|revenue|profit|cost|price|target|count$/i;
-
-
-//   let measureCols = numericCols.filter(
-//     c => !isTimeNumeric(c) &&               // not a time field
-//       !/_?year(_|$)/i.test(c) &&         // name is not YEAR-ish
-//       uniqSize(c) > LOW_CARD
-//   );
-
-
-//   if (!measureCols.length)
-//     measureCols = numericCols.filter(c => !isTimeNumeric(c));
-//   if (!measureCols.length)
-//     measureCols = [...numericCols];   // final safety net
-
-//   const profitRe = /margin|profit|net/i;
-//   measureCols.sort((a, b) => profitRe.test(b) - profitRe.test(a));
-
-//   const bestValueColumn = measureCols[0] || cols[0];
-//   console.log(`Selected best value column: ${bestValueColumn}`);
-
-//   const dimRe =
-//     /name|category|type|region|country|segment|date|year|month|quarter|day|rep/i;
-//   let dimensionCols = [...stringCols, ...dateCols].filter(c => dimRe.test(c));
-//   if (!dimensionCols.length) dimensionCols = [...stringCols, ...dateCols];
-//   if (!dimensionCols.length && numericCols.length)
-//     dimensionCols = numericCols.filter(c => !looksNumericId(c));
-//   console.log(`Identified dimension columns: ${dimensionCols.join(", ")}`);
-
-//   const bestCategoryColumn =
-//     dimensionCols[0] || cols.find(c => c !== bestValueColumn) || cols[0];
-//   console.log(`Selected best category column: ${bestCategoryColumn}`);
-
-//   const secondaryDimensions = dimensionCols.filter(c => c !== bestCategoryColumn);
-//   const secondaryMeasures = numericCols.filter(
-//     c => c !== bestValueColumn && !isTimeNumeric(c)
-//   );
-//   console.log(`Secondary dimensions: ${secondaryDimensions.join(", ")}`);
-//   console.log(`Secondary measures: ${secondaryMeasures.join(", ")}`);
-
-//   /* complexity  magnitude profiles -----------------------------------------*/
-//   const MANY_CATS = 15;
-//   const MANY_METRIC = 3;
-//   const needsComplex =
-//     dimensionCols.some(c => uniqSize(c) > MANY_CATS) ||
-//     numericCols.filter(c => !isTimeNumeric(c)).length > MANY_METRIC;
-//   const complexityHint = needsComplex ? "complex" : "simple";
-
-//   // ⚡ NEW: use *all* non-temporal numeric columns
-//   const metricCols = numericCols.filter(c => !isTimeNumeric(c));
-//   const magnitudeProfile = metricCols.reduce((out, col) => {
-//     const vals = data.map(r => +r[col]).filter(Number.isFinite);
-//     const max = Math.max(...vals, 0);
-//     const min = Math.min(...vals, 0);
-//     out[col] = {
-//       digits_max: String(Math.floor(Math.abs(max))).length,
-//       digits_min: String(Math.floor(Math.abs(min))).length,
-//       order_span:
-//         Math.log10(max || 1) - Math.log10(Math.max(Math.abs(min) || 1, 1))
-//     };
-//     return out;
-//   }, {});
-
-//   /* helpers (v2.8) ----------------------------------------------------------*/
-//   const digitLen = n => String(Math.floor(Math.abs(n))).length;
-//   const digits = c =>
-//     magnitudeProfile[c]?.digits_max ??
-//     digitLen(
-//       Math.max(...data.map(r => + r[c]).filter(Number.isFinite), 0)
-//     );
-
-//   /*────────────────── 3) OpenAI – insights prompt & call ────────────────────*/
-
-//   const MAX_ROWS_FOR_LLM = 1000;           // (existing constant)
-
-
-//   const llmPrompt = `As a Business Analyst, analyze this dataset (${cols.length} cols × ${data.length} rows):
-// ${JSON.stringify(data, null, 2)}
-// and the question asked : "${question}". Provide deep actionable insights supported by appropriate data which can help the business.
-
-// Guidelines:
-// - Start with "Based on provided data, "
-// - Include actual numerical values${graphPrompt ? `\nChart instructions: ${graphPrompt}` : ''}${summaryPrompt ? `\nAnalysis instructions: ${summaryPrompt}` : ''}
-
-// Respond **ONLY** with JSON:
-// { "insights": [string,…] }`;
-
-//   console.log('Calling Llama for insights');
-//   const insightsResp = await callLlama4Scout(llmPrompt);      // ← ONE call only
-//   let insightsResult = { insights: [] };
-
-
-
-//   const parsedInsights = extractFirstJson(insightsResp, 'insights');
-//   if (parsedInsights && parsedInsights.hasOwnProperty('insights')) {
-//     insightsResult = parsedInsights;
-//   }
-
-
-//   const insights_prompt_tokens = Number(insightsResp?.prompt_token_count || 0);
-//   const insights_completion_tokens = Number(insightsResp?.generation_token_count || 0);
-
-//   console.log(`Retrieved ${insightsResult.insights.length} insights from Llama`);
-
-
-//   /*────────────────── 4) OpenAI – chart-selection prompt & call ─────────────*/
-//   console.log("Building prompt for chart type selection");
-
-
-
-
-//   /*────────────────── 4) Llama – chart-type selection ──────────────────────*/
-//   const chartList = chartTypes
-//     .map(t => `- ${t.chart_name}: ${t.chart_structure}`)
-//     .join('\n');
-
-//   const chartSelectionPrompt = `
-// You are a senior data-viz consultant.
-// Business question: "${question}"
-// Complexity hint: "${complexityHint}"
-// Measure count: ${measureCols.length}
-
-// Magnitude profile:
-// ${JSON.stringify(magnitudeProfile, null, 2)}
-
-// Available chart types:
-// ${chartList}
-
-// Rules:
-// 1. Return 1-3 chart names as JSON → {"charts":[ "...", ... ]}
-// 2. NEVER plot two numeric series on the same axis when their "order_span" differs by 3+ digits.
-// 3. Prefer simple single-axis charts when measure count = 1.
-// 4. Prefer comparative / multi-series charts when measure count ≥ 2.
-// `;
-
-//   console.log('Calling Llama for chart type selection');
-//   const chartsResp = await callLlama4Scout(chartSelectionPrompt);
-
-//   const parsedCharts = extractFirstJson(chartsResp, 'charts');
-//   const validChartNames = chartTypes.map(t => t.chart_name);
-
-//   let aiChoices = (parsedCharts?.charts || [])
-//     .filter(c => validChartNames.includes(c))
-//     .slice(0, 4);
-
-//   const chart_prompt_tokens = Number(chartsResp?.prompt_token_count || 0);
-//   const chart_completion_tokens = Number(chartsResp?.generation_token_count || 0);
-
-//   if (!aiChoices.length) {
-//     aiChoices = measureCols.length === 1
-//       ? ['Vertical Column Chart']
-//       : ['Vertical Grouped Bar Chart'];
-//     console.log('⚠️  Llama returned no valid chart – using fallback:', aiChoices);
-//   }
-
-//   console.log(`AI selected chart types: ${aiChoices.join(', ')}`);
-
-//   /*─────────────────── end chart-type selection block ──────────────────*/
-
-//   /*──────── RULE-A: filter by single vs multi-measure ─────────────────────────*/
-//   const SINGLE_SERIES_CHARTS = new Set([
-//     "Vertical Column Chart",
-//     "Horizontal Bar Chart",
-//     "Basic Line Chart",
-//     "Pie Chart",
-//   ]);
-//   const MULTI_SERIES_CHARTS = new Set([
-//     "Vertical Grouped Bar Chart",
-//     "Multi Axis Bar Chart",
-//     "Mixed Chart",
-//     "Horizontal Grouped Bar Chart",
-//   ]);
-
-//   if (measureCols.length === 1) {
-//     aiChoices = aiChoices.filter(c => SINGLE_SERIES_CHARTS.has(c));
-//   } else {
-//     aiChoices = aiChoices.filter(c => MULTI_SERIES_CHARTS.has(c));
-//   }
-//   console.log(
-//     `Post-filter by measure count (${measureCols.length}): ${aiChoices.join(", ")}`
-//   );
-
-
-
-//   /*──────── RULE-B: drop singular bar/column if grouped present ──────────────*/
-//   if (aiChoices.some(c => /Grouped Bar Chart/i.test(c))) {
-//     aiChoices = aiChoices.filter(
-//       c => !/^(Vertical Column Chart|Horizontal Bar Chart)$/i.test(c)
-//     );
-//     console.log(
-//       "Dropped singular bar/column charts because a Grouped Bar Chart is present"
-//     );
-//   }
-
-//   /*──────── RULE-C: promote Multi-Axis to first slot ─────────────────────────*/
-//   if (aiChoices.includes("Multi Axis Bar Chart")) {
-//     aiChoices = [
-//       "Multi Axis Bar Chart",
-//       ...aiChoices.filter(c => c !== "Multi Axis Bar Chart")
-//     ];
-//     console.log("Re-ordered list so Multi Axis Bar Chart is first");
-//   }
-
-
-//   const tooWideGap = (a, b, threshold = 3) =>
-//     Math.abs(digits(a) - digits(b)) >= threshold;
-
-//   /* ★ v2.7 – helper classifiers */
-//   const isPercent = c => getFmt(c) === "%";
-//   const isCurrency = c => getFmt(c) === "$";
-//   // const digits = c => magnitudeProfile[c]?.digits_max || 0;
-
-//   const maxGapBetween = cols =>
-//     Math.max(
-//       ...cols.flatMap((a, i) =>
-//         cols.slice(i + 1).map(b => Math.abs(digits(a) - digits(b)))
-//       )
-//     );
-
-
-
-//   /* ───────── RULE-D: sanity-check grouped bar charts (both orientations) ───── */
-//   const peerMeasures = [bestValueColumn, ...secondaryMeasures]
-//     .filter(m => getFmt(m) === getFmt(bestValueColumn));     // same $ / %
-
-//   const badScale = peerMeasures.length >= 2 &&
-//     tooWideGap(peerMeasures[0], peerMeasures[1]);
-
-//   // ── Vertical Grouped Bar ──
-//   if (aiChoices.includes("Vertical Grouped Bar Chart") &&
-//     (peerMeasures.length < 2 || badScale)) {
-//     console.log("Dropping Vertical Grouped Bar Chart – peer measures differ");
-//     aiChoices = aiChoices.filter(c => c !== "Vertical Grouped Bar Chart");
-//   }
-
-//   // ── Horizontal Grouped Bar ──
-//   if (aiChoices.includes("Horizontal Grouped Bar Chart") &&
-//     (peerMeasures.length < 2 || badScale)) {
-//     console.log("Dropping Horizontal Grouped Bar Chart – peer measures differ");
-//     aiChoices = aiChoices.filter(c => c !== "Horizontal Grouped Bar Chart");
-//   }
-
-
-//   /* ★ v2.7 – decide preferred comparative chart */
-//   let preferMultiAxis = false;
-//   let preferMixed = false;   // bar+line
-
-//   if (measureCols.length >= 3) {
-//     preferMultiAxis = true;
-//   } else if (measureCols.length === 2) {
-//     const [m0, m1] = measureCols;
-//     const gap = Math.abs(digits(m0) - digits(m1));
-
-//     if (isPercent(m0) || isPercent(m1)) {
-//       preferMixed = true;            // $, % → Mixed
-//     } else if (gap >= 3) {
-//       preferMultiAxis = true;        // big gap between two non-% measures
-//     }
-//   }
-
-//   /* inject our preference */
-//   if (preferMixed) {
-//     if (!aiChoices.includes("Mixed Chart"))
-//       aiChoices.unshift("Mixed Chart");
-//     console.log("Added Mixed Chart for $ + % combination");
-
-//   } else if (preferMultiAxis) {
-//     if (!aiChoices.includes("Multi Axis Bar Chart"))
-//       aiChoices.unshift("Multi Axis Bar Chart");
-//     console.log("Added/kept Multi Axis Bar Chart due to 3+ measures or big gap");
-//   } else if (!preferMixed) {
-//     /* favour grouped bar */
-//     if (!aiChoices.includes("Vertical Grouped Bar Chart"))
-//       aiChoices.unshift("Vertical Grouped Bar Chart");
-//     console.log("Using Grouped Bar Chart – measures on similar scale");
-//   }
-
-
-//   /*──────── early exit if nothing left ───────────────────────────────────────*/
-//   if (!aiChoices.length) {
-//     console.log("No valid chart types after rule-filters");
-//     return res.json({
-//       insights: insightsResult.insights || [],
-//       chart_types: [],
-//       chart_type_mappings: []
-//     });
-//   }
-//   /*────────────────── 5) utility helpers for mapping ─────────────────────────*/
-//   const safeNumber = v => {
-//     const n = parseFloat(v);
-//     return Number.isFinite(n) ? n : 0;
-//   };
-
-
-//   const countLikeRe = /(^|_)row_?count$|_cnt$/i;
-//   const priceLikeRe = /price|unit.*price|rate|percent(age)?|cost/i;
-
-//   const aggregateByCategory = (
-//     catCol,
-//     valCol,
-//     useAvg = false,
-//     useCount = false
-//   ) => {
-//     const sum = {},
-//       cnt = {};
-//     data.forEach(r => {
-//       const k = r[catCol];
-//       if (k == null) return;
-//       if (useCount) sum[k] = (sum[k] || 0) + 1;
-//       else sum[k] = (sum[k] || 0) + safeNumber(r[valCol]);
-//       cnt[k] = (cnt[k] || 0) + 1;
-//     });
-//     return {
-//       categories: Object.keys(sum),
-//       values: Object.keys(sum).map(k => (useAvg ? sum[k] / cnt[k] : sum[k]))
-//     };
-//   };
-
-//   const getUnique = col =>
-//     [...new Set(data.map(r => r[col]).filter(v => v != null))].sort();
-
-//   const parseStruct = s => {
-//     try {
-//       return typeof s === "string" ? JSON.parse(s) : s;
-//     } catch {
-//       return {};
-//     }
-//   };
-
-//   /* ------------------------------------------------------- */
-//   /*  NEW  – scale-gap helper (≤ 30 % difference)            */
-//   /* ------------------------------------------------------- */
-//   const maxVal = col =>
-//     Math.max(...data.map(r => +r[col]).filter(Number.isFinite), 0);
-
-//   const isCloseScale = (a, b, threshold = 0.30) => {
-//     const hi = Math.max(maxVal(a), maxVal(b));
-//     const lo = Math.min(maxVal(a), maxVal(b)) || 1;
-//     return (hi - lo) / hi <= threshold;          // ≤ 30 % spread
-//   };
-
-
-//   /*────────────────── 6) build chart mappings ───────────────*/
-//   console.log("Starting chart mapping process");
-//   const chart_types = [];
-//   const chart_type_mappings = [];
-
-//   for (const cTypeObj of chartTypes) {
-//     if (!aiChoices.includes(cTypeObj.chart_name)) continue;
-//     console.log(
-//       `Processing chart mapping for: ${cTypeObj.chart_name}`
-//     );
-
-//     const chartName = cTypeObj.chart_name;
-//     const chartStructure = parseStruct(cTypeObj.chart_structure);
-//     if (!['value', 'category'].includes(chartStructure.xAxis) ||
-//       !['value', 'category'].includes(chartStructure.yAxis)) {
-//       console.warn('⚠️  Invalid chart_structure for', chartName,
-//         '→ forcing default mapping');
-//       chartStructure.xAxis = 'category';
-//       chartStructure.yAxis = 'value';
-//     }
-
-//     const mapping = {};
-
-//     /* ▸ Horizontal Bar Chart */
-//     if (/Horizontal Bar Chart/i.test(chartName)) {
-//       console.log("Mapping Horizontal Bar Chart");
-//       const catKey =
-//         chartStructure.yAxis === "category" ? bestCategoryColumn : bestValueColumn;
-//       const valKey =
-//         chartStructure.xAxis === "value" ? bestValueColumn : bestCategoryColumn;
-
-//       const agg = aggregateByCategory(catKey, valKey,
-//         priceLikeRe.test(valKey),
-//         countLikeRe.test(valKey));
-
-//       if (!agg.categories.length) continue;
-//       Object.assign(mapping, {
-//         xAxis: valKey,
-//         yAxis: catKey,
-//         xValues: agg.values,
-//         yValues: agg.categories,
-//         valueFormat: getFmt(valKey)
-//       });
-//       console.log(`Mapped ${agg.categories.length} categories for Horizontal Bar Chart`);
-//     }
-
-//     /* ▸ Vertical Column Chart */
-//     else if (/Vertical Column Chart/i.test(chartName)) {
-//       console.log("Mapping Vertical Column Chart");
-//       const catKey =
-//         chartStructure.xAxis === "category" ? bestCategoryColumn : bestValueColumn;
-//       const valKey =
-//         chartStructure.yAxis === "value" ? bestValueColumn : bestCategoryColumn;
-
-//       const agg = aggregateByCategory(catKey, valKey,
-//         priceLikeRe.test(valKey),
-//                 /* useCount */ false);
-//       if (!agg.categories.length) continue;
-//       Object.assign(mapping, {
-//         xAxis: catKey,
-//         yAxis: valKey,
-//         xValues: agg.categories,
-//         yValues: agg.values,
-//         valueFormat: getFmt(valKey)
-//       });
-//       console.log(`Mapped ${agg.categories.length} categories for Vertical Column Chart`);
-//     }
-
-//     /* ▸ Vertical Grouped Bar Chart */
-//     else if (/Vertical Grouped Bar Chart/i.test(chartName)) {
-//       console.log("Mapping Vertical Grouped Bar Chart");
-//       let groupingDim = secondaryDimensions.find(
-//         c => stringCols.includes(c) || dateCols.includes(c)
-//       );
-//       if (groupingDim) {
-//         const key = r => `${r[bestCategoryColumn]}|${r[groupingDim]}`;
-//         if (new Set(data.map(key)).size === data.length) groupingDim = null;
-//       }
-//       if (groupingDim) {
-//         const cats = getUnique(bestCategoryColumn);
-//         const groups = getUnique(groupingDim);
-//         mapping.series = groups.map(g => ({
-//           name: String(g),
-//           type: "bar",
-//           data: cats.map(cat =>
-//             data
-//               .filter(
-//                 r => r[bestCategoryColumn] === cat && r[groupingDim] === g
-//               )
-//               .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
-//           ),
-//           format: getFmt(bestValueColumn)
-//         }));
-//         mapping.xAxis = bestCategoryColumn;
-//         mapping.yAxis = bestValueColumn;
-//         mapping.valueFormat = getFmt(bestValueColumn);
-//         console.log(`Mapped ${cats.length} categories with ${groups.length} groups`);
-//       } else {
-//         // const measures = [bestValueColumn, ...secondaryMeasures];
-//         // plot only measures that share the format with the first one
-//         const measures = [bestValueColumn, ...secondaryMeasures]
-//           .filter(m => getFmt(m) === getFmt(bestValueColumn));
-
-//         // if only one comparable measure is left, a grouped bar makes no sense
-//         if (measures.length < 2) {
-//           console.log("Skip Vertical Grouped Bar – only one comparable measure");
-//           continue;                       // skip mapping this chart
-//         }
-
-//         const uniqueCategories = getUnique(bestCategoryColumn);
-
-//         mapping.series = measures.map(m => ({
-//           name: m,
-//           type: "bar",
-//           data: uniqueCategories.map(cat => {
-//             const totalValue = data
-//               .filter(r => r[bestCategoryColumn] === cat)
-//               .reduce((sum, r) => sum + safeNumber(r[m]), 0);
-//             return { name: cat, value: totalValue };
-//           }),
-//           format: getFmt(m)
-//         }));
-//         mapping.xAxis = bestCategoryColumn;
-//         mapping.yAxis = "value";
-//         console.log(
-//           `Mapped ${uniqueCategories.length} categories with ${measures.length} measures`
-//         );
-//       }
-//     }
-
-//     /* ▸ Multi Axis Bar Chart */
-//     else if (/Multi Axis Bar Chart/i.test(chartName)) {
-//       console.log("Mapping Multi Axis Bar Chart");
-
-//       const measures = [bestValueColumn, ...secondaryMeasures].slice(0, 3);
-//       const categories = getUnique(bestCategoryColumn);
-//       if (measures.length < 2 || !categories.length) continue;
-
-//       /* --- decide if we really need multiple axes -------------------- */
-//       const sameFmt = measures.every(m => getFmt(m) === getFmt(measures[0]));
-//       const close = measures.every(m => isCloseScale(m, measures[0]));
-
-//       const useSingleAxis = sameFmt && close;   // ≤30 % spread & same unit
-
-//       /* --- build mapping -------------------------------------------- */
-//       mapping.xAxis = bestCategoryColumn;
-//       mapping.xValues = categories;
-//       mapping.yAxisFormats = useSingleAxis
-//         ? [getFmt(measures[0])]
-//         : measures.map(getFmt);
-//       mapping.yAxes = measures;           // just a list of names
-
-//       mapping.series = measures.map((m, idx) => ({
-//         name: m,
-//         type: "bar",
-//         yAxisIndex: useSingleAxis ? 0 : idx,
-//         format: getFmt(m),
-//         data: categories.map(cat => ({
-//           name: cat,
-//           value: data
-//             .filter(r => r[bestCategoryColumn] === cat)
-//             .reduce((s, r) => s + safeNumber(r[m]), 0)
-//         }))
-//       }));
-
-//       console.log(
-//         `Multi Axis Bar Chart: ${categories.length} cats × ${measures.length} measures ` +
-//         (useSingleAxis ? "(single axis – close scale)" : "(multi-axis)")
-//       );
-//     }
-
-//     /* ▸ Mixed Chart (Bar + Line) */
-//     else if (/Mixed Chart/i.test(chartName)) {
-//       console.log("Mapping Mixed Chart");
-
-//       /* ──────────────────────────────────────────────────────────────
-//         1.  Pick metrics
-//             • one bar-series  – default = 1st secondary measure
-//             • up to two line-series (primary + optional 2nd secondary)
-//       ────────────────────────────────────────────────────────────── */
-//       const barMetric = secondaryMeasures[0] || bestValueColumn;
-//       const lineMetric1 = bestValueColumn;
-//       const lineMetric2 = secondaryMeasures[1];              // (optional)
-
-//       /* ──────────────────────────────────────────────────────────────
-//         2.  Prepare X-axis categories (sorted chronologically if dates)
-//       ────────────────────────────────────────────────────────────── */
-//       const categories = getUnique(bestCategoryColumn);
-//       if (!categories.length) continue;
-
-//       const sortCats = cats =>
-//         [...cats].sort((a, b) => {
-//           const da = new Date(a), db = new Date(b);
-//           return !isNaN(da) && !isNaN(db)
-//             ? da - db
-//             : String(a).localeCompare(String(b));
-//         });
-//       const xCats = sortCats(categories);
-
-//       /* ──────────────────────────────────────────────────────────────
-//         3.  Aggregate values per category
-//       ────────────────────────────────────────────────────────────── */
-//       const sumFor = (cat, metric) =>
-//         data
-//           .filter(r => r[bestCategoryColumn] === cat)
-//           .reduce((s, r) => s + safeNumber(r[metric]), 0);
-
-//       const barValues = xCats.map(cat => sumFor(cat, barMetric));
-//       const lineValues1 = xCats.map(cat => sumFor(cat, lineMetric1));
-//       const lineValues2 = lineMetric2
-//         ? xCats.map(cat => sumFor(cat, lineMetric2))
-//         : null;
-
-//       /* ──────────────────────────────────────────────────────────────
-//         4.  Build mapping object  (sent to the frontend)
-//       ────────────────────────────────────────────────────────────── */
-//       mapping.xAxis = xCats;
-
-//       mapping.barData = [{
-//         name: barMetric,
-//         data: barValues,
-//         format: getFmt(barMetric)
-//       }];
-
-//       mapping.lineData = [{
-//         name: lineMetric1,
-//         data: lineValues1,
-//         format: getFmt(lineMetric1)
-//       }];
-
-//       if (lineValues2) {
-//         mapping.lineData.push({
-//           name: lineMetric2,
-//           data: lineValues2,
-//           format: getFmt(lineMetric2)
-//         });
-//       }
-
-//       mapping.barFormat = getFmt(barMetric);
-//       mapping.lineFormat = mapping.lineData.map(ld => ld.format);
-
-//       console.log(
-//         `Mixed Chart: ${xCats.length} categories | bars: ${barMetric} | `
-//         + `lines: ${mapping.lineData.map(l => l.name).join(", ")}`
-//       );
-//     }
-
-
-//     /* ▸ Basic Line Chart */
-//     else if (/Basic Line Chart/i.test(chartName)) {
-//       console.log("Mapping Basic Line Chart");
-//       const agg = aggregateByCategory(bestCategoryColumn, bestValueColumn);
-//       if (!agg.categories.length) continue;
-//       const sorted = agg.categories
-//         .map((c, i) => ({ c, v: agg.values[i] }))
-//         .sort((a, b) => {
-//           const da = new Date(a.c);
-//           const db = new Date(b.c);
-//           return !isNaN(da) && !isNaN(db)
-//             ? da - db
-//             : String(a.c).localeCompare(String(b.c));
-//         });
-//       Object.assign(mapping, {
-//         xAxis: bestCategoryColumn,
-//         yAxis: bestValueColumn,
-//         xValues: sorted.map(o => o.c),
-//         yValues: sorted.map(o => o.v),
-//         valueFormat: getFmt(bestValueColumn)
-//       });
-//       console.log(`Mapped ${sorted.length} points for Basic Line Chart`);
-//     }
-
-//     /* ▸ Pie Chart */
-//     else if (/Pie Chart/i.test(chartName)) {
-//       console.log("Mapping Pie Chart");
-//       const agg = aggregateByCategory(bestCategoryColumn, bestValueColumn);
-//       if (!agg.categories.length) continue;
-//       mapping.data = agg.categories
-//         .map((n, i) => ({ name: n, value: agg.values[i] }))
-//         .sort((a, b) => b.value - a.value);
-//       mapping.valueFormat = getFmt(bestValueColumn);
-//       console.log(`Mapped ${mapping.data.length} segments for Pie Chart`);
-//     }
-
-
-//     /* ▸ Horizontal Grouped Bar Chart */
-//     else if (/Horizontal Grouped Bar Chart/i.test(chartName)) {
-//       console.log("Mapping Horizontal Grouped Bar Chart");
-//       let groupingDim = secondaryDimensions.find(
-//         c => stringCols.includes(c) || dateCols.includes(c)
-//       );
-//       if (groupingDim) {
-//         const key = r => `${r[bestCategoryColumn]}|${r[groupingDim]}`;
-//         if (new Set(data.map(key)).size === data.length) groupingDim = null;
-//       }
-//       if (groupingDim) {
-//         const cats = getUnique(bestCategoryColumn);
-//         const groups = getUnique(groupingDim);
-//         mapping.series = groups.map(g => ({
-//           name: String(g),
-//           type: "bar",
-//           data: cats.map(cat =>
-//             data
-//               .filter(
-//                 r => r[bestCategoryColumn] === cat && r[groupingDim] === g
-//               )
-//               .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
-//           ),
-//           format: getFmt(bestValueColumn)
-//         }));
-//         mapping.yAxis = bestCategoryColumn;
-//         mapping.xAxis = bestValueColumn;
-//         mapping.valueFormat = getFmt(bestValueColumn);
-//         console.log(`Mapped ${cats.length} categories with ${groups.length} groups`);
-//       } else {
-//         // const measures = [bestValueColumn, ...secondaryMeasures];
-//         // plot only measures that share the format with the first one
-//         const measures = [bestValueColumn, ...secondaryMeasures]
-//           .filter(m => getFmt(m) === getFmt(bestValueColumn));
-
-//         // if only one comparable measure is left, a grouped bar makes no sense
-//         if (measures.length < 2) {
-//           console.log("Skip Horizontal Grouped Bar – only one comparable measure");
-//           continue;                       // skip mapping this chart
-//         }
-//         const uniqueCategories = getUnique(bestCategoryColumn);
-
-//         mapping.series = measures.map(m => ({
-//           name: m,
-//           type: "bar",
-//           data: uniqueCategories.map(cat => {
-//             const totalValue = data
-//               .filter(r => r[bestCategoryColumn] === cat)
-//               .reduce((sum, r) => sum + safeNumber(r[m]), 0);
-//             return { name: cat, value: totalValue };
-//           }),
-//           format: getFmt(m)
-//         }));
-//         mapping.yAxis = bestCategoryColumn;
-//         mapping.xAxis = "value";
-//         console.log(
-//           `Mapped ${uniqueCategories.length} categories with ${measures.length} measures`
-//         );
-//       }
-//     }
-
-//     /*──────── push mapping result ────────*/
-//     chart_type_mappings.push({
-//       chart_type: chartName,
-//       chart_name: `${bestValueColumn} by ${bestCategoryColumn}`, // ★ bug fixed
-//       mapping
-//     });
-//     chart_types.push(chartName);
-//   }
-
-//   console.log("Mapped charts to data successfully.");
-//   console.log(
-//     `getChartTypeMappingsandInsights finished in ${Date.now() - startTime}ms`
-//   );
-
-
-
-//   const totalPromptTokens = queryPrompt + insights_prompt_tokens + chart_prompt_tokens;
-//   const totalResponseTokens = queryCompletion + insights_completion_tokens + chart_completion_tokens;
-
-//   console.log('Token roll-up → prompt:', totalPromptTokens,
-//     ' response:', totalResponseTokens);
-
-//   try {
-//     await logTokens({
-//       adminId,
-//       dashboardId,
-//       assetId,
-//       platform,
-//       prompt: question,
-//       totalPromptTokens,
-//       totalResponseTokens
-//     });
-//   } catch (err) {
-//     // do NOT crash the whole request just because logging failed
-//     console.error('Error logging tokens:', err);
-//   }
-
-//   /* ────────────────── 4) send back normal response ────────────── */
-//   return res.json({
-//     insights: insightsResult.insights,
-//     chart_types,
-//     chart_type_mappings,
-//     elapsedMs: Date.now() - startTime
-//   });
-
-
-// };
-
-
-
-
-// function extractFirstJson(resp, keyName) {
-//   const txt =
-//     typeof resp?.generation === 'string' ? resp.generation : String(resp);
-
-//   /* 1️⃣  grab only those {...} blocks that mention the key   */
-//   const needle = new RegExp(`\\{[\\s\\S]*?"${keyName}"[\\s\\S]*?\\}`, 'g');
-//   const candidates = txt.match(needle) || [];
-
-//   for (const raw of candidates) {
-//     try {
-//       /* 2️⃣  salvage illegal JSON (unescaped newlines, trailing commas, …)   */
-//       const fixed = jsonrepair(raw);
-//       const obj = JSON.parse(fixed);
-
-//       if (obj && Object.prototype.hasOwnProperty.call(obj, keyName)) {
-//         return obj;                          // ✅ first good hit
-//       }
-//     } catch { /* ignore & keep looking */ }
-//   }
-//   return null;                               // nothing usable
-// }
 
 
 exports.getInsights = async (req, res) => {
@@ -15933,13 +17038,77 @@ exports.getInsights = async (req, res) => {
   }
 
   /*────────── rows → objects, sampling for LLM ───────────────────────────*/
+  // const { columns, rows } = responseData;
+  // const data = rows.map(r =>
+  //   columns.reduce((o, col, i) => ((o[col.name] = r[i]), o), {})
+  // );
+
+  // // const SAMPLE_ROWS = 100;
+
+  // const MAX_SAMPLE_ROWS = 100;
+  // let sampleRows = data.slice(0, MAX_SAMPLE_ROWS);
+
+  // // rough token estimate (1 char ≈ 0.25 token)
+  // const tokenBudget = 6000;                     // your safe limit
+  // let approx = JSON.stringify(sampleRows).length / 4;
+
+  // while (approx > tokenBudget && sampleRows.length > 10) {
+  //   sampleRows = sampleRows.slice(0, Math.floor(sampleRows.length * 0.7));
+  //   approx = JSON.stringify(sampleRows).length / 4;
+  // }
+
+
+  // const dataForLLM = data.slice(0, SAMPLE_ROWS).map(r => {
+  //   const o = {};
+  //   for (const [k, v] of Object.entries(r)) {
+  //     if (typeof v === 'string' && v.length > 80) {
+  //       o[k] = v.slice(0, 77) + '…';
+  //     } else {
+  //       o[k] = v;
+  //     }
+  //   }
+  //   return o;
+  // });
+
+  // ── rows → objects ────────────────────────────────────────────────
   const { columns, rows } = responseData;
+
   const data = rows.map(r =>
-    columns.reduce((o, col, i) => ((o[col.name] = r[i]), o), {})
+    columns.reduce((o, col, i) => {
+      o[col.name] = r[i];
+      return o;
+    }, {})
   );
 
-  const SAMPLE_ROWS = 1000;
-  const dataForLLM = data.slice(0, SAMPLE_ROWS);
+  // ── smart sampling for the LLM prompt ─────────────────────────────
+  // Try to keep as many rows as possible (up to 1 000) but never
+  // exceed the token budget (≈ 6 000 tokens ~= 24 000 chars).
+  const MAX_SAMPLE_ROWS = 1000;   // <<< hard cap you asked for
+  const TOKEN_BUDGET = 16000;   // safe upper-bound for prompt tokens
+  const TOKENS_PER_CHAR = 1 / 4;  // heuristics: 1 char ≈ 0.25 token
+  const MIN_ROWS = 100;     // never go below this
+
+  let sampleRows = data.slice(0, MAX_SAMPLE_ROWS);
+  let approxTokens = JSON.stringify(sampleRows).length * TOKENS_PER_CHAR;
+
+  // Iteratively trim to 70 % of current size until we fit.
+  while (approxTokens > TOKEN_BUDGET && sampleRows.length > MIN_ROWS) {
+    const newLen = Math.max(MIN_ROWS, Math.floor(sampleRows.length * 0.7));
+    sampleRows = sampleRows.slice(0, newLen);
+    approxTokens = JSON.stringify(sampleRows).length * TOKENS_PER_CHAR;
+  }
+
+  // ── final payload sent to the model (trim long strings) ──────────
+  const dataForLLM = sampleRows.map(row => {
+    const trimmed = {};
+    for (const [k, v] of Object.entries(row)) {
+      trimmed[k] =
+        typeof v === 'string' && v.length > 80 ? v.slice(0, 77) + '…' : v;
+    }
+    return trimmed;
+  });
+
+
 
   /*────────── fetch dashboard prompts (graph / summary) ──────────────────*/
   const connection =
@@ -15966,28 +17135,56 @@ exports.getInsights = async (req, res) => {
     summary_prompt: summaryPrompt = ''
   } = dashboardData;
 
-  /*────────── build + call Llama for insights ────────────────────────────*/
-  const llmPrompt = `As a Business Analyst, analyze this dataset (${columns.length} cols × ${data.length} rows):
-${JSON.stringify(dataForLLM, null, 2)}
-and the question asked : "${question}". Provide deep actionable insights supported by appropriate data which can help the business.
+  /*────────── helper to call LLM & parse insights ───────────────────────*/
+  const askForInsights = async (rowsSample) => {
+    const llmPrompt = `You are a senior Business Analyst communicating with non-technical managers.
 
-Guidelines:
-- Start with "Based on provided data, "
-- Include actual numerical values${graphPrompt ? `\nChart instructions: ${graphPrompt}` : ''}${summaryPrompt ? `\nAnalysis instructions: ${summaryPrompt}` : ''}
+Dataset size : ${columns.length} columns × ${data.length} rows  
+Sample (first ${rowsSample.length} rows):
+${JSON.stringify(rowsSample, null, 2)}
 
-Respond **ONLY** with JSON:
-{ "insights": [string,…] }`;
+Business question:
+"${question}"
 
-  console.log('Calling Llama-4-Scout for INSIGHTS');
-  const insightsResp = await callLlama4Scout(llmPrompt);
+Write 3-5 clear, insight-rich observations that the data reveals.
 
-  const parsed = extractFirstJson(insightsResp, 'insights');
-  const insights = parsed?.insights || [];
+Guidelines
+- **Exactly one** insight (the first) must start with **"Based on provided data,"**; do **not** repeat the phrase in the remaining insights  
+- One sentence per insight (concise but complete)  
+- Include at least one specific number (%, $, units, etc.) in every insight  
+- Be descriptive (trends, outliers, correlations) **and** may include advice or actions when obvious from the data  
 
+${graphPrompt ? `Chart instructions: ${graphPrompt}\n` : ''}${summaryPrompt ? `Analysis instructions: ${summaryPrompt}\n` : ''}
+
+Respond **ONLY** with valid JSON:
+{ "insights": ["…", "…", "…"] }`;
+
+    console.log('Calling Llama-4-Scout for INSIGHTS');
+    const resp = await callLlama4Scout(llmPrompt, { max_tokens: 256 });
+
+    /* log full assistant text for debugging */
+    console.log('\n—— Raw assistant text (insights) ——\n', resp.generation || resp);
+
+    const parsed = extractFirstJson(resp, 'insights');
+    const list = parsed?.insights || [];
+
+    return { list, resp };
+  };
+
+  /*────────── first attempt — 40-row sample ─────────────────────────────*/
+  let { list: insights, resp: insightsResp } = await askForInsights(dataForLLM);
+
+  /*────────── fallback — 10-row sample if JSON missing ──────────────────*/
+  if (!insights.length) {
+    console.warn('No JSON insights returned – retrying with smaller sample (10 rows)');
+    const miniSample = data.slice(0, 10);
+    ({ list: insights, resp: insightsResp } = await askForInsights(miniSample));
+  }
+
+  /*────────── token roll-up & logging ───────────────────────────────────*/
   const insights_prompt_tokens = Number(insightsResp?.prompt_token_count || 0);
   const insights_completion_tokens = Number(insightsResp?.generation_token_count || 0);
 
-  /*────────── token roll-up & logging ────────────────────────────────────*/
   const totalPromptTokens = queryPrompt + insights_prompt_tokens;
   const totalResponseTokens = queryCompletion + insights_completion_tokens;
 
@@ -16005,7 +17202,7 @@ Respond **ONLY** with JSON:
     console.error('Error logging tokens:', err);
   }
 
-  /*────────── respond ────────────────────────────────────────────────────*/
+  /*────────── respond ───────────────────────────────────────────────────*/
   return res.json({
     insights,
     elapsedMs: Date.now() - startTime,
@@ -16013,1524 +17210,6 @@ Respond **ONLY** with JSON:
   });
 };
 
-
-// exports.getCharts = async (req, res) => {
-//   console.log('▶ START  getCharts');
-//   const startTime = Date.now();
-
-//   /*────────── payload unpacking ──────────────────────────────────────────*/
-//   let {
-//     question,
-//     dashboardId = null,
-//     responseData,
-//     completion_tokens: queryCompletion = 0,
-//     prompt_tokens: queryPrompt = 0,
-//     assetId = null,
-//     platform = null
-//   } = req.body;
-//   const adminId = req.body.userDetails.adminId;
-
-//   /*────────── 0) validate responseData ───────────────────────────────────*/
-//   if (
-//     !responseData ||
-//     !Array.isArray(responseData.columns) ||
-//     !Array.isArray(responseData.rows)
-//   ) {
-//     return res.status(400).json({
-//       error:
-//         'Invalid responseData format. Expected { columns:[{name}], rows:[[...]] }'
-//     });
-//   }
-
-//   /*────────── asset metadata ─────────────────────────────────────────────*/
-//   if (dashboardId) {
-//     try {
-//       const meta = await getAssetMetadata(dashboardId);
-//       assetId = meta.assetId;
-//       platform = meta.platform;
-//     } catch (err) {
-//       console.error('getAssetMetadata error:', err);
-//       return res.status(400).json({ error: err.message });
-//     }
-//   } else if (!assetId || !platform) {
-//     return res.status(400).json({
-//       error: 'assetId and platform are required when dashboardId is absent.'
-//     });
-//   }
-
-//   /*────────── rows → objects ─────────────────────────────────────────────*/
-//   const { columns, rows } = responseData;
-
-//   const columnFormats = columns.reduce((m, c) => {
-//     if (c.format) m[c.name] = c.format;
-//     return m;
-//   }, {});
-//   const getFmt = col => columnFormats[col];
-
-//   const data = rows.map(r =>
-//     columns.reduce((o, col, i) => ((o[col.name] = r[i]), o), {})
-//   );
-
-//   const isBlank = v =>
-//     v === null ||
-//     v === undefined ||
-//     v === '' ||
-//     (typeof v === 'number' && v === 0) ||
-//     (typeof v === 'string' && v.trim() === '0');
-
-//   // Keep only columns where at least one row is non-blank
-//   const activeCols = columns
-//     .map(c => c.name)
-//     .filter(colName => data.some(r => !isBlank(r[colName])));
-
-//   // If every column is blank, there’s nothing to chart
-//   if (!activeCols.length) {
-//     return res.status(400).json({
-//       error: 'All columns are empty / 0; nothing to chart.'
-//     });
-//   }
-
-//   /*────────── fetch chart catalog + dashboard prompts ────────────────────*/
-//   const connection =
-//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-//   let chartTypes = [];
-//   let dashboardData = {};
-//   try {
-//     const [rows] = await connection
-//       .promise()
-//       .query(
-//         'SELECT chart_name, chart_category, chart_structure FROM chart_types'
-//       );
-//     chartTypes = rows;
-
-//     if (dashboardId) {
-//       const [dashboardRows] = await connection
-//         .promise()
-//         .query(
-//           'SELECT graph_prompt, summary_prompt FROM dashboard_and_asset_info WHERE id = ?',
-//           [dashboardId]
-//         );
-//       dashboardData = dashboardRows[0] || {};
-//     }
-//   } finally {
-//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-//       connection
-//     );
-//   }
-
-//   const {
-//     graph_prompt: graphPrompt = '',
-//     summary_prompt: summaryPrompt = ''
-//   } = dashboardData;
-
-//   /*────────── column profiling ───────────────────────────────────────────*/
-
-//   const cols = activeCols;
-
-//   const uniqSize = c => new Set(data.map(r => r[c]).filter(v => v != null)).size;
-//   const LOW_CARD = Math.ceil(data.length * 0.2);
-
-
-
-//   const isNumeric = v =>
-//     v !== null &&
-//     v !== '' &&
-//     !Array.isArray(v) &&
-//     (
-//       (typeof v === 'number' && Number.isFinite(v)) ||
-//       (typeof v === 'string' && /^[+-]?\d+(\.\d+)?$/.test(v.trim()))
-//     );
-
-//   const numericCols = cols.filter(c =>
-//     data.every(r => {
-//       const v = r[c];
-//       return v === null || v === '' || isNumeric(v);
-//     })
-//   );
-
-//   /* YEAR / MONTH / QUARTER / … helpers */
-//   const isYearColName = c => /(^|_)year(s)?$/i.test(c) || /\byear\b/i.test(c);
-//   const isMonthColName = c => /(^|_)month(s)?$/i.test(c) || /\bmonth\b/i.test(c);
-//   const isQuarterColName = c => /(^|_)qtr|quarter(s)?$/i.test(c);
-//   const isWeekColName = c => /(^|_)week(s)?$/i.test(c) || /\bweek\b/i.test(c);
-//   const isDayColName = c => /(^|_)day(s)?$/i.test(c) || /\bday\b/i.test(c);
-
-//   const YEAR_MAX_CARDINALITY = 120;
-//   const isYear = c =>
-//     numericCols.includes(c) &&
-//     uniqSize(c) <= YEAR_MAX_CARDINALITY &&
-//     (isYearColName(c) ||
-//       data.every(r =>
-//         Number.isInteger(r[c]) &&
-//         r[c] >= 1900 &&
-//         r[c] <= new Date().getFullYear() + 1
-//       )
-//     );
-
-//   const isMonth = c =>
-//     numericCols.includes(c) &&
-//     uniqSize(c) <= 12 &&
-//     (isMonthColName(c) ||
-//       data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 12));
-
-//   const isQuarter = c =>
-//     numericCols.includes(c) &&
-//     uniqSize(c) <= 4 &&
-//     (isQuarterColName(c) ||
-//       data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 4));
-
-//   const isWeek = c =>
-//     numericCols.includes(c) &&
-//     isWeekColName(c) &&
-//     uniqSize(c) <= 53 &&
-//     data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 53);
-
-//   const isDay = c =>
-//     numericCols.includes(c) &&
-//     isDayColName(c) &&
-//     uniqSize(c) <= 31 &&
-//     data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 31);
-
-//   const isTimeNumeric = c => isYear(c) || isMonth(c) || isQuarter(c) || isWeek(c) || isDay(c);
-
-//   const dateCols = cols
-//     .filter(c =>
-//       data.some(
-//         r =>
-//           r[c] instanceof Date ||
-//           (typeof r[c] === 'string' && !isNaN(Date.parse(r[c])))
-//       )
-//     )
-//     .concat(numericCols.filter(isTimeNumeric));
-
-//   const stringCols = cols.filter(c =>
-//     data.some(r => typeof r[c] === 'string' && r[c] !== null)
-//   );
-
-//   const looksNumericId = c =>
-//     numericCols.includes(c) && /(^id_?|_?id$)/i.test(c);
-
-//   const measureRe = /total|sum|amount|quantity|qty|sales|revenue|profit|cost|price|target|count$/i;
-
-//   let measureCols = numericCols.filter(
-//     c => !isTimeNumeric(c) &&
-//       !/_?year(_|$)/i.test(c) &&
-//       uniqSize(c) > LOW_CARD
-//   );
-//   if (!measureCols.length)
-//     measureCols = numericCols.filter(c => !isTimeNumeric(c));
-//   if (!measureCols.length)
-//     measureCols = [...numericCols];
-
-//   const profitRe = /margin|profit|net/i;
-//   measureCols.sort((a, b) => profitRe.test(b) - profitRe.test(a));
-
-//   const bestValueColumn = measureCols[0] || cols[0];
-
-//   const dimRe = /name|category|type|region|country|segment|date|year|month|quarter|day|rep/i;
-//   let dimensionCols = [...stringCols, ...dateCols].filter(c => dimRe.test(c));
-//   if (!dimensionCols.length) dimensionCols = [...stringCols, ...dateCols];
-//   if (!dimensionCols.length && numericCols.length)
-//     dimensionCols = numericCols.filter(c => !looksNumericId(c));
-
-//   const bestCategoryColumn =
-//     dimensionCols[0] || cols.find(c => c !== bestValueColumn) || cols[0];
-
-//   const secondaryDimensions = dimensionCols.filter(c => c !== bestCategoryColumn);
-//   const secondaryMeasures = numericCols.filter(
-//     c => c !== bestValueColumn && !isTimeNumeric(c)
-//   );
-
-//   /* complexity + magnitude profile */
-//   const MANY_CATS = 15;
-//   const MANY_METRIC = 3;
-//   const needsComplex =
-//     dimensionCols.some(c => uniqSize(c) > MANY_CATS) ||
-//     numericCols.filter(c => !isTimeNumeric(c)).length > MANY_METRIC;
-//   const complexityHint = needsComplex ? 'complex' : 'simple';
-
-//   const metricCols = numericCols.filter(c => !isTimeNumeric(c));
-//   const magnitudeProfile = metricCols.reduce((out, col) => {
-//     // const vals = data.map(r => +r[col]).filter(Number.isFinite);
-//     const vals = data.map(r => (isNumeric(r[col]) ? +r[col] : NaN)).filter(Number.isFinite);
-//     const max = Math.max(...vals, 0);
-//     const min = Math.min(...vals, 0);
-//     out[col] = {
-//       digits_max: String(Math.floor(Math.abs(max))).length,
-//       digits_min: String(Math.floor(Math.abs(min))).length,
-//       order_span: Math.log10(max || 1) -
-//         Math.log10(Math.max(Math.abs(min) || 1, 1))
-//     };
-//     return out;
-//   }, {});
-
-//   /*────────── Llama call – chart type shortlist ─────────────────────────*/
-//   const chartList = chartTypes
-//     .map(t => `- ${t.chart_name}: ${t.chart_structure}`)
-//     .join('\n');
-
-//   const chartSelectionPrompt = `
-// You are a senior data-viz consultant.
-// Business question: "${question}"
-// Complexity hint: "${complexityHint}"
-// Measure count: ${measureCols.length}
-
-// Magnitude profile:
-// ${JSON.stringify(magnitudeProfile, null, 2)}
-
-// Available chart types:
-// ${chartList}
-
-// Rules:
-// 1. Return 1-3 chart names as JSON → {"charts":[ "...", ... ]}
-// 2. NEVER plot two numeric series on the same axis when their "order_span" differs by 3+ digits.
-// 3. Prefer simple single-axis charts when measure count = 1.
-// 4. Prefer comparative / multi-series charts when measure count ≥ 2.
-// `;
-
-//   console.log('Calling Llama-4-Scout for CHART SELECTION');
-//   const chartsResp = await callLlama4Scout(chartSelectionPrompt);
-//   const parsedCharts = extractFirstJson(chartsResp, 'charts');
-//   const validChartNames = chartTypes.map(t => t.chart_name);
-
-//   // helper: squash whitespace & lowercase
-//   const norm = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
-
-
-//   const normalisedValid = new Map(          // db-name → canonical-name
-//     validChartNames.map(n => [norm(n), n])
-//   );
-
-//   let aiChoices = (parsedCharts?.charts || [])
-//     .map(norm)
-//     .filter(n => normalisedValid.has(n))     // robust
-//     .map(n => normalisedValid.get(n))        // restore original casing
-//     .slice(0, 4);
-
-
-
-//   const chart_prompt_tokens = Number(chartsResp?.prompt_token_count || 0);
-//   const chart_completion_tokens = Number(chartsResp?.generation_token_count || 0);
-
-//   /*──── deterministic filters & fallbacks (same as original) ────────────*/
-//   const SINGLE_SERIES_CHARTS = new Set([
-//     'Vertical Column Chart',
-//     'Horizontal Bar Chart',
-//     'Basic Line Chart',
-//     'Pie Chart'
-//   ]);
-//   const MULTI_SERIES_CHARTS = new Set([
-//     'Vertical Grouped Bar Chart',
-//     'Multi Axis Bar Chart',
-//     'Mixed Chart',
-//     'Horizontal Grouped Bar Chart'
-//   ]);
-
-//   if (!aiChoices.length) {
-//     aiChoices = measureCols.length === 1
-//       ? ['Vertical Column Chart']
-//       : ['Vertical Grouped Bar Chart'];
-//   }
-
-//   if (measureCols.length === 1) {
-//     aiChoices = aiChoices.filter(c => SINGLE_SERIES_CHARTS.has(c));
-//   } else {
-//     aiChoices = aiChoices.filter(c => MULTI_SERIES_CHARTS.has(c));
-//   }
-
-//   if (aiChoices.some(c => /Grouped Bar Chart/i.test(c))) {
-//     aiChoices = aiChoices.filter(
-//       c => !/^(Vertical Column Chart|Horizontal Bar Chart)$/i.test(c)
-//     );
-//   }
-
-//   if (aiChoices.includes('Multi Axis Bar Chart')) {
-//     aiChoices = [
-//       'Multi Axis Bar Chart',
-//       ...aiChoices.filter(c => c !== 'Multi Axis Bar Chart')
-//     ];
-//   }
-
-//   /* scale helpers */
-//   const digitLen = n => String(Math.floor(Math.abs(n))).length;
-
-//   const digits = c =>
-//     magnitudeProfile[c]?.digits_max ??
-//     digitLen(
-//       Math.max(
-//         ...data.map(r => (isNumeric(r[c]) ? + r[c] : NaN)).filter(Number.isFinite),
-//         0
-//       )
-//     );
-
-//   const isPercent = c => getFmt(c) === '%';
-
-
-//   const maxVal = col =>
-//     Math.max(
-//       ...data.map(r => (isNumeric(r[col]) ? r[col] : NaN)).filter(Number.isFinite),
-//       0
-//     );
-
-//   const isCloseScale = (a, b, threshold = 0.30) => {
-//     const hi = Math.max(maxVal(a), maxVal(b));
-//     const lo = Math.min(maxVal(a), maxVal(b)) || 1;
-//     return (hi - lo) / hi <= threshold;
-//   };
-
-//   /* prefer Mixed vs Multi-Axis decision */
-//   let preferMultiAxis = false;
-//   let preferMixed = false;
-
-//   if (measureCols.length >= 3) {
-//     preferMultiAxis = true;
-//   } else if (measureCols.length === 2) {
-//     const [m0, m1] = measureCols;
-//     const gap = Math.abs(digits(m0) - digits(m1));
-//     if (isPercent(m0) || isPercent(m1)) preferMixed = true;
-//     else if (gap >= 3) preferMultiAxis = true;
-//   }
-
-//   if (preferMixed) {
-//     if (!aiChoices.includes('Mixed Chart'))
-//       aiChoices.unshift('Mixed Chart');
-//   } else if (preferMultiAxis) {
-//     if (!aiChoices.includes('Multi Axis Bar Chart'))
-//       aiChoices.unshift('Multi Axis Bar Chart');
-//   } else {
-//     if (!aiChoices.includes('Vertical Grouped Bar Chart'))
-//       aiChoices.unshift('Vertical Grouped Bar Chart');
-//   }
-
-//   // const aiChoiceSet = new Set(aiChoices);
-
-//   const aiChoiceSet = new Set(aiChoices.map(norm));
-//   /*────────── mapping helpers ───────────────────────────────────────────*/
-
-
-//   const safeNumber = v => (isNumeric(v) ? Number(v) : 0);
-
-//   const countLikeRe = /(^|_)row_?count$|_cnt$/i;
-//   const priceLikeRe = /price|unit.*price|rate|percent(age)?|cost/i;
-
-//   const aggregateByCategory = (
-//     catCol,
-//     valCol,
-//     useAvg = false,
-//     useCount = false
-//   ) => {
-//     const sum = {}, cnt = {};
-//     data.forEach(r => {
-//       const k = r[catCol];
-//       if (k == null) return;
-//       if (useCount) sum[k] = (sum[k] || 0) + 1;
-//       else sum[k] = (sum[k] || 0) + safeNumber(r[valCol]);
-//       cnt[k] = (cnt[k] || 0) + 1;
-//     });
-//     return {
-//       categories: Object.keys(sum),
-//       values: Object.keys(sum).map(k => (useAvg ? sum[k] / cnt[k] : sum[k]))
-//     };
-//   };
-
-//   const getUnique = col =>
-//     [...new Set(data.map(r => r[col]).filter(v => v != null))].sort();
-
-//   const parseStruct = s => {
-//     try { return typeof s === 'string' ? JSON.parse(s) : s; }
-//     catch { return {}; }
-//   };
-
-//   /*────────── build chart mappings ───────────────────────────────────────*/
-//   const chart_types = [];
-//   const chart_type_mappings = [];
-
-
-//   for (const cTypeObj of chartTypes) {
-//     if (!aiChoiceSet.has(norm(cTypeObj.chart_name))) continue;
-
-//     const chartName = cTypeObj.chart_name;
-//     const chartStructure = parseStruct(cTypeObj.chart_structure);
-
-//     /* enforce axis defaults if malformed */
-//     if (!['value', 'category'].includes(chartStructure.xAxis) ||
-//       !['value', 'category'].includes(chartStructure.yAxis)) {
-//       chartStructure.xAxis = 'category';
-//       chartStructure.yAxis = 'value';
-//     }
-
-//     const mapping = {};
-
-//     /* ▸ Horizontal Bar Chart */
-//     if (/Horizontal Bar Chart/i.test(chartName)) {
-//       const catKey =
-//         chartStructure.yAxis === 'category' ? bestCategoryColumn : bestValueColumn;
-//       const valKey =
-//         chartStructure.xAxis === 'value' ? bestValueColumn : bestCategoryColumn;
-
-//       const agg = aggregateByCategory(catKey, valKey,
-//         priceLikeRe.test(valKey),
-//         countLikeRe.test(valKey));
-
-//       if (!agg.categories.length) continue;
-//       Object.assign(mapping, {
-//         xAxis: valKey,
-//         yAxis: catKey,
-//         xValues: agg.values,
-//         yValues: agg.categories,
-//         valueFormat: getFmt(valKey)
-//       });
-//     }
-
-//     /* ▸ Vertical Column Chart */
-//     else if (/Vertical Column Chart/i.test(chartName)) {
-//       const catKey =
-//         chartStructure.xAxis === 'category' ? bestCategoryColumn : bestValueColumn;
-//       const valKey =
-//         chartStructure.yAxis === 'value' ? bestValueColumn : bestCategoryColumn;
-
-//       const agg = aggregateByCategory(catKey, valKey,
-//         priceLikeRe.test(valKey), false);
-
-//       if (!agg.categories.length) continue;
-//       Object.assign(mapping, {
-//         xAxis: catKey,
-//         yAxis: valKey,
-//         xValues: agg.categories,
-//         yValues: agg.values,
-//         valueFormat: getFmt(valKey)
-//       });
-//     }
-
-//     /* ▸ Vertical Grouped Bar Chart */
-//     else if (/Vertical Grouped Bar Chart/i.test(chartName)) {
-//       let groupingDim = secondaryDimensions.find(
-//         c => stringCols.includes(c) || dateCols.includes(c)
-//       );
-//       if (groupingDim) {
-//         const key = r => `${r[bestCategoryColumn]}|${r[groupingDim]}`;
-//         if (new Set(data.map(key)).size === data.length) groupingDim = null;
-//       }
-//       if (groupingDim) {
-//         const cats = getUnique(bestCategoryColumn);
-//         const groups = getUnique(groupingDim);
-//         mapping.series = groups.map(g => ({
-//           name: String(g),
-//           type: 'bar',
-//           data: cats.map(cat =>
-//             data
-//               .filter(r => r[bestCategoryColumn] === cat && r[groupingDim] === g)
-//               .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
-//           ),
-//           format: getFmt(bestValueColumn)
-//         }));
-//         mapping.xAxis = bestCategoryColumn;
-//         mapping.yAxis = bestValueColumn;
-//         mapping.valueFormat = getFmt(bestValueColumn);
-//       } else {
-//         const measures = [bestValueColumn, ...secondaryMeasures]
-//           .filter(m => getFmt(m) === getFmt(bestValueColumn));
-
-//         if (measures.length < 2) continue;   // need at least 2
-
-//         const cats = getUnique(bestCategoryColumn);
-//         mapping.series = measures.map(m => ({
-//           name: m,
-//           type: 'bar',
-//           data: cats.map(cat => ({
-//             name: cat,
-//             value: data
-//               .filter(r => r[bestCategoryColumn] === cat)
-//               .reduce((sum, r) => sum + safeNumber(r[m]), 0)
-//           })),
-//           format: getFmt(m)
-//         }));
-//         mapping.xAxis = bestCategoryColumn;
-//         mapping.yAxis = 'value';
-//       }
-//     }
-
-//     /* ▸ Multi Axis Bar Chart */
-//     else if (/Multi Axis Bar Chart/i.test(chartName)) {
-//       const measures = [bestValueColumn, ...secondaryMeasures].slice(0, 3);
-//       const categories = getUnique(bestCategoryColumn);
-//       if (measures.length < 2 || !categories.length) continue;
-
-//       const sameFmt = measures.every(m => getFmt(m) === getFmt(measures[0]));
-//       const closeScalePair = measures.every(m => isCloseScale(m, measures[0]));
-//       const useSingleAxis = sameFmt && closeScalePair;
-
-//       mapping.xAxis = bestCategoryColumn;
-//       mapping.xValues = categories;
-//       mapping.yAxisFormats = useSingleAxis
-//         ? [getFmt(measures[0])]
-//         : measures.map(getFmt);
-//       mapping.yAxes = measures;
-
-//       mapping.series = measures.map((m, idx) => ({
-//         name: m,
-//         type: 'bar',
-//         yAxisIndex: useSingleAxis ? 0 : idx,
-//         format: getFmt(m),
-//         data: categories.map(cat => ({
-//           name: cat,
-//           value: data
-//             .filter(r => r[bestCategoryColumn] === cat)
-//             .reduce((s, r) => s + safeNumber(r[m]), 0)
-//         }))
-//       }));
-//     }
-
-//     /* ▸ Mixed Chart (Bar + Line) */
-//     else if (/Mixed Chart/i.test(chartName)) {
-//       const barMetric = secondaryMeasures[0] || bestValueColumn;
-//       const lineMetric1 = bestValueColumn;
-//       const lineMetric2 = secondaryMeasures[1];
-
-//       const categories = getUnique(bestCategoryColumn);
-//       if (!categories.length) continue;
-
-//       const sortCats = cats =>
-//         [...cats].sort((a, b) => {
-//           const da = new Date(a), db = new Date(b);
-//           return !isNaN(da) && !isNaN(db)
-//             ? da - db
-//             : String(a).localeCompare(String(b));
-//         });
-//       const xCats = sortCats(categories);
-
-//       const sumFor = (cat, metric) =>
-//         data
-//           .filter(r => r[bestCategoryColumn] === cat)
-//           .reduce((s, r) => s + safeNumber(r[metric]), 0);
-
-//       const barValues = xCats.map(cat => sumFor(cat, barMetric));
-//       const lineValues1 = xCats.map(cat => sumFor(cat, lineMetric1));
-//       const lineValues2 = lineMetric2
-//         ? xCats.map(cat => sumFor(cat, lineMetric2)) : null;
-
-//       mapping.xAxis = xCats;
-//       mapping.barData = [{
-//         name: barMetric,
-//         data: barValues,
-//         format: getFmt(barMetric)
-//       }];
-//       mapping.lineData = [{
-//         name: lineMetric1,
-//         data: lineValues1,
-//         format: getFmt(lineMetric1)
-//       }];
-//       if (lineValues2) {
-//         mapping.lineData.push({
-//           name: lineMetric2,
-//           data: lineValues2,
-//           format: getFmt(lineMetric2)
-//         });
-//       }
-//       mapping.barFormat = getFmt(barMetric);
-//       mapping.lineFormat = mapping.lineData.map(ld => ld.format);
-//     }
-
-//     /* ▸ Basic Line Chart */
-//     else if (/Basic Line Chart/i.test(chartName)) {
-//       const agg = aggregateByCategory(bestCategoryColumn, bestValueColumn);
-//       if (!agg.categories.length) continue;
-//       const sorted = agg.categories
-//         .map((c, i) => ({ c, v: agg.values[i] }))
-//         .sort((a, b) => {
-//           const da = new Date(a.c), db = new Date(b.c);
-//           return !isNaN(da) && !isNaN(db)
-//             ? da - db
-//             : String(a.c).localeCompare(String(b.c));
-//         });
-//       Object.assign(mapping, {
-//         xAxis: bestCategoryColumn,
-//         yAxis: bestValueColumn,
-//         xValues: sorted.map(o => o.c),
-//         yValues: sorted.map(o => o.v),
-//         valueFormat: getFmt(bestValueColumn)
-//       });
-//     }
-
-//     /* ▸ Pie Chart */
-//     else if (/Pie Chart/i.test(chartName)) {
-//       const agg = aggregateByCategory(bestCategoryColumn, bestValueColumn);
-//       if (!agg.categories.length) continue;
-//       mapping.data = agg.categories
-//         .map((n, i) => ({ name: n, value: agg.values[i] }))
-//         .sort((a, b) => b.value - a.value);
-//       mapping.valueFormat = getFmt(bestValueColumn);
-//     }
-
-//     /* ▸ Horizontal Grouped Bar Chart */
-//     else if (/Horizontal Grouped Bar Chart/i.test(chartName)) {
-//       let groupingDim = secondaryDimensions.find(
-//         c => stringCols.includes(c) || dateCols.includes(c)
-//       );
-//       if (groupingDim) {
-//         const key = r => `${r[bestCategoryColumn]}|${r[groupingDim]}`;
-//         if (new Set(data.map(key)).size === data.length) groupingDim = null;
-//       }
-//       if (groupingDim) {
-//         const cats = getUnique(bestCategoryColumn);
-//         const groups = getUnique(groupingDim);
-//         mapping.series = groups.map(g => ({
-//           name: String(g),
-//           type: 'bar',
-//           data: cats.map(cat =>
-//             data
-//               .filter(r => r[bestCategoryColumn] === cat && r[groupingDim] === g)
-//               .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
-//           ),
-//           format: getFmt(bestValueColumn)
-//         }));
-//         mapping.yAxis = bestCategoryColumn;
-//         mapping.xAxis = bestValueColumn;
-//         mapping.valueFormat = getFmt(bestValueColumn);
-//       } else {
-//         const measures = [bestValueColumn, ...secondaryMeasures]
-//           .filter(m => getFmt(m) === getFmt(bestValueColumn));
-//         if (measures.length < 2) continue;
-
-//         const cats = getUnique(bestCategoryColumn);
-//         mapping.series = measures.map(m => ({
-//           name: m,
-//           type: 'bar',
-//           data: cats.map(cat => ({
-//             name: cat,
-//             value: data
-//               .filter(r => r[bestCategoryColumn] === cat)
-//               .reduce((sum, r) => sum + safeNumber(r[m]), 0)
-//           })),
-//           format: getFmt(m)
-//         }));
-//         mapping.yAxis = bestCategoryColumn;
-//         mapping.xAxis = 'value';
-//       }
-//     }
-
-//     /*──────── push result ───────────────────────────────────────────────*/
-//     chart_type_mappings.push({
-//       chart_type: chartName,
-//       chart_name: `${bestValueColumn} by ${bestCategoryColumn}`,
-//       mapping
-//     });
-//     chart_types.push(chartName);
-//   }
-
-//   /*────────── tokens & logging ──────────────────────────────────────────*/
-//   const totalPromptTokens = queryPrompt + chart_prompt_tokens;
-//   const totalResponseTokens = queryCompletion + chart_completion_tokens;
-
-//   try {
-//     await logTokens({
-// adminId,
-// dashboardId,
-// assetId,
-// platform,
-// prompt: question,
-// totalPromptTokens,
-// totalResponseTokens
-//     });
-//   } catch (err) {
-//     console.error('Error logging tokens:', err);
-//   }
-
-//   /*────────── respond ───────────────────────────────────────────────────*/
-//   return res.json({
-//     chart_types,
-//     chart_type_mappings,
-//     elapsedMs: Date.now() - startTime,
-//     tokens: { prompt: totalPromptTokens, completion: totalResponseTokens }
-//   });
-// };
-
-
-
-
-
-
-
-
-//////////////////////////////////////////////////////////////
-// --------- Share and Unshare Datasets functions -----------//////
-//////////////////////////////////////////////////////////////
-
-
-exports.getCharts = async (req, res) => {
-  console.log('▶ START  getCharts');
-  const startTime = Date.now();
-
-  /*────────── payload unpacking ──────────────────────────────────────────*/
-  let {
-    question,
-    dashboardId = null,
-    responseData,
-    completion_tokens: queryCompletion = 0,
-    prompt_tokens: queryPrompt = 0,
-    assetId = null,
-    platform = null
-  } = req.body;
-  const adminId = req.body.userDetails.adminId;
-
-  /*────────── 0) validate responseData ───────────────────────────────────*/
-  if (
-    !responseData ||
-    !Array.isArray(responseData.columns) ||
-    !Array.isArray(responseData.rows)
-  ) {
-    return res.status(400).json({
-      error:
-        'Invalid responseData format. Expected { columns:[{name}], rows:[[...]] }'
-    });
-  }
-
-  /*────────── asset metadata ─────────────────────────────────────────────*/
-  if (dashboardId) {
-    try {
-      const meta = await getAssetMetadata(dashboardId);
-      assetId = meta.assetId;
-      platform = meta.platform;
-    } catch (err) {
-      console.error('getAssetMetadata error:', err);
-      return res.status(400).json({ error: err.message });
-    }
-  } else if (!assetId || !platform) {
-    return res.status(400).json({
-      error: 'assetId and platform are required when dashboardId is absent.'
-    });
-  }
-
-  /*────────── rows → objects ─────────────────────────────────────────────*/
-  const { columns, rows } = responseData;
-
-  const columnFormats = columns.reduce((m, c) => {
-    if (c.format) m[c.name] = c.format;
-    return m;
-  }, {});
-  const getFmt = col => columnFormats[col];
-
-  const data = rows.map(r =>
-    columns.reduce((o, col, i) => ((o[col.name] = r[i]), o), {})
-  );
-
-  const isBlank = v =>
-    v === null ||
-    v === undefined ||
-    v === '' ||
-    (typeof v === 'number' && v === 0) ||
-    (typeof v === 'string' && v.trim() === '0');
-
-  // Keep only columns where at least one row is non-blank
-  const activeCols = columns
-    .map(c => c.name)
-    .filter(colName => data.some(r => !isBlank(r[colName])));
-
-  // If every column is blank, there’s nothing to chart
-  if (!activeCols.length) {
-    return res.status(400).json({
-      error: 'All columns are empty / 0; nothing to chart.'
-    });
-  }
-
-  /*────────── fetch chart catalog + dashboard prompts ────────────────────*/
-  const connection =
-    connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
-  let chartTypes = [];
-  let dashboardData = {};
-  try {
-    const [rows] = await connection
-      .promise()
-      .query(
-        'SELECT chart_name, chart_category, chart_structure FROM chart_types'
-      );
-    chartTypes = rows;
-
-    if (dashboardId) {
-      const [dashboardRows] = await connection
-        .promise()
-        .query(
-          'SELECT graph_prompt, summary_prompt FROM dashboard_and_asset_info WHERE id = ?',
-          [dashboardId]
-        );
-      dashboardData = dashboardRows[0] || {};
-    }
-  } finally {
-    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
-      connection
-    );
-  }
-
-  const {
-    graph_prompt: graphPrompt = '',
-    summary_prompt: summaryPrompt = ''
-  } = dashboardData;
-
-  /*────────── column profiling ───────────────────────────────────────────*/
-
-  const cols = activeCols;
-
-  const uniqSize = c => new Set(data.map(r => r[c]).filter(v => v != null)).size;
-  const LOW_CARD = Math.ceil(data.length * 0.2);
-
-  /* ----------  helpers ---------- */
-  const isNumeric = v =>
-    v !== null &&
-    v !== '' &&
-    !Array.isArray(v) &&
-    (
-      (typeof v === 'number' && Number.isFinite(v)) ||
-      (typeof v === 'string' && /^[+-]?\d+(\.\d+)?$/.test(v.trim()))
-    );
-
-  /* ----------  numeric column list ---------- */
-  const numericCols = cols.filter(c =>
-    data.every(r => {
-      const v = r[c];
-      return v === null || v === '' || isNumeric(v);
-    })
-  );
-
-  /* ----------  robust ID detector ---------- */
-  const idNameRe = /\b(id|identifier)\b|(?:^|_)(id|key|no|num|number)s?$/i;
-  const isIdLike = c => {
-    /* ➊ Explicit keyword in the column name */
-    if (idNameRe.test(c)) return true;
-
-    /* ➋ High-uniqueness heuristic — BUT **only** if the column is numeric */
-    if (!numericCols.includes(c)) return false;
-    const uniqRatio = uniqSize(c) / data.length;
-    return uniqRatio >= 0.9;           // ≥90 % distinct → looks like a PK
-  };
-
-  const idCols = new Set(cols.filter(isIdLike));
-
-  /* ----------  time / date helpers ---------- */
-  const isYearColName = c => /(^|_)year(s)?$/i.test(c) || /\byear\b/i.test(c);
-  const isMonthColName = c => /(^|_)month(s)?$/i.test(c) || /\bmonth\b/i.test(c);
-  const isQuarterColName = c => /(^|_)qtr|quarter(s)?$/i.test(c);
-  const isWeekColName = c => /(^|_)week(s)?$/i.test(c) || /\bweek\b/i.test(c);
-  const isDayColName = c => /(^|_)day(s)?$/i.test(c) || /\bday\b/i.test(c);
-
-  const YEAR_MAX_CARDINALITY = 120;
-  const isYear = c =>
-    numericCols.includes(c) &&
-    uniqSize(c) <= YEAR_MAX_CARDINALITY &&
-    (isYearColName(c) ||
-      data.every(r =>
-        Number.isInteger(r[c]) &&
-        r[c] >= 1900 &&
-        r[c] <= new Date().getFullYear() + 1
-      )
-    );
-
-  const isMonth = c =>
-    numericCols.includes(c) &&
-    uniqSize(c) <= 12 &&
-    (isMonthColName(c) ||
-      data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 12));
-
-  const isQuarter = c =>
-    numericCols.includes(c) &&
-    uniqSize(c) <= 4 &&
-    (isQuarterColName(c) ||
-      data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 4));
-
-  const isWeek = c =>
-    numericCols.includes(c) &&
-    isWeekColName(c) &&
-    uniqSize(c) <= 53 &&
-    data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 53);
-
-  const isDay = c =>
-    numericCols.includes(c) &&
-    isDayColName(c) &&
-    uniqSize(c) <= 31 &&
-    data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 31);
-
-  const isTimeNumeric = c => isYear(c) || isMonth(c) || isQuarter(c) || isWeek(c) || isDay(c);
-
-  /* ----------  string & date columns ---------- */
-  const dateCols = cols
-    .filter(c =>
-      data.some(
-        r =>
-          r[c] instanceof Date ||
-          (typeof r[c] === 'string' && !isNaN(Date.parse(r[c])))
-      )
-    )
-    .concat(numericCols.filter(isTimeNumeric));
-
-  const stringCols = cols.filter(c =>
-    data.some(r => typeof r[c] === 'string' && r[c] !== null)
-  );
-
-  /* ----------  measure & dimension selection ---------- */
-  const measureRe = /total|sum|amount|quantity|qty|sales|revenue|profit|cost|price|target|count$/i;
-
-  /* numeric measures, but NOT IDs or time-numeric */
-  let measureCols = numericCols.filter(
-    c => !idCols.has(c) &&
-      !isTimeNumeric(c) &&
-      !/_?year(_|$)/i.test(c) &&
-      uniqSize(c) > LOW_CARD
-  );
-  if (!measureCols.length)
-    measureCols = numericCols.filter(c => !idCols.has(c) && !isTimeNumeric(c));
-  if (!measureCols.length)
-    measureCols = numericCols.filter(c => !idCols.has(c));
-
-  /* prefer profit / margin style first */
-  const profitRe = /margin|profit|net/i;
-  measureCols.sort((a, b) => profitRe.test(b) - profitRe.test(a));
-  const bestValueColumn = measureCols[0] || cols[0];
-
-  /* dimensions: strings or dates, excluding ID columns */
-  /* ----------  dimension selection  ---------- */
-  const dimRe = /name|category|city|state|region|country|segment|date|year|month|quarter|day|rep/i;
-
-  // 1️⃣  start with pure string columns (NO date cols, NO IDs)
-  let dimensionCols = stringCols
-    .filter(c => !idCols.has(c) && !dateCols.includes(c) && dimRe.test(c));
-
-  // 2️⃣  require at least 2 distinct values
-  dimensionCols = dimensionCols.filter(c => uniqSize(c) > 1);
-
-  // 3️⃣  if empty, fall back to *any* other string dim (still >1 distinct)
-  if (!dimensionCols.length)
-    dimensionCols = stringCols.filter(c => !idCols.has(c) && !dateCols.includes(c) && uniqSize(c) > 1);
-
-  // 4️⃣  last-chance: numeric quasi-dims that aren’t IDs / time and vary
-  if (!dimensionCols.length && numericCols.length)
-    dimensionCols = numericCols.filter(c =>
-      !idCols.has(c) && !isTimeNumeric(c) && uniqSize(c) > 1
-    );
-
-
-  /* complexity + magnitude profile */
-  let MANY_CATS = 15;
-  let MANY_METRIC = 3;
-  // prefer a column with 2-MANY_CATS categories if possible
-  const prefDims = dimensionCols.filter(c => uniqSize(c) <= MANY_CATS);
-  const bestCategoryColumn =
-    prefDims[0] ||                       // nice, manageable cardinality
-    dimensionCols[0] ||                  // otherwise first available
-    cols.find(c => !idCols.has(c)) ||    // fallback: any non-ID
-    cols[0];
-
-  prefDims[0] ||                       // nice, manageable cardinality
-    dimensionCols[0] ||                  // otherwise first available
-    cols.find(c => !idCols.has(c)) ||    // fallback: any non-ID
-    cols[0];
-
-  const secondaryDimensions = dimensionCols.filter(c => c !== bestCategoryColumn);
-  const secondaryMeasures = numericCols.filter(
-    c => c !== bestValueColumn && !isTimeNumeric(c) && !idCols.has(c)
-  );
-
-
-
-  const needsComplex =
-    dimensionCols.some(c => uniqSize(c) > MANY_CATS) ||
-    numericCols.filter(c => !isTimeNumeric(c)).length > MANY_METRIC;
-  const complexityHint = needsComplex ? 'complex' : 'simple';
-
-  const metricCols = numericCols.filter(c => !isTimeNumeric(c));
-  const magnitudeProfile = metricCols.reduce((out, col) => {
-    // const vals = data.map(r => +r[col]).filter(Number.isFinite);
-    const vals = data.map(r => (isNumeric(r[col]) ? +r[col] : NaN)).filter(Number.isFinite);
-    const max = Math.max(...vals, 0);
-    const min = Math.min(...vals, 0);
-    out[col] = {
-      digits_max: String(Math.floor(Math.abs(max))).length,
-      digits_min: String(Math.floor(Math.abs(min))).length,
-      order_span: Math.log10(max || 1) -
-        Math.log10(Math.max(Math.abs(min) || 1, 1))
-    };
-    return out;
-  }, {});
-
-  /*────────── Llama call – chart type shortlist ─────────────────────────*/
-  const chartList = chartTypes
-    .map(t => `- ${t.chart_name}: ${t.chart_structure}`)
-    .join('\n');
-
-  const chartSelectionPrompt = `
-You are a senior data-viz consultant.
-Business question: "${question}"
-Complexity hint: "${complexityHint}"
-Measure count: ${measureCols.length}
-
-Magnitude profile:
-${JSON.stringify(magnitudeProfile, null, 2)}
-
-Available chart types:
-${chartList}
-
-Rules:
-1. Return 1-3 chart names as JSON → {"charts":[ "...", ... ]}
-2. NEVER plot two numeric series on the same axis when their "order_span" differs by 3+ digits.
-3. Prefer simple single-axis charts when measure count = 1.
-4. Prefer comparative / multi-series charts when measure count ≥ 2.
-`;
-
-  console.log('Calling Llama-4-Scout for CHART SELECTION');
-  const chartsResp = await callLlama4Scout(chartSelectionPrompt);
-  const parsedCharts = extractFirstJson(chartsResp, 'charts');
-  const validChartNames = chartTypes.map(t => t.chart_name);
-
-  // helper: squash whitespace & lowercase
-  const norm = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
-
-
-  const normalisedValid = new Map(          // db-name → canonical-name
-    validChartNames.map(n => [norm(n), n])
-  );
-
-  let aiChoices = (parsedCharts?.charts || [])
-    .map(norm)
-    .filter(n => normalisedValid.has(n))     // robust
-    .map(n => normalisedValid.get(n))        // restore original casing
-    .slice(0, 4);
-
-
-
-  const chart_prompt_tokens = Number(chartsResp?.prompt_token_count || 0);
-  const chart_completion_tokens = Number(chartsResp?.generation_token_count || 0);
-
-  /*──── deterministic filters & fallbacks (same as original) ────────────*/
-  const SINGLE_SERIES_CHARTS = new Set([
-    'Vertical Column Chart',
-    'Horizontal Bar Chart',
-    'Basic Line Chart',
-    'Pie Chart'
-  ]);
-  const MULTI_SERIES_CHARTS = new Set([
-    'Vertical Grouped Bar Chart',
-    'Multi Axis Bar Chart',
-    'Mixed Chart',
-    'Horizontal Grouped Bar Chart'
-  ]);
-
-  if (!aiChoices.length) {
-    aiChoices = measureCols.length === 1
-      ? ['Vertical Column Chart']
-      : ['Vertical Grouped Bar Chart'];
-  }
-
-  if (measureCols.length === 1) {
-    aiChoices = aiChoices.filter(c => SINGLE_SERIES_CHARTS.has(c));
-  } else {
-    aiChoices = aiChoices.filter(c => MULTI_SERIES_CHARTS.has(c));
-  }
-
-  if (aiChoices.some(c => /Grouped Bar Chart/i.test(c))) {
-    aiChoices = aiChoices.filter(
-      c => !/^(Vertical Column Chart|Horizontal Bar Chart)$/i.test(c)
-    );
-  }
-
-  if (aiChoices.includes('Multi Axis Bar Chart')) {
-    aiChoices = [
-      'Multi Axis Bar Chart',
-      ...aiChoices.filter(c => c !== 'Multi Axis Bar Chart')
-    ];
-  }
-
-  /* scale helpers */
-  const digitLen = n => String(Math.floor(Math.abs(n))).length;
-
-  const digits = c =>
-    magnitudeProfile[c]?.digits_max ??
-    digitLen(
-      Math.max(
-        ...data.map(r => (isNumeric(r[c]) ? + r[c] : NaN)).filter(Number.isFinite),
-        0
-      )
-    );
-
-  const isPercent = c => getFmt(c) === '%';
-
-
-  const maxVal = col =>
-    Math.max(
-      ...data.map(r => (isNumeric(r[col]) ? r[col] : NaN)).filter(Number.isFinite),
-      0
-    );
-
-  const isCloseScale = (a, b, threshold = 0.30) => {
-    const hi = Math.max(maxVal(a), maxVal(b));
-    const lo = Math.min(maxVal(a), maxVal(b)) || 1;
-    return (hi - lo) / hi <= threshold;
-  };
-
-  /* prefer Mixed vs Multi-Axis decision */
-  let preferMultiAxis = false;
-  let preferMixed = false;
-
-  if (measureCols.length >= 3) {
-    preferMultiAxis = true;
-  } else if (measureCols.length === 2) {
-    const [m0, m1] = measureCols;
-    const gap = Math.abs(digits(m0) - digits(m1));
-    if (isPercent(m0) || isPercent(m1)) preferMixed = true;
-    else if (gap >= 3) preferMultiAxis = true;
-  }
-
-  if (preferMixed) {
-    if (!aiChoices.includes('Mixed Chart'))
-      aiChoices.unshift('Mixed Chart');
-  } else if (preferMultiAxis) {
-    if (!aiChoices.includes('Multi Axis Bar Chart'))
-      aiChoices.unshift('Multi Axis Bar Chart');
-  } else {
-    if (!aiChoices.includes('Vertical Grouped Bar Chart'))
-      aiChoices.unshift('Vertical Grouped Bar Chart');
-  }
-
-  // const aiChoiceSet = new Set(aiChoices);
-
-  const aiChoiceSet = new Set(aiChoices.map(norm));
-  /*────────── mapping helpers ───────────────────────────────────────────*/
-
-
-  const safeNumber = v => (isNumeric(v) ? Number(v) : 0);
-
-  const countLikeRe = /(^|_)row_?count$|_cnt$/i;
-  const priceLikeRe = /price|unit.*price|rate|percent(age)?|cost/i;
-
-  const aggregateByCategory = (
-    catCol,
-    valCol,
-    useAvg = false,
-    useCount = false
-  ) => {
-    const sum = {}, cnt = {};
-    data.forEach(r => {
-      const k = r[catCol];
-      if (k == null) return;
-      if (useCount) sum[k] = (sum[k] || 0) + 1;
-      else sum[k] = (sum[k] || 0) + safeNumber(r[valCol]);
-      cnt[k] = (cnt[k] || 0) + 1;
-    });
-    return {
-      categories: Object.keys(sum),
-      values: Object.keys(sum).map(k => (useAvg ? sum[k] / cnt[k] : sum[k]))
-    };
-  };
-
-  const getUnique = col =>
-    [...new Set(data.map(r => r[col]).filter(v => v != null))].sort();
-
-  const parseStruct = s => {
-    try { return typeof s === 'string' ? JSON.parse(s) : s; }
-    catch { return {}; }
-  };
-
-  /*────────── build chart mappings ───────────────────────────────────────*/
-  const chart_types = [];
-  const chart_type_mappings = [];
-
-
-  for (const cTypeObj of chartTypes) {
-    if (!aiChoiceSet.has(norm(cTypeObj.chart_name))) continue;
-
-    const chartName = cTypeObj.chart_name;
-    const chartStructure = parseStruct(cTypeObj.chart_structure);
-
-    /* enforce axis defaults if malformed */
-    if (!['value', 'category'].includes(chartStructure.xAxis) ||
-      !['value', 'category'].includes(chartStructure.yAxis)) {
-      chartStructure.xAxis = 'category';
-      chartStructure.yAxis = 'value';
-    }
-
-    const mapping = {};
-
-    /* ▸ Horizontal Bar Chart */
-    if (/Horizontal Bar Chart/i.test(chartName)) {
-      const catKey =
-        chartStructure.yAxis === 'category' ? bestCategoryColumn : bestValueColumn;
-      const valKey =
-        chartStructure.xAxis === 'value' ? bestValueColumn : bestCategoryColumn;
-
-      const agg = aggregateByCategory(catKey, valKey,
-        priceLikeRe.test(valKey),
-        countLikeRe.test(valKey));
-
-      if (!agg.categories.length) continue;
-      Object.assign(mapping, {
-        xAxis: valKey,
-        yAxis: catKey,
-        xValues: agg.values,
-        yValues: agg.categories,
-        valueFormat: getFmt(valKey)
-      });
-    }
-
-    /* ▸ Vertical Column Chart */
-    else if (/Vertical Column Chart/i.test(chartName)) {
-      const catKey =
-        chartStructure.xAxis === 'category' ? bestCategoryColumn : bestValueColumn;
-      const valKey =
-        chartStructure.yAxis === 'value' ? bestValueColumn : bestCategoryColumn;
-
-      const agg = aggregateByCategory(catKey, valKey,
-        priceLikeRe.test(valKey), false);
-
-      if (!agg.categories.length) continue;
-      Object.assign(mapping, {
-        xAxis: catKey,
-        yAxis: valKey,
-        xValues: agg.categories,
-        yValues: agg.values,
-        valueFormat: getFmt(valKey)
-      });
-    }
-
-    /* ▸ Vertical Grouped Bar Chart */
-    else if (/Vertical Grouped Bar Chart/i.test(chartName)) {
-      /* choose a *string* groupingDim (no dates) that actually varies */
-      let groupingDim = secondaryDimensions.find(
-        c => stringCols.includes(c) && !dateCols.includes(c)
-      );
-      if (groupingDim) {
-        const key = r => `${r[bestCategoryColumn]}|${r[groupingDim]}`;
-        if (new Set(data.map(key)).size === data.length) groupingDim = null;
-      }
-      if (groupingDim) {
-        const cats = getUnique(bestCategoryColumn);
-        const groups = getUnique(groupingDim);
-        mapping.series = groups.map(g => ({
-          name: String(g),
-          type: 'bar',
-          data: cats.map(cat =>
-            data
-              .filter(r => r[bestCategoryColumn] === cat && r[groupingDim] === g)
-              .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
-          ),
-          format: getFmt(bestValueColumn)
-        }));
-        mapping.xAxis = bestCategoryColumn;
-        mapping.yAxis = bestValueColumn;
-        mapping.valueFormat = getFmt(bestValueColumn);
-      } else {
-        const measures = [bestValueColumn, ...secondaryMeasures]
-          .filter(m => getFmt(m) === getFmt(bestValueColumn));
-
-        if (measures.length < 2) continue;   // need at least 2
-
-        const cats = getUnique(bestCategoryColumn);
-        mapping.series = measures.map(m => ({
-          name: m,
-          type: 'bar',
-          data: cats.map(cat => ({
-            name: cat,
-            value: data
-              .filter(r => r[bestCategoryColumn] === cat)
-              .reduce((sum, r) => sum + safeNumber(r[m]), 0)
-          })),
-          format: getFmt(m)
-        }));
-        mapping.xAxis = bestCategoryColumn;
-        mapping.yAxis = 'value';
-      }
-    }
-
-    /* ▸ Multi Axis Bar Chart */
-    else if (/Multi Axis Bar Chart/i.test(chartName)) {
-      const measures = [bestValueColumn, ...secondaryMeasures].slice(0, 3);
-      const categories = getUnique(bestCategoryColumn);
-      if (measures.length < 2 || !categories.length) continue;
-
-      const sameFmt = measures.every(m => getFmt(m) === getFmt(measures[0]));
-      const closeScalePair = measures.every(m => isCloseScale(m, measures[0]));
-      const useSingleAxis = sameFmt && closeScalePair;
-
-      mapping.xAxis = bestCategoryColumn;
-      mapping.xValues = categories;
-      mapping.yAxisFormats = useSingleAxis
-        ? [getFmt(measures[0])]
-        : measures.map(getFmt);
-      mapping.yAxes = measures;
-
-      mapping.series = measures.map((m, idx) => ({
-        name: m,
-        type: 'bar',
-        yAxisIndex: useSingleAxis ? 0 : idx,
-        format: getFmt(m),
-        data: categories.map(cat => ({
-          name: cat,
-          value: data
-            .filter(r => r[bestCategoryColumn] === cat)
-            .reduce((s, r) => s + safeNumber(r[m]), 0)
-        }))
-      }));
-    }
-
-    /* ▸ Mixed Chart (Bar + Line) */
-    else if (/Mixed Chart/i.test(chartName)) {
-      const barMetric = secondaryMeasures[0] || bestValueColumn;
-      const lineMetric1 = bestValueColumn;
-      const lineMetric2 = secondaryMeasures[1];
-
-      const categories = getUnique(bestCategoryColumn);
-      if (!categories.length) continue;
-
-      const sortCats = cats =>
-        [...cats].sort((a, b) => {
-          const da = new Date(a), db = new Date(b);
-          return !isNaN(da) && !isNaN(db)
-            ? da - db
-            : String(a).localeCompare(String(b));
-        });
-      const xCats = sortCats(categories);
-
-      const sumFor = (cat, metric) =>
-        data
-          .filter(r => r[bestCategoryColumn] === cat)
-          .reduce((s, r) => s + safeNumber(r[metric]), 0);
-
-      const barValues = xCats.map(cat => sumFor(cat, barMetric));
-      const lineValues1 = xCats.map(cat => sumFor(cat, lineMetric1));
-      const lineValues2 = lineMetric2
-        ? xCats.map(cat => sumFor(cat, lineMetric2)) : null;
-
-      mapping.xAxis = xCats;
-      mapping.barData = [{
-        name: barMetric,
-        data: barValues,
-        format: getFmt(barMetric)
-      }];
-      mapping.lineData = [{
-        name: lineMetric1,
-        data: lineValues1,
-        format: getFmt(lineMetric1)
-      }];
-      if (lineValues2) {
-        mapping.lineData.push({
-          name: lineMetric2,
-          data: lineValues2,
-          format: getFmt(lineMetric2)
-        });
-      }
-      mapping.barFormat = getFmt(barMetric);
-      mapping.lineFormat = mapping.lineData.map(ld => ld.format);
-    }
-
-    /* ▸ Basic Line Chart */
-    else if (/Basic Line Chart/i.test(chartName)) {
-      const agg = aggregateByCategory(bestCategoryColumn, bestValueColumn);
-      if (!agg.categories.length) continue;
-      const sorted = agg.categories
-        .map((c, i) => ({ c, v: agg.values[i] }))
-        .sort((a, b) => {
-          const da = new Date(a.c), db = new Date(b.c);
-          return !isNaN(da) && !isNaN(db)
-            ? da - db
-            : String(a.c).localeCompare(String(b.c));
-        });
-      Object.assign(mapping, {
-        xAxis: bestCategoryColumn,
-        yAxis: bestValueColumn,
-        xValues: sorted.map(o => o.c),
-        yValues: sorted.map(o => o.v),
-        valueFormat: getFmt(bestValueColumn)
-      });
-    }
-
-    /* ▸ Pie Chart */
-    else if (/Pie Chart/i.test(chartName)) {
-      const agg = aggregateByCategory(bestCategoryColumn, bestValueColumn);
-      if (!agg.categories.length) continue;
-      mapping.data = agg.categories
-        .map((n, i) => ({ name: n, value: agg.values[i] }))
-        .sort((a, b) => b.value - a.value);
-      mapping.valueFormat = getFmt(bestValueColumn);
-    }
-
-    /* ▸ Horizontal Grouped Bar Chart */
-    else if (/Horizontal Grouped Bar Chart/i.test(chartName)) {
-      let groupingDim = secondaryDimensions.find(
-        c => stringCols.includes(c) || dateCols.includes(c)
-      );
-      if (groupingDim) {
-        const key = r => `${r[bestCategoryColumn]}|${r[groupingDim]}`;
-        if (new Set(data.map(key)).size === data.length) groupingDim = null;
-      }
-      if (groupingDim) {
-        const cats = getUnique(bestCategoryColumn);
-        const groups = getUnique(groupingDim);
-        mapping.series = groups.map(g => ({
-          name: String(g),
-          type: 'bar',
-          data: cats.map(cat =>
-            data
-              .filter(r => r[bestCategoryColumn] === cat && r[groupingDim] === g)
-              .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
-          ),
-          format: getFmt(bestValueColumn)
-        }));
-        mapping.yAxis = bestCategoryColumn;
-        mapping.xAxis = bestValueColumn;
-        mapping.valueFormat = getFmt(bestValueColumn);
-      } else {
-        const measures = [bestValueColumn, ...secondaryMeasures]
-          .filter(m => getFmt(m) === getFmt(bestValueColumn));
-        if (measures.length < 2) continue;
-
-        const cats = getUnique(bestCategoryColumn);
-        mapping.series = measures.map(m => ({
-          name: m,
-          type: 'bar',
-          data: cats.map(cat => ({
-            name: cat,
-            value: data
-              .filter(r => r[bestCategoryColumn] === cat)
-              .reduce((sum, r) => sum + safeNumber(r[m]), 0)
-          })),
-          format: getFmt(m)
-        }));
-        mapping.yAxis = bestCategoryColumn;
-        mapping.xAxis = 'value';
-      }
-    }
-
-    /*──────── push result ───────────────────────────────────────────────*/
-    chart_type_mappings.push({
-      chart_type: chartName,
-      chart_name: `${bestValueColumn} by ${bestCategoryColumn}`,
-      mapping
-    });
-    chart_types.push(chartName);
-  }
-
-  /*────────── tokens & logging ──────────────────────────────────────────*/
-  const totalPromptTokens = queryPrompt + chart_prompt_tokens;
-  const totalResponseTokens = queryCompletion + chart_completion_tokens;
-
-  try {
-    await logTokens({
-      adminId,
-      dashboardId,
-      assetId,
-      platform,
-      prompt: question,
-      totalPromptTokens,
-      totalResponseTokens
-    });
-  } catch (err) {
-    console.error('Error logging tokens:', err);
-  }
-
-  /*────────── respond ───────────────────────────────────────────────────*/
-  return res.json({
-    chart_types,
-    chart_type_mappings,
-    elapsedMs: Date.now() - startTime,
-    tokens: { prompt: totalPromptTokens, completion: totalResponseTokens }
-  });
-};
 
 
 exports.getUsersAssignedToDatasets = async function (req, res) {
@@ -18097,5 +17776,3818 @@ exports.getAssetsById = async function (req, res) {
   } else {
     res.status(403).json({ error: "Access denied. This function is only available for role 2." });
     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(connection);
+  }
+};
+
+
+
+
+// exports.getCharts = async (req, res) => {
+
+//   console.log('▶ START  getCharts');
+//   const startTime = Date.now();
+
+//   /*───────────────────────────── LOGGER ─────────────────────────────*/
+//   /*───────────────────────────── LOGGER ─────────────────────────────*/
+//   const step = (() => {
+//     let counter = 0;                                       // private state
+//     return (label, payload = null) => {
+//       const tag = `#${String(++counter).padStart(2, '0')} ${label}`;
+//       console.log(tag);
+//       if (payload !== null) {
+//         console.dir(payload, { depth: 5, maxArrayLength: 20 });
+//       }
+//     };
+//   })();
+//   /*──────────────────────────────────────────────────────────────────*/
+
+//   /*──────────────────────────────────────────────────────────────────*/
+
+
+//   /*────────── payload unpacking ──────────────────────────────────────────*/
+//   let {
+//     question,
+//     dashboardId = null,
+//     responseData,
+//     completion_tokens: queryCompletion = 0,
+//     prompt_tokens: queryPrompt = 0,
+//     assetId = null,
+//     platform = null
+//   } = req.body;
+//   const adminId = req.body.userDetails.adminId;
+
+//   /*────────── 0) validate responseData ───────────────────────────────────*/
+//   if (
+//     !responseData ||
+//     !Array.isArray(responseData.columns) ||
+//     !Array.isArray(responseData.rows)
+//   ) {
+//     return res.status(400).json({
+//       error:
+//         'Invalid responseData format. Expected { columns:[{name}], rows:[[...]] }'
+//     });
+//   }
+
+//   /*────────── asset metadata ─────────────────────────────────────────────*/
+//   if (dashboardId) {
+//     try {
+//       const meta = await getAssetMetadata(dashboardId);
+//       assetId = meta.assetId;
+//       platform = meta.platform;
+//     } catch (err) {
+//       console.error('getAssetMetadata error:', err);
+//       return res.status(400).json({ error: err.message });
+//     }
+//   } else if (!assetId || !platform) {
+//     return res.status(400).json({
+//       error: 'assetId and platform are required when dashboardId is absent.'
+//     });
+//   }
+
+//   /*────────── rows → objects ─────────────────────────────────────────────*/
+//   const { columns, rows } = responseData;
+
+//   const columnFormats = columns.reduce((m, c) => {
+//     if (c.format) m[c.name] = c.format;
+//     return m;
+//   }, {});
+//   // const getFmt = col => columnFormats[col];
+//   const getFmt = col => columnFormats[col] || '';
+
+//   // const data = rows.map(r =>
+//   //   columns.reduce((o, col, i) => ((o[col.name] = r[i]), o), {})
+//   // );
+
+//   const data = rows.map(r =>
+//     columns.reduce((o, col, i) => {          // use index, never Object.values()
+//       o[col.name] = r[i];
+//       return o;
+//     }, {})
+//   );
+
+//   // const isBlank = v =>
+//   //   v === null ||
+//   //   v === undefined ||
+//   //   v === '' ||
+//   //   (typeof v === 'number' && v === 0) ||
+//   //   (typeof v === 'string' && v.trim() === '0');
+
+//   const isBlank = v =>
+//     v === null ||
+//     v === undefined ||
+//     (typeof v === 'string' && v.trim() === '');
+
+
+//   // Keep only columns where at least one row is non-blank
+//   const activeCols = columns
+//     .map(c => c.name)
+//     .filter(colName => data.some(r => !isBlank(r[colName])));
+
+//   // If every column is blank, there’s nothing to chart
+//   if (!activeCols.length) {
+//     return res.status(400).json({
+//       error: 'All columns are empty / 0; nothing to chart.'
+//     });
+//   }
+
+//   /*────────── fetch chart catalog + dashboard prompts ────────────────────*/
+//   const connection =
+//     connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+//   let chartTypes = [];
+//   let dashboardData = {};
+//   try {
+//     const [rows] = await connection
+//       .promise()
+//       .query(
+//         'SELECT chart_name, chart_category, chart_structure FROM chart_types'
+//       );
+//     chartTypes = rows;
+
+//     if (dashboardId) {
+//       const [dashboardRows] = await connection
+//         .promise()
+//         .query(
+//           'SELECT graph_prompt, summary_prompt FROM dashboard_and_asset_info WHERE id = ?',
+//           [dashboardId]
+//         );
+//       dashboardData = dashboardRows[0] || {};
+//     }
+//   } finally {
+//     connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+//       connection
+//     );
+//   }
+
+//   const {
+//     graph_prompt: graphPrompt = '',
+//     summary_prompt: summaryPrompt = ''
+//   } = dashboardData;
+
+//   /*────────── column profiling ───────────────────────────────────────────*/
+
+//   const cols = activeCols;
+
+//   const uniqSize = c => new Set(data.map(r => r[c]).filter(v => v != null)).size;
+
+
+//   const LOW_CARD = Math.max(2, Math.ceil(data.length * 0.2));
+//   /* ----------  helpers ---------- */
+//   const isNumeric = v =>
+//     v !== null &&
+//     v !== '' &&
+//     !Array.isArray(v) &&
+//     (
+//       (typeof v === 'number' && Number.isFinite(v)) ||
+//       // (typeof v === 'string' && /^[+-]?\d+(\.\d+)?$/.test(v.trim()))
+//       (typeof v === 'string' &&
+//         /^[+-]?\d{1,3}(,\d{3})*(\.\d+)?$|^[+-]?\d+(\.\d+)?$/
+//           .test(v.replace(/[$,]/g, '').trim()))
+
+//     );
+
+//   /* ----------  numeric column list ---------- */
+//   const numericCols = cols.filter(c =>
+//     data.every(r => {
+//       const v = r[c];
+//       return v === null || v === '' || isNumeric(v);
+//     })
+//   );
+
+//   /* ----------  robust ID detector ---------- */
+//   const idNameRe = /\b(id|identifier)\b|(?:^|_)(id|key|no|num|number)s?$/i;
+//   // const metricHintRe = /total|amount|revenue|sales|margin|cost|price/i;
+//   const metricHintRe = /total|amount|revenue|sales|margin|cost|price|target/i;
+//   const isIdLike = c => {
+//     /* ➊ Explicit keyword in the column name */
+
+//     if (metricHintRe.test(c)) return false;   // treat as measure
+
+//     /* ➋ High-uniqueness heuristic — BUT **only** if the column is numeric */
+//     if (!numericCols.includes(c)) return false;
+
+
+//     const uniqRatio = uniqSize(c) / data.length;
+
+
+//     const allInts = data.every(r =>
+//       r[c] == null || Number.isInteger(+r[c]));   // tolerate numeric strings
+//     return allInts && uniqRatio >= 0.9;
+
+//   };
+
+//   const idCols = new Set(cols.filter(isIdLike));
+
+//   /* ----------  time / date helpers ---------- */
+//   const isYearColName = c => /(^|_)year(s)?$/i.test(c) || /\byear\b/i.test(c);
+//   const isMonthColName = c => /(^|_)month(s)?$/i.test(c) || /\bmonth\b/i.test(c);
+//   const isQuarterColName = c => /(^|_)qtr|quarter(s)?$/i.test(c);
+//   const isWeekColName = c => /(^|_)week(s)?$/i.test(c) || /\bweek\b/i.test(c);
+//   const isDayColName = c => /(^|_)day(s)?$/i.test(c) || /\bday\b/i.test(c);
+
+//   const YEAR_MAX_CARDINALITY = 120;
+//   const isYear = c =>
+//     numericCols.includes(c) &&
+//     uniqSize(c) <= YEAR_MAX_CARDINALITY &&
+//     (isYearColName(c) ||
+//       data.every(r =>
+//         Number.isInteger(r[c]) &&
+//         r[c] >= 1900 &&
+//         r[c] <= new Date().getFullYear() + 1
+//       )
+//     );
+
+//   const isMonth = c =>
+//     numericCols.includes(c) &&
+//     uniqSize(c) <= 12 &&
+//     (isMonthColName(c) ||
+//       data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 12));
+
+//   const isQuarter = c =>
+//     numericCols.includes(c) &&
+//     uniqSize(c) <= 4 &&
+//     (isQuarterColName(c) ||
+//       data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 4));
+
+//   const isWeek = c =>
+//     numericCols.includes(c) &&
+//     isWeekColName(c) &&
+//     uniqSize(c) <= 53 &&
+//     data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 53);
+
+//   const isDay = c =>
+//     numericCols.includes(c) &&
+//     isDayColName(c) &&
+//     uniqSize(c) <= 31 &&
+//     data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 31);
+
+//   const isTemporal = c =>
+//     isYear(c) || isQuarter(c) || isMonth(c) || isWeek(c) || isDay(c) ||
+//     dateCols.includes(c);
+
+
+//   const isTimeNumeric = c => isYear(c) || isMonth(c) || isQuarter(c) || isWeek(c) || isDay(c);
+
+//   /* ----------  string & date columns ---------- */
+//   const dateCols = cols
+//     .filter(c =>
+//       data.some(
+//         r =>
+//           r[c] instanceof Date ||
+//           (typeof r[c] === 'string' && !isNaN(Date.parse(r[c])))
+//       )
+//     )
+//     .concat(numericCols.filter(isTimeNumeric));
+
+//   const stringCols = cols.filter(c =>
+//     data.some(r => typeof r[c] === 'string' && r[c] !== null)
+//   );
+
+//   /* ----------  measure & dimension selection ---------- */
+//   const measureRe = /total|sum|amount|quantity|qty|sales|revenue|profit|cost|price|target|count$/i;
+
+//   // /* numeric measures, but NOT IDs or time-numeric */
+//   // let measureCols = numericCols.filter(
+//   //   c => !idCols.has(c) &&
+//   //     !isTimeNumeric(c) &&
+//   //     !/_?year(_|$)/i.test(c) &&
+//   //     uniqSize(c) > LOW_CARD
+//   // );
+//   /* numeric measures, but NOT IDs or time-numeric */
+//   let measureCols = numericCols.filter(
+//     c => !idCols.has(c) &&
+//       !isTimeNumeric(c) &&
+//       !/_?year(_|$)/i.test(c)
+//   );
+//   if (!measureCols.length)
+//     measureCols = numericCols.filter(c => !idCols.has(c) && !isTimeNumeric(c));
+//   if (!measureCols.length)
+//     measureCols = numericCols.filter(c => !idCols.has(c));
+
+//   /* prefer profit / margin style first */
+//   const profitRe = /margin|profit|net/i;
+//   measureCols.sort((a, b) => profitRe.test(b) - profitRe.test(a));
+//   const bestValueColumn = measureCols[0] || cols[0];
+
+//   /* dimensions: strings or dates, excluding ID columns */
+//   /* ----------  dimension selection  ---------- */
+//   const dimRe = /name|category|city|state|region|country|segment|date|year|month|quarter|day|rep/i;
+
+
+//   // 1️⃣  start with pure string columns (NO date cols, NO IDs)
+//   let dimensionCols = stringCols
+//     .filter(c => !idCols.has(c) && !dateCols.includes(c) && dimRe.test(c));
+
+//   /* 🟢  NEW: remove duplicates */
+//   dimensionCols = [...new Set(dimensionCols)];
+
+//   // 2️⃣  require at least 2 distinct values
+//   dimensionCols = dimensionCols.filter(c => uniqSize(c) > 1);
+
+
+
+//   // 3️⃣  if still empty, try *any* other string dimension (still >1 distinct)
+//   if (!dimensionCols.length)
+//     dimensionCols = stringCols.filter(
+//       c => !idCols.has(c) && !dateCols.includes(c) && uniqSize(c) > 1);
+
+//   // 4️⃣  **NEW priority** – fall back to DATE / TIME columns  
+//   //     (e.g. MONTH, YEAR) before we ever consider numeric quasi-dims.
+//   if (!dimensionCols.length && dateCols.length)
+//     dimensionCols = dateCols.filter(c => uniqSize(c) > 1);
+
+//   // 5️⃣  last-chance: numeric quasi-dims that aren’t IDs / time and vary
+//   if (!dimensionCols.length && numericCols.length)
+//     dimensionCols = numericCols.filter(
+//       c => !idCols.has(c) && !isTimeNumeric(c) && uniqSize(c) > 1);
+
+//   /*───────────────────────────────────────────────────────────────*
+// *  >>>  Ensure classic Month × Year payloads have TWO dims  <<< *
+// *───────────────────────────────────────────────────────────────*/
+//   const yearDim = cols.find(c => isYear(c));
+//   if (yearDim && !dimensionCols.includes(yearDim) && uniqSize(yearDim) > 1) {
+//     dimensionCols.push(yearDim);          // now ['MONTH_NAME', 'YEAR']
+//   }
+
+
+//   /* complexity + magnitude profile */
+//   let MANY_CATS = 15;
+//   let MANY_METRIC = 3;
+
+//   const prefDims = dimensionCols.filter(c => uniqSize(c) <= MANY_CATS);
+
+//   // helper → dimension with *smallest* cardinality
+//   const smallestDim = dimensionCols.reduce((best, c) =>
+//     best == null || uniqSize(c) < uniqSize(best) ? c : best, null);
+
+//   /*───────────────────────────────────────────────────────────────────────────*
+//   *    UNIVERSAL HELPERS  (place immediately above the “for … of” loop)      *
+//   *───────────────────────────────────────────────────────────────────────────*/
+//   const MAX_BARS = 40;                     // global trim limit
+
+//   // 1️⃣ Pick the dimension with the fewest unique values (> 1)
+//   //    if *all* dimensions exceed MANY_CATS.
+//   const pickBestCategory = () => {
+//     const candidate = dimensionCols
+//       .filter(c => uniqSize(c) > 1)
+//       .sort((a, b) => uniqSize(a) - uniqSize(b))[0];
+//     return candidate || cols.find(c => !idCols.has(c)) || cols[0];
+//   };
+
+//   // Replace the old heuristic
+//   // const bestCategoryColumn = prefDims[0] || pickBestCategory();
+
+//   // Replace the old heuristic
+//   // let bestCategoryColumn = prefDims[0] || pickBestCategory();
+
+//   //   Guard against accidentally picking a metric column
+//   let bestCategoryColumn = prefDims.find(c => !measureCols.includes(c))
+//     || pickBestCategory();
+
+//   // Look across *all* columns, not just the current dim list
+//   const oneToOneTime = cols.find(
+//     c => isTemporal(c) && uniqSize(c) === data.length   // one unique value per row
+//   );
+//   if (oneToOneTime) bestCategoryColumn = oneToOneTime;
+
+//   /* make sure the promoted column is present at the front of dimensionCols */
+//   if (oneToOneTime && !dimensionCols.includes(oneToOneTime)) {
+//     dimensionCols.unshift(oneToOneTime);
+//   }
+
+
+
+//   step('PROFILE',
+//     { activeCols, measureCols, dimensionCols, bestValueColumn, bestCategoryColumn });
+
+
+//   // 2️⃣ Trim long tails and roll them into an “Other” bucket
+//   const trimAgg = (agg, limit = MAX_BARS) => {
+//     if (agg.categories.length <= limit) return agg;
+//     const zipped = agg.categories.map((c, i) => ({ cat: c, val: agg.values[i] }))
+//       .sort((a, b) => b.val - a.val);
+//     const top = zipped.slice(0, limit);
+//     const otherVal = zipped.slice(limit).reduce((s, o) => s + o.val, 0);
+//     return {
+//       categories: top.map(o => o.cat).concat('Other'),
+//       values: top.map(o => o.val).concat(otherVal)
+//     };
+//   };
+
+//   // 3️⃣  For grouped / multi-axis charts → get only the TOP-N categories first
+//   const topCategories = (catCol, limit = MAX_BARS) => {
+//     // const totals = {};
+//     const totals = new Map();
+//     data.forEach(r => {
+//       const k = r[catCol];
+//       totals.set(k, (totals.get(k) || 0) + safeNumber(r[bestValueColumn]));
+//     });
+//     return [...totals.entries()]
+//       .sort((a, b) => b[1] - a[1])
+//       .slice(0, limit)
+//       .map(([k]) => k);
+//   };
+
+//   // return top N categories for a chosen dim *using a chosen metric*
+//   // const topNCategoriesByMetric = (catCol, metricCol, limit = MAX_BARS) => {
+//   //   const totals = {};
+//   //   data.forEach(r => {
+//   //     const k = r[catCol];
+//   //     totals[k] = (totals[k] || 0) + safeNumber(r[metricCol]);
+//   //   });
+//   //   return Object.entries(totals)
+//   //     .sort((a, b) => b[1] - a[1])
+//   //     .slice(0, limit)
+//   //     .map(([k]) => k);
+//   // };
+
+//   const topNCategoriesByMetric = (catCol, metricCol, limit = MAX_BARS) => {
+//     const totals = new Map();                 // ← keep original type
+//     data.forEach(r => {
+//       const k = r[catCol];
+//       totals.set(k, (totals.get(k) || 0) + safeNumber(r[metricCol]));
+//     });
+//     return [...totals.entries()]
+//       .sort((a, b) => b[1] - a[1])
+//       .slice(0, limit)
+//       .map(([k]) => k);                      // k keeps its original type
+//   };
+
+//   /*───────────────────────────────────────────────────────────────────────────*/
+
+
+
+//   const secondaryDimensions = dimensionCols.filter(c => c !== bestCategoryColumn);
+//   const secondaryMeasures = numericCols.filter(
+//     c => c !== bestValueColumn && !isTimeNumeric(c) && !idCols.has(c)
+//   );
+
+
+
+//   const needsComplex =
+//     dimensionCols.some(c => uniqSize(c) > MANY_CATS) ||
+//     numericCols.filter(c => !isTimeNumeric(c)).length > MANY_METRIC;
+//   const complexityHint = needsComplex ? 'complex' : 'simple';
+
+//   const metricCols = numericCols.filter(c => !isTimeNumeric(c));
+//   const magnitudeProfile = metricCols.reduce((out, col) => {
+//     // const vals = data.map(r => +r[col]).filter(Number.isFinite);
+//     const vals = data.map(r => (isNumeric(r[col]) ? +r[col] : NaN)).filter(Number.isFinite);
+//     const max = Math.max(...vals, 0);
+//     const min = Math.min(...vals, 0);
+//     out[col] = {
+//       digits_max: String(Math.floor(Math.abs(max))).length,
+//       digits_min: String(Math.floor(Math.abs(min))).length,
+//       // order_span: Math.log10(max || 1) -
+//       //   Math.log10(Math.max(Math.abs(min) || 1, 1))
+
+//       order_span: Math.log10(Math.max(Math.abs(max), 1e-6)) -
+//         Math.log10(Math.max(Math.abs(min), 1e-6))
+//     };
+//     return out;
+//   }, {});
+
+
+
+
+
+//   /* ----- full-data JSON block for prompt ----------------------------------- */
+//   const fullDatasetJson = JSON.stringify({
+//     columns,   // keeps name, format, precision
+//     rows       // every row exactly as returned by Snowflake
+//   });
+
+
+//   /*────────── Llama call – chart type shortlist ─────────────────────────*/
+
+
+//   /* ───── build prompt for Llama (chart selector) ─────────────────────── */
+
+//   const chartListBlock = chartTypes
+//     .map(t => `• ${t.chart_name} — ${t.chart_structure}`)
+//     .join('\n');
+
+//   const chartSelectionPrompt = `
+// You are the **Chart-Picker** for an analytics dashboard.
+
+// <business_question>
+// ${question}
+// </business_question>
+
+// <context>
+// complexity        = "${complexityHint}"
+// measure_count     = ${measureCols.length}
+// magnitude_profile = ${JSON.stringify(magnitudeProfile, null, 2)}
+// </context>
+
+// <dataset_full>
+// ${fullDatasetJson}            <!-- every column & row -->
+// </dataset_full>
+
+// <available_chart_types>
+// ${chartListBlock}
+// </available_chart_types>
+
+// <selection_rules>
+// 1. Inspect every column and every row inside <dataset_full>.
+// 2. Internally consider up to **three** chart types that best visualise that data.
+// 3. Reject any chart that plots two numeric series on the same axis if their
+//    "order_span" differs by 3 + digits.
+// 4. If measure_count = 1 → prefer single-series charts (Column, Bar, Line, Pie).
+// 5. If measure_count ≥ 2 → prefer comparative charts (Grouped Bar, Mixed, Multi-Axis).
+// 6. Only use chart names that appear **verbatim** in <available_chart_types>.
+// 7. A “Grouped Bar” chart is OK with time columns **as long as**
+//   the matrix is not huge (>150 bars) or mostly empty.
+// 8. Output exactly: {"charts":["<best_chart>", "<second_best>", "<third_best>"]}
+// 9. If the dataset has ≥2 numeric measures:
+//    – Prefer “Grouped Bar” unless the largest measure is >50 % higher than the smallest,
+//      in which case prefer “Multi Axis Bar Bar” OR "Mixed Chart".
+//    – Do not suggest single-series charts.
+
+// Think silently; reveal only the JSON.
+// `;
+
+
+//   // const chartsResp = await callLlama4Scout(chartSelectionPrompt);
+
+//   let chartsResp;
+//   try {
+//     step('LLAMA prompt bytes', chartSelectionPrompt.length);
+//     chartsResp = await callLlama4Scout(chartSelectionPrompt);
+//     step('LLAMA raw response', chartsResp);
+
+//   } catch (e) {
+//     console.error('Llama selection failed →', e);
+//     chartsResp = {};                               // empty stub
+//   }
+
+
+
+
+//   // const parsedCharts = extractFirstJson(chartsResp, 'charts');
+//   const parsedCharts = extractFirstJson(
+//     typeof chartsResp === 'string' ? { generation: chartsResp } : chartsResp,
+//     'charts'
+//   );
+//   const validChartNames = chartTypes.map(t => t.chart_name);
+
+//   // helper: squash whitespace & lowercase
+//   const norm = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+
+
+//   const normalisedValid = new Map(          // db-name → canonical-name
+//     validChartNames.map(n => [norm(n), n])
+//   );
+
+//   /*────────── DEBUG: trace LLM thinking ──────────*/
+//   console.log('\n—— Llama-Chart-Picker RAW ——');
+//   console.log(typeof chartsResp === 'string'
+//     ? chartsResp
+//     : chartsResp.generation || chartsResp);
+
+//   console.log('\n—— Parsed chart list ——');
+//   console.log(parsedCharts?.charts || []);
+
+//   console.log('Measures :', measureCols);
+//   console.log('Dimensions:', dimensionCols, '\n');
+//   /*───────────────────────────────────────────────*/
+
+
+//   let aiChoices = (parsedCharts?.charts || [])
+//     .map(norm)
+
+//     .map(n => normalisedValid.get(n)            // exact match
+//       ?? normalisedValid.get(n.replace(/ chart$/, ''))) // tolerates missing word
+//     .slice(0, 4);
+
+
+//   step('LLAMA normalised choices', aiChoices);
+
+
+//   const chart_prompt_tokens = Number(chartsResp?.prompt_token_count || 0);
+//   const chart_completion_tokens = Number(chartsResp?.generation_token_count || 0);
+
+
+//   /* --------------------------------------------------------------- */
+//   /*  QUICK unique-count helpers used by the “overcrowded” heuristic */
+//   /* --------------------------------------------------------------- */
+//   const uniqCount = col =>
+//     col ? new Set(data.map(r => r[col])).size : 0;
+
+//   /*   Pick the first dimension as “category”, the second (if any)
+//        as “group” – exactly how a grouped-bar would use them.        */
+//   const catCol = dimensionCols[0];
+//   const groupCol = dimensionCols[1] ?? null;
+
+//   const numCategories = uniqCount(catCol);             // e.g.  24 products
+//   const numGroups = uniqCount(groupCol) || 1;       // e.g.  50 states
+
+//   const safeNumber = v => (isNumeric(v) ? Number(v) : 0);
+
+//   const multiDims = dimensionCols.length >= 2;
+
+//   /* -------------------------------------------------------------- *
+//   *  Estimate how many cat × grp cells actually carry a value
+//   * -------------------------------------------------------------- */
+//   function matrixCoverage(catCol, grpCol, metricCol) {
+//     if (!grpCol) return 1;                 // single-series → not sparse
+//     const seen = new Set();             // unique cat|grp combos
+//     let nonZero = 0;
+
+//     data.forEach(r => {
+//       const cat = r[catCol];
+//       const grp = r[grpCol];
+//       if (cat == null || grp == null) return;
+//       seen.add(`${cat}|${grp}`);
+//       if (safeNumber(r[metricCol]) !== 0) nonZero++;
+//     });
+
+//     const total = seen.size || 1;
+//     return nonZero / total;                // 1 = dense, 0 = empty
+//   }
+//   const coverage = matrixCoverage(catCol, groupCol, bestValueColumn);
+//   const isSparse = coverage < 0.4;         // tweak threshold as you like
+
+
+
+//   /*──── deterministic filters & fallbacks (same as original) ────────────*/
+//   const SINGLE_SERIES_CHARTS = new Set([
+//     'Vertical Column Chart',
+//     'Horizontal Bar Chart',
+//     'Basic Line Chart',
+//     'Pie Chart'
+//   ]);
+//   const MULTI_SERIES_CHARTS = new Set([
+//     'Vertical Grouped Bar Chart',
+//     'Multi Axis Bar Chart',
+//     'Mixed Chart',
+//     'Horizontal Grouped Bar Chart'
+//   ]);
+
+//   /* ─── “crowded chart” heuristics ──────────────────────────────── */
+//   /*   Ncats × Ngroups > 150  OR  Ncats > 25  OR  Ngroups > 12      */
+//   function isOvercrowded(nCats, nGroups) {
+//     return nCats * nGroups > 150 || nCats > 25 || nGroups > 12;
+//   }
+
+
+
+
+//   /* 1️⃣  First, drop charts that don’t match the number-of-measures rule */
+//   if (measureCols.length === 1) {
+//     const hasTwoDims = dimensionCols.length >= 2;
+//     aiChoices = aiChoices.filter(c =>
+//       SINGLE_SERIES_CHARTS.has(c) ||
+//       (hasTwoDims && /Grouped Bar Chart/i.test(c))      // allow grouped bars only if we truly have 2 dims
+//     );
+//   } else {
+//     aiChoices = aiChoices.filter(c => MULTI_SERIES_CHARTS.has(c));
+
+//     // /* NEW: drop grouped-bar if the payload is huge */
+//     // if (isOvercrowded(numCategories, numGroups)) {
+//     //   aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+//     //   // guarantee we still have something
+//     //   if (!aiChoices.length) aiChoices = ['Mixed Chart', 'Multi Axis Bar Chart'];
+//     // }
+
+//     //     /* NEW — drop grouped-bar if the matrix is too sparse */
+//     // if (isSparse) {
+//     //   aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+//     //   if (!aiChoices.length) aiChoices = ['Mixed Chart', 'Multi Axis Bar Chart'];
+//     // }
+//   }
+
+//   /* --------------------------------------------------------------- *
+//   *   UNIVERSAL “too-much / too-sparse” guard – applies to BOTH    *
+//   *   single-measure and multi-measure paths above.                *
+//   * --------------------------------------------------------------- */
+//   if (isOvercrowded(numCategories, numGroups) || isSparse) {
+//     aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+//     if (!aiChoices.length) aiChoices = ['Mixed Chart', 'Multi Axis Bar Chart'];
+//   }
+
+
+
+//   // step('POST measure-rule filter', aiChoices);
+
+
+//   // /* 2️⃣  Don’t keep simple Column / Bar when a Grouped Bar is present */
+//   // if (aiChoices.some(c => /Grouped Bar Chart/i.test(c))) {
+//   //   aiChoices = aiChoices.filter(
+//   //     c => !/^(Vertical Column Chart|Horizontal Bar Chart)$/i.test(c)
+//   //   );
+//   // }
+
+//   // step('POST grouped-bar de-dupe', aiChoices);
+
+//   /*─────────────────────────────────────────────────────────────*
+//  *  MEASURE-COUNT CHART GATE (v2)                              *
+//  *                                                             *
+//  *  Rules                                                     *
+//  *  ────────────────────────────────────────────────────────── *
+//  *  • ≥2 measures, similar scale   → keep / inject Grouped Bar *
+//  *  • ≥2 measures, wide scale gap  → keep / inject Multi Axis  *
+//  *  • In either ≥2 case            → purge ALL single-series   *
+//  *  • 1  measure                   → retain original logic     *
+//  *─────────────────────────────────────────────────────────────*/
+
+//   step('POST measure-count gate (v2)', aiChoices);
+
+//   const maxVal = col => Math.max(...data.map(r => isNumeric(r[col]) ? r[col] : NaN).filter(Number.isFinite), 0);
+//   // *** NEW *** wider-than-50-percent test
+//   const isWideGap = (cols, threshold = 0.50) => {
+//     const vals = cols.map(maxVal);
+//     const hi = Math.max(...vals);
+//     const lo = Math.min(...vals) || 1;            // avoid /0
+//     return (hi - lo) / hi > threshold;
+//   };
+
+
+//   if (measureCols.length >= 2) {
+//     const wideGap = isWideGap(measureCols);   // true → scales very different
+
+//     /* ❶ Purge single-series chart types outright */
+//     aiChoices = aiChoices.filter(c =>
+//       !/^(Vertical Column Chart|Horizontal Bar Chart|Basic Line Chart|Pie Chart)$/i.test(c)
+//     );
+
+//     /* ❷ Decide which multi-series family to promote */
+//     if (wideGap) {
+//       /* Big scale mismatch → prefer Multi-Axis Bar Chart */
+//       aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+//       if (!aiChoices.includes('Multi Axis Bar Chart')) {
+//         aiChoices.unshift('Multi Axis Bar Chart');
+//       }
+//     } else {
+//       /* Scales are close → prefer Grouped Bar Chart (vertical flavour) */
+//       aiChoices = aiChoices.filter(c => !/Multi Axis Bar Chart/i.test(c));
+//       if (!aiChoices.some(c => /Grouped Bar Chart/i.test(c))) {
+//         aiChoices.unshift('Vertical Grouped Bar Chart');
+//       }
+//     }
+//   } else {
+//     /* measureCols.length === 1  → keep whatever single-series logic
+//        you already had in later heuristics. */
+//   }
+
+
+
+//   step('POST measure-count gate DONE', aiChoices);
+
+
+//   // ★ FIX: is there a *real* grouping dimension?
+//   function hasMultiGroupCandidate(dimCols, data) {
+//     if (!dimCols || dimCols.length < 2) return false;
+//     const [catCol, grpCol] = dimCols;
+//     const map = new Map();
+//     for (const r of data) {
+//       const c = r[catCol];
+//       const g = r[grpCol];
+//       if (c == null || g == null) continue;
+//       if (!map.has(c)) map.set(c, new Set());
+//       map.get(c).add(g);
+//     }
+//     // true only if at least one category links to >1 group
+//     return [...map.values()].some(set => set.size > 1);
+//   }
+
+
+
+//   /* 3️⃣  Heuristic “special push” of Multi-Axis / Mixed / Grouped */
+//   const digitLen = n => String(Math.floor(Math.abs(n))).length;
+//   const digits = c => magnitudeProfile[c]?.digits_max ??
+//     digitLen(Math.max(...data.map(r => isNumeric(r[c]) ? +r[c] : NaN).filter(Number.isFinite), 0));
+//   const isPercent = c => getFmt(c) === '%';
+
+
+
+
+//   const isCloseScale = (a, b, t = 0.30) => {
+//     const hi = Math.max(maxVal(a), maxVal(b));
+//     const lo = Math.min(maxVal(a), maxVal(b)) || 1;
+//     return (hi - lo) / hi <= t;
+//   };
+
+//   let preferMultiAxis = false, preferMixed = false;
+//   if (measureCols.length >= 3) preferMultiAxis = true;
+//   else if (measureCols.length === 2) {
+//     const [m0, m1] = measureCols;
+//     const gap = Math.abs(digits(m0) - digits(m1));
+//     if (isPercent(m0) || isPercent(m1)) preferMixed = true;
+//     else if (gap >= 3) preferMultiAxis = true;
+//   }
+
+//   if (preferMixed) {
+//     if (!aiChoices.includes('Mixed Chart')) aiChoices.unshift('Mixed Chart');
+//   } else if (preferMultiAxis) {
+//     if (!aiChoices.includes('Multi Axis Bar Chart')) aiChoices.unshift('Multi Axis Bar Chart');
+//   } else {
+//     // if (!aiChoices.includes('Vertical Grouped Bar Chart'))
+//     //   aiChoices.unshift('Vertical Grouped Bar Chart');
+//     // const multiDims = dimensionCols.length >= 2;
+//     // if (multiDims) {
+//     //   if (!aiChoices.includes('Vertical Grouped Bar Chart'))
+//     //     aiChoices.unshift('Vertical Grouped Bar Chart');
+//     // } else {
+//     //   // single-dimension / single-measure → use a simple column chart instead
+//     //   if (!aiChoices.includes('Vertical Column Chart'))
+//     //     aiChoices.unshift('Vertical Column Chart');
+//     // }
+
+//     /* add Grouped Bar only when it’s allowed */
+//     const canAddGrouped =
+//       !isOvercrowded(numCategories, numGroups) && !isSparse;
+
+//     // prefer grouped bar if we still have ≥2 dims **and** matrix isn’t huge/sparse
+//     // if (multiDims && canAddGrouped) {
+//     //   if (!aiChoices.includes('Vertical Grouped Bar Chart')) {
+//     //     aiChoices.unshift('Vertical Grouped Bar Chart');
+//     //   }
+//     // } else {
+//     //   // single-dimension / single-measure → use a simple column chart instead
+//     //   if (!aiChoices.includes('Vertical Column Chart')) {
+//     //     aiChoices.unshift('Vertical Column Chart');
+//     //   }
+//     // }
+
+//     if (preferMixed) {
+//       if (!aiChoices.includes('Mixed Chart')) {
+//         aiChoices.unshift('Mixed Chart');
+//       }
+//     } else if (preferMultiAxis) {
+//       if (!aiChoices.includes('Multi Axis Bar Chart')) {
+//         aiChoices.unshift('Multi Axis Bar Chart');
+//       }
+//     }
+//     // else {
+
+//     //   /* add Grouped Bar only when it’s allowed */
+//     //   const canAddGrouped =
+//     //     !isOvercrowded(numCategories, numGroups) && !isSparse;
+
+//     //   if (measureCols.length >= 2) {
+//     //     // ── Single dimension **but** multiple measures ──
+//     //     // Prefer multi-series charts; never inject single-series types.
+//     //     if (!aiChoices.includes('Mixed Chart')) {
+//     //       aiChoices.unshift('Mixed Chart');
+//     //     }
+//     //     if (!aiChoices.includes('Multi Axis Bar Chart')) {
+//     //       aiChoices.push('Multi Axis Bar Chart');   // keep both options
+//     //     }
+//     //   } else {
+//     //     // ── Genuine one-measure case ──
+//     //     // Prefer grouped bar if we still have ≥2 dims **and** matrix isn’t huge/sparse
+//     //     if (multiDims && canAddGrouped) {
+//     //       if (!aiChoices.includes('Vertical Grouped Bar Chart')) {
+//     //         aiChoices.unshift('Vertical Grouped Bar Chart');
+//     //       }
+//     //     } else {
+//     //       // Single dimension / single measure → simple column chart
+//     //       if (!aiChoices.includes('Vertical Column Chart')) {
+//     //         aiChoices.unshift('Vertical Column Chart');
+//     //       }
+//     //     }
+//     //   }
+//     // }
+//     else {
+//     // ── Genuine one-measure case ──
+//     // Only inject a Grouped Bar if we truly have a usable grouping dimension:
+//     //   • at least one secondary dimension
+//     //   • some category has >1 distinct group value in that dimension
+//     //   • dataset not overcrowded/sparse
+//     const hasGroup = hasMultiGroupCandidate(bestCategoryColumn, secondaryDimensions, data); // ★ FIX
+
+//     if (multiDims && canAddGrouped && hasGroup) {
+//       if (!aiChoices.includes('Vertical Grouped Bar Chart')) {
+//         aiChoices.unshift('Vertical Grouped Bar Chart');
+//       }
+//     } else {
+//       // Single dimension / single measure → simple column chart
+//       if (!aiChoices.includes('Vertical Column Chart')) {
+//         aiChoices.unshift('Vertical Column Chart');
+//       }
+//     }
+//   }
+
+//   }
+
+//   step('POST heuristic push', aiChoices);
+
+//   /* ------------------------------------------------------------------ */
+//   /* 4️⃣  FINAL SAFETY-NET                                              */
+//   /*    – if all the pruning above killed the list,                     */
+//   /*      inject sensible defaults **and remember that we did**.        */
+//   /* ------------------------------------------------------------------ */
+//   let fallbackUsed = false;
+//   if (!aiChoices.length) {
+//     aiChoices = measureCols.length === 1
+//       ? ['Vertical Column Chart', 'Horizontal Bar Chart']          // 1 measure
+//       : ['Mixed Chart', 'Multi Axis Bar Chart'];                   // ≥2 measures
+//     step('FALLBACK injected', aiChoices)
+//     fallbackUsed = true;
+//   }
+
+//   /* 5️⃣  If a fallback was injected, never add Grouped charts          */
+//   /*     (they cause the “all-zeros” matrix you’ve seen).              */
+//   if (fallbackUsed) {
+//     aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+//   }
+
+//   /* 6️⃣  Build the normalised set that drives the mapping loop */
+//   // const aiChoiceSet = new Set(aiChoices.map(norm));
+//   /*────────── mapping helpers ───────────────────────────────────────────*/
+
+
+//   const aiChoiceSet = new Set(aiChoices.map(norm));
+//   /*────────── mapping helpers ───────────────────────────────────────────*/
+
+
+
+
+//   const countLikeRe = /(^|_)row_?count$|_cnt$/i;
+//   const priceLikeRe = /price|unit.*price|rate|percent(age)?|cost/i;
+
+//   const aggregateByCategory = (
+//     catCol,
+//     valCol,
+//     useAvg = false,
+//     useCount = false
+//   ) => {
+//     const sum = {}, cnt = {};
+//     data.forEach(r => {
+//       const k = r[catCol];
+//       if (k == null) return;
+//       if (useCount) sum[k] = (sum[k] || 0) + 1;
+//       else sum[k] = (sum[k] || 0) + safeNumber(r[valCol]);
+//       cnt[k] = (cnt[k] || 0) + 1;
+//     });
+//     return {
+//       categories: Object.keys(sum),
+//       values: Object.keys(sum).map(k => (useAvg ? sum[k] / cnt[k] : sum[k]))
+//     };
+//   };
+
+//   const getUnique = col =>
+//     [...new Set(data.map(r => r[col]).filter(v => v != null))].sort();
+
+//   const parseStruct = s => {
+//     try { return typeof s === 'string' ? JSON.parse(s) : s; }
+//     catch { return {}; }
+//   };
+
+//   /*────────── build chart mappings ───────────────────────────────────────*/
+//   const chart_types = [];
+//   const chart_type_mappings = [];
+//   const chart_types_seen = new Set();   // NEW
+
+
+//   /*───────────────────────────────────────────────────────────────────────────*
+//    *                BUILD CHART-TYPE MAPPINGS  (unchanged header)             *
+//    *───────────────────────────────────────────────────────────────────────────*/
+
+
+//   for (const cTypeObj of chartTypes) {
+
+//     // step('MAPPING 👉', cTypeObj.chart_name);
+//     // if (!aiChoiceSet.has(norm(cTypeObj.chart_name))) continue;
+
+
+//     // const chartName = cTypeObj.chart_name;
+//     // const chartStructure = parseStruct(cTypeObj.chart_structure);
+
+//     // step('SKIPPED – no data', chartName);
+
+
+//     /* ❶ ———————— chart under evaluation ———————— */
+//     const chartName = cTypeObj.chart_name;
+//     if (!aiChoiceSet.has(norm(chartName))) {
+//       step('SKIPPED - not in aiChoices', chartName);
+//       continue;
+//     }
+//     step('MAPPING 👉', chartName);
+
+
+//     const chartStructure = parseStruct(cTypeObj.chart_structure);
+
+//     if (!['value', 'category'].includes(chartStructure.xAxis) ||
+//       !['value', 'category'].includes(chartStructure.yAxis)) {
+//       chartStructure.xAxis = 'category';
+//       chartStructure.yAxis = 'value';
+//     }
+
+//     const mapping = {};
+
+//     // /* ▸ Horizontal Bar Chart */
+//     // if (/Horizontal Bar Chart/i.test(chartName)) {
+//     //   const catKey =
+//     //     chartStructure.yAxis === 'category' ? bestCategoryColumn : bestValueColumn;
+//     //   const valKey =
+//     //     chartStructure.xAxis === 'value' ? bestValueColumn : bestCategoryColumn;
+
+//     //   const agg = trimAgg(
+//     //     aggregateByCategory(
+//     //       catKey, valKey,
+//     //       priceLikeRe.test(valKey),
+//     //       countLikeRe.test(valKey)
+//     //     )
+//     //   );
+
+//     //   // if (!agg.categories.length) continue;
+
+//     //   if (!agg.categories.length) {
+//     //     step('SKIPPED - no data', chartName);
+//     //     continue;
+//     //   }
+
+//     //   Object.assign(mapping, {
+//     //     xAxis: valKey,
+//     //     yAxis: catKey,
+//     //     xValues: agg.values,
+//     //     yValues: agg.categories,
+//     //     valueFormat: getFmt(valKey)
+//     //   });
+//     // }
+
+//     // /* ▸ Vertical Column Chart */
+//     // else if (/Vertical Column Chart/i.test(chartName)) {
+//     //   const catKey =
+//     //     chartStructure.xAxis === 'category' ? bestCategoryColumn : bestValueColumn;
+//     //   const valKey =
+//     //     chartStructure.yAxis === 'value' ? bestValueColumn : bestCategoryColumn;
+
+//     //   const agg = trimAgg(
+//     //     aggregateByCategory(catKey, valKey, priceLikeRe.test(valKey), false)
+//     //   );
+
+//     //   if (!agg.categories.length) {
+//     //     step('SKIPPED - no data', chartName);
+//     //     continue;
+//     //   }
+
+//     //   Object.assign(mapping, {
+//     //     xAxis: catKey,
+//     //     yAxis: valKey,
+//     //     xValues: agg.categories,
+//     //     yValues: agg.values,
+//     //     valueFormat: getFmt(valKey)
+//     //   });
+//     // }
+
+//     /* ▸ Horizontal Bar Chart
+//    -------------------------------------------------------------- */
+//     if (/Horizontal Bar Chart/i.test(chartName)) {
+//       const catKey =
+//         chartStructure.yAxis === 'category' ? bestCategoryColumn : bestValueColumn;
+//       const valKey =
+//         chartStructure.xAxis === 'value' ? bestValueColumn : bestCategoryColumn;
+
+//       /* NEW — one category per row? then plot raw rows */
+//       if (uniqSize(catKey) === data.length) {
+//         // sort bars largest-first
+//         const sorted = data
+//           .slice()
+//           .sort((a, b) => safeNumber(b[valKey]) - safeNumber(a[valKey]));
+
+//         Object.assign(mapping, {
+//           xAxis: valKey,
+//           yAxis: catKey,
+//           xValues: sorted.map(r => safeNumber(r[valKey])),
+//           yValues: sorted.map(r => r[catKey]),
+//           valueFormat: getFmt(valKey)
+//         });
+//       } else {
+//         /* original aggregated path */
+//         const agg = trimAgg(
+//           aggregateByCategory(
+//             catKey,
+//             valKey,
+//             priceLikeRe.test(valKey),
+//             countLikeRe.test(valKey)
+//           )
+//         );
+//         if (!agg.categories.length) {
+//           step('SKIPPED - no data', chartName);
+//           continue;
+//         }
+//         Object.assign(mapping, {
+//           xAxis: valKey,
+//           yAxis: catKey,
+//           xValues: agg.values,
+//           yValues: agg.categories,
+//           valueFormat: getFmt(valKey)
+//         });
+//       }
+//     }
+
+//     /* ▸ Vertical Column Chart
+//        -------------------------------------------------------------- */
+//     else if (/Vertical Column Chart/i.test(chartName)) {
+//       const catKey =
+//         chartStructure.xAxis === 'category' ? bestCategoryColumn : bestValueColumn;
+//       const valKey =
+//         chartStructure.yAxis === 'value' ? bestValueColumn : bestCategoryColumn;
+
+//       if (uniqSize(catKey) === data.length) {
+//         /* one row per category → plot rows directly, keep temporal order */
+//         const sorted = data
+//           .slice()
+//           .sort((a, b) => (+a[catKey]) - (+b[catKey]));
+
+//         Object.assign(mapping, {
+//           xAxis: catKey,
+//           yAxis: valKey,
+//           xValues: sorted.map(r => r[catKey]),
+//           yValues: sorted.map(r => safeNumber(r[valKey])),
+//           valueFormat: getFmt(valKey)
+//         });
+//       } else {
+//         /* aggregated path (unchanged) */
+//         const agg = trimAgg(
+//           aggregateByCategory(catKey, valKey,
+//             priceLikeRe.test(valKey), countLikeRe.test(valKey))
+//         );
+//         if (!agg.categories.length) {
+//           step('SKIPPED - no data', chartName);
+//           continue;
+//         }
+//         Object.assign(mapping, {
+//           xAxis: catKey,
+//           yAxis: valKey,
+//           xValues: agg.categories,
+//           yValues: agg.values,
+//           valueFormat: getFmt(valKey)
+//         });
+//       }
+//     }
+
+//     /* ▸ Basic Line Chart
+//        -------------------------------------------------------------- */
+//     else if (/Basic Line Chart/i.test(chartName)) {
+//       if (uniqSize(bestCategoryColumn) === data.length) {
+//         /* direct plot */
+//         const sorted = data
+//           .slice()
+//           .sort((a, b) => {
+//             const da = new Date(a[bestCategoryColumn]),
+//               db = new Date(b[bestCategoryColumn]);
+//             return !isNaN(da) && !isNaN(db)
+//               ? da - db
+//               : String(a[bestCategoryColumn]).localeCompare(String(b[bestCategoryColumn]));
+//           });
+
+//         Object.assign(mapping, {
+//           xAxis: bestCategoryColumn,
+//           yAxis: bestValueColumn,
+//           xValues: sorted.map(r => r[bestCategoryColumn]),
+//           yValues: sorted.map(r => safeNumber(r[bestValueColumn])),
+//           valueFormat: getFmt(bestValueColumn)
+//         });
+//       } else {
+//         /* aggregate-then-sort (previous logic) */
+//         const agg = trimAgg(aggregateByCategory(bestCategoryColumn, bestValueColumn));
+//         if (!agg.categories.length) {
+//           step('SKIPPED - no data', chartName);
+//           continue;
+//         }
+//         const sorted = agg.categories
+//           .map((c, i) => ({ c, v: agg.values[i] }))
+//           .sort((a, b) => {
+//             const da = new Date(a.c), db = new Date(b.c);
+//             return !isNaN(da) && !isNaN(db)
+//               ? da - db
+//               : String(a.c).localeCompare(String(b.c));
+//           });
+
+//         Object.assign(mapping, {
+//           xAxis: bestCategoryColumn,
+//           yAxis: bestValueColumn,
+//           xValues: sorted.map(o => o.c),
+//           yValues: sorted.map(o => o.v),
+//           valueFormat: getFmt(bestValueColumn)
+//         });
+//       }
+//     }
+
+//     /* ▸ Pie Chart
+//        -------------------------------------------------------------- */
+//     else if (/Pie Chart/i.test(chartName)) {
+//       if (uniqSize(bestCategoryColumn) === data.length) {
+//         /* direct rows */
+//         mapping.data = data.map(r => ({
+//           name: r[bestCategoryColumn],
+//           value: safeNumber(r[bestValueColumn])
+//         })).sort((a, b) => b.value - a.value);
+//       } else {
+//         const agg = trimAgg(aggregateByCategory(bestCategoryColumn, bestValueColumn));
+//         if (!agg.categories.length) {
+//           step('SKIPPED - no data', chartName);
+//           continue;
+//         }
+//         mapping.data = agg.categories
+//           .map((n, i) => ({ name: n, value: agg.values[i] }))
+//           .sort((a, b) => b.value - a.value);
+//       }
+//       mapping.valueFormat = getFmt(bestValueColumn);
+//     }
+
+
+
+//     /* ▸ Horizontal Grouped Bar Chart
+//    -------------------------------------------------------------- */
+//     else if (/Horizontal Grouped Bar Chart/i.test(chartName)) {
+
+//       step('BUILD >> H-GroupedBar', { dims: secondaryDimensions });
+
+//       /* ❶  pick a NON-temporal grouping dimension (series) */
+//       // Prefer non-temporal string dims, but fall back to temporal (e.g. YEAR)
+//       let groupingDim = secondaryDimensions.find(
+//         c => !isTemporal(c) && stringCols.includes(c)
+//       ) || secondaryDimensions.find(c => isTemporal(c));
+
+//       /* ❷  sparsity check – make sure at least one category has ≥2 groups */
+//       if (groupingDim) {
+//         const pairs = {};
+//         data.forEach(r => {
+//           const cat = r[bestCategoryColumn];
+//           const grp = r[groupingDim];
+//           (pairs[cat] ||= new Set()).add(grp);
+//         });
+//         if (!Object.values(pairs).some(set => set.size > 1)) groupingDim = null;
+//       }
+
+//       /* ❸  auto-swap if categories > groups */
+//       let catCol = bestCategoryColumn;
+//       if (groupingDim && uniqSize(catCol) > uniqSize(groupingDim)) {
+//         [catCol, groupingDim] = [groupingDim, catCol];
+//       }
+
+//       /* ❹  decide x-axis categories (TOP-N by metric) */
+//       const cats = topNCategoriesByMetric(catCol, bestValueColumn);
+
+//       /* ----------   🚦 BUILD MAPPING   ---------- */
+//       if (groupingDim) {
+//         const groups = getUnique(groupingDim);
+
+//         mapping.series = groups.map(g => ({
+//           name: String(g),
+//           type: 'bar',
+//           data: cats.map(cat => ({
+//             name: cat,
+//             value: data
+//               .filter(r => String(r[catCol]) === String(cat) && r[groupingDim] === g)
+//               .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
+//           })),
+//           format: getFmt(bestValueColumn)
+//         }));
+
+//         mapping.yAxis = catCol;          // cats on Y
+//         mapping.xAxis = bestValueColumn; // values on X
+//         mapping.valueFormat = getFmt(bestValueColumn);
+//       } else {
+//         /* fallback: multiple measures, same logic as before */
+//         // const measures = [bestValueColumn, ...secondaryMeasures]
+//         //   .filter(m => getFmt(m) === getFmt(bestValueColumn));
+
+//            const measures = [bestValueColumn, ...secondaryMeasures]
+//       .filter(m => getFmt(m) === getFmt(bestValueColumn));
+
+//     if (measures.length < 2) {
+//       step('SKIPPED – no grouping & <2 measures', chartName);    // ★ NEW
+//       continue;                                                  // ★ CHANGED
+//     }
+//         // if (measures.length < 2) continue;
+//         if (measures.length === 0) continue; // allow single-measure grouped bars
+//         mapping.series = measures.map(m => ({
+//           name: m,
+//           type: 'bar',
+//           data: cats.map(cat => ({
+//             name: cat,
+//             value: data
+//               .filter(r => r[catCol] === cat)
+//               .reduce((s, r) => s + safeNumber(r[m]), 0)
+//           })),
+//           format: getFmt(m)
+//         }));
+//         mapping.yAxis = catCol;
+//         mapping.xAxis = 'value';
+//       }
+//     }
+
+
+//     /* ▸ Vertical Grouped Bar Chart
+//        -------------------------------------------------------------- */
+//     else if (/Vertical Grouped Bar Chart/i.test(chartName)) {
+
+//       step('BUILD >> V-GroupedBar', { dims: secondaryDimensions });
+
+//       /* ❶  grouping dimension (series) */
+//       let groupingDim = secondaryDimensions.find(
+//         c => !isTemporal(c) && stringCols.includes(c)
+//       ) || secondaryDimensions.find(c => isTemporal(c));
+
+//       /* ❷  sparsity check */
+//       if (groupingDim) {
+//         const pairs = {};
+//         data.forEach(r => {
+//           const cat = r[bestCategoryColumn];
+//           const grp = r[groupingDim];
+//           (pairs[cat] ||= new Set()).add(grp);
+//         });
+//         if (!Object.values(pairs).some(set => set.size > 1)) groupingDim = null;
+//       }
+
+//       /* ❸  auto-swap: put *more* values on x-axis, fewer on legend */
+//       let catCol = bestCategoryColumn;
+//       if (groupingDim && uniqSize(catCol) > uniqSize(groupingDim)) {
+//         [catCol, groupingDim] = [groupingDim, catCol];
+//       }
+
+//       /* ❹  top-N categories */
+//       const cats = topNCategoriesByMetric(catCol, bestValueColumn);
+
+//       /* ----------   🚦 BUILD MAPPING   ---------- */
+//       if (groupingDim) {
+//         const groups = getUnique(groupingDim);
+
+//         mapping.series = groups.map(g => ({
+//           name: String(g),
+//           type: 'bar',
+//           data: cats.map(cat => ({
+//             name: cat,
+//             value: data
+//               .filter(r => String(r[catCol]) === String(cat) && r[groupingDim] === g)
+//               .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
+//           })),
+//           format: getFmt(bestValueColumn)
+//         }));
+
+//         mapping.xAxis = catCol;          // cats on X
+//         mapping.yAxis = bestValueColumn; // values on Y
+//         mapping.valueFormat = getFmt(bestValueColumn);
+//       } else {
+//         /* fallback: multiple measures */
+//         // const measures = [bestValueColumn, ...secondaryMeasures]
+//         //   .filter(m => getFmt(m) === getFmt(bestValueColumn));
+
+//         const measures = [bestValueColumn, ...secondaryMeasures]
+//           .filter(m => getFmt(m) === getFmt(bestValueColumn));
+
+//         if (measures.length < 2) {
+//           step('SKIPPED – no grouping & <2 measures', chartName);    // ★ NEW
+//           continue;                                                  // ★ CHANGED
+//         }
+//         // if (measures.length < 2) continue;
+//         if (measures.length === 0) continue; // allow single-measure grouped bars
+//         mapping.series = measures.map(m => ({
+//           name: m,
+//           type: 'bar',
+//           data: cats.map(cat => ({
+//             name: cat,
+//             value: data
+//               .filter(r => r[catCol] === cat)
+//               .reduce((s, r) => s + safeNumber(r[m]), 0)
+//           })),
+//           format: getFmt(m)
+//         }));
+//         mapping.xAxis = catCol;
+//         mapping.yAxis = 'value';
+//       }
+//     }
+
+
+//     // /* ▸ Multi Axis Bar Chart
+//     //    -------------------------------------------------------------- */
+//     // else if (/Multi Axis Bar Chart/i.test(chartName)) {
+
+//     //   step('BUILD >> MultiAxis', { measures: [bestValueColumn, ...secondaryMeasures].length });
+
+//     //   let categoryDim = !isTemporal(bestCategoryColumn)
+//     //     ? bestCategoryColumn
+//     //     : dimensionCols.find(c => !isTemporal(c)) || bestCategoryColumn;
+
+//     //   const measures = [bestValueColumn, ...secondaryMeasures].slice(0, 3);
+//     //   if (measures.length < 2 || uniqSize(categoryDim) === 0) {
+//     //     step('SKIPPED – need ≥2 measures', 'MultiAxis');
+//     //     continue;
+//     //   }
+
+//     //   /* ──────────────────  decide whether to share one Y-axis  ────────────────── */
+//     //   //
+//     //   // Goal
+//     //   // ----
+//     //   // • Use a single axis when  ➜  units match **and** the scales are “close”.
+//     //   // • “Close” means   (hi-lo)/hi  ≤ 45 %   **or**   < 0.5 orders-of-magnitude.
+//     //   // • Always keep ≤3 measures on one axis; >3 gets cluttered anyway.
+//     //   // -------------------------------------------------------------------------- */
+
+//     //   // 1. Do all measures use the same display format?  (e.g. all “$”)
+//     //   const sameFmt = measures.every(m => getFmt(m) === getFmt(measures[0]));
+
+//     //   // 2. Find the global maximum & minimum across the chosen measures
+//     //   const vals = measures.map(maxVal);          // max value in each measure
+//     //   const hi = Math.max(...vals);
+//     //   const lo = Math.min(...vals) || 1;        // guard   lo→1  to avoid /0
+
+//     //   // 3. Percentage-gap test  (≤ 45 % difference is “close”)
+//     //   const closeScale = (hi - lo) / hi <= 0.45;
+
+//     //   // 4. Order-of-magnitude gap  ( < 10^0.5  ≈ 3× difference )
+//     //   const gapOrders = Math.log10(hi) - Math.log10(lo);
+
+//     //   // 5. Force single axis if everything’s very similar and there aren’t many series
+//     //   const forceSingleAxis = sameFmt && gapOrders < 0.5 && measures.length <= 3;
+
+//     //   // 6. Final decision used later when building `yAxisFormats` & `series`
+//     //   const useSingle = forceSingleAxis || (sameFmt && closeScale);
+
+//     //   if (uniqSize(categoryDim) > MAX_BARS && secondaryDimensions.length) {
+//     //     const alt = secondaryDimensions.find(c => !isTemporal(c) && uniqSize(c) <= MAX_BARS);
+//     //     if (alt) categoryDim = alt;
+//     //   }
+
+//     //   const categories = topCategories(categoryDim);
+//     //   if (!categories.length) {
+//     //     step('SKIPPED – no data', 'MultiAxis');
+//     //     continue;
+//     //   }
+
+//     //   // const sameFmt = measures.every(m => getFmt(m) === getFmt(measures[0]));
+//     //   // const gapOrders = Math.log10(hi) - Math.log10(lo);
+//     //   // const forceSingleAxis = sameFmt && gapOrders < 0.5 && measures.length <= 3;
+//     //   // const useSingle = forceSingleAxis || (sameFmt && closeScale);
+//     //   // // const closeScale = measures.every(m => isCloseScale(m, measures[0]));
+//     //   // const closeScale = measures.every(m => isCloseScale(m, measures[0], 0.45)); // 45 % gap OK
+
+
+//     //   mapping.xAxis = categoryDim;
+//     //   mapping.xValues = categories;
+//     //   // mapping.yAxisFormats = useSingle ? [getFmt(measures[0])] : measures.map(getFmt);
+//     //   // mapping.yAxes = measures;
+
+//     //   mapping.yAxisFormats = useSingle
+//     //     ? [getFmt(measures[0])]          // one format → one axis
+//     //     : measures.map(getFmt);
+
+//     //   /*  single axis? then collapse the label list too  */
+//     //   mapping.yAxes = useSingle
+//     //     ? [measures.join(" / ")]         // e.g.  "TOTAL_SALES / TOTAL_TARGET"
+//     //     : measures;
+
+//     //   mapping.series = measures.map((m, idx) => ({
+//     //     name: m,
+//     //     type: 'bar',
+//     //     yAxisIndex: useSingle ? 0 : idx,
+//     //     format: getFmt(m),
+//     //     data: categories.map(cat => ({
+//     //       name: cat,
+//     //       value: data
+//     //         // .filter(r => r[categoryDim] === cat)
+//     //         .filter(r => String(r[categoryDim]) === String(cat))
+//     //         .reduce((s, r) => s + safeNumber(r[m]), 0)
+//     //     }))
+//     //   }));
+
+//     //   step('MAPPED ✔', 'MultiAxis');
+//     // }
+
+//     /* ▸ Mixed Chart (Bar + Line)
+//        -------------------------------------------------------------- */
+//     else if (/Mixed Chart/i.test(chartName)) {
+
+//       step('BUILD >> MixedChart', { measures: measureCols.length });
+
+//       if (measureCols.length < 2) {
+//         step('SKIPPED – need ≥2 measures', 'MixedChart');
+//         continue;
+//       }
+
+//       let categoryDim = !isTemporal(bestCategoryColumn)
+//         ? bestCategoryColumn
+//         : dimensionCols.find(c => !isTemporal(c)) || bestCategoryColumn;
+
+//       if (uniqSize(categoryDim) > MAX_BARS && secondaryDimensions.length) {
+//         const alt = secondaryDimensions.find(c => !isTemporal(c) && uniqSize(c) <= MAX_BARS);
+//         if (alt) categoryDim = alt;
+//       }
+
+//       const barMetric = secondaryMeasures[0] || measureCols.find(m => m !== bestValueColumn);
+//       const lineMetric1 = bestValueColumn;
+//       const lineMetric2 = secondaryMeasures.find(m => m !== barMetric);
+
+//       if (!barMetric || !lineMetric1) {
+//         step('SKIPPED – metric pick failed', 'MixedChart');
+//         continue;
+//       }
+
+//       const categories = topCategories(categoryDim);
+//       if (!categories.length) {
+//         step('SKIPPED – no data', 'MixedChart');
+//         continue;
+//       }
+
+//       const sortCats = cats => {
+//         const isDate = d => !isNaN(new Date(d));
+//         return isDate(cats[0])
+//           ? [...cats].sort((a, b) => new Date(a) - new Date(b))
+//           : cats;
+//       };
+//       const xCats = sortCats(categories);
+
+//       const sumFor = (cat, metric) =>
+//         data
+//           .filter(r => r[categoryDim] === cat)
+//           .reduce((s, r) => s + safeNumber(r[metric]), 0);
+
+//       mapping.xAxis = xCats;
+
+//       mapping.barData = [{
+//         name: barMetric,
+//         data: xCats.map(cat => sumFor(cat, barMetric)),
+//         format: getFmt(barMetric)
+//       }];
+
+//       mapping.lineData = [{
+//         name: lineMetric1,
+//         data: xCats.map(cat => sumFor(cat, lineMetric1)),
+//         format: getFmt(lineMetric1)
+//       }];
+
+//       if (lineMetric2 && lineMetric2 !== lineMetric1) {
+//         mapping.lineData.push({
+//           name: lineMetric2,
+//           data: xCats.map(cat => sumFor(cat, lineMetric2)),
+//           format: getFmt(lineMetric2)
+//         });
+//       }
+
+//       mapping.barFormat = getFmt(barMetric);
+//       mapping.lineFormat = mapping.lineData.map(ld => ld.format);
+
+//       step('MAPPED ✔', 'MixedChart');
+//     }
+
+
+//     /* ▸ Multi Axis Bar Chart
+//     -------------------------------------------------------------- */
+//     else if (/Multi Axis Bar Chart/i.test(chartName)) {
+
+//       step('BUILD >> MultiAxis', { measures: [bestValueColumn, ...secondaryMeasures].length });
+
+//       /* ---------- 1. pick x-dimension ---------- */
+//       let categoryDim = !isTemporal(bestCategoryColumn)
+//         ? bestCategoryColumn
+//         : dimensionCols.find(c => !isTemporal(c)) || bestCategoryColumn;
+
+//       /* at most three measures */
+//       const measures = [bestValueColumn, ...secondaryMeasures].slice(0, 3);
+//       if (measures.length < 2 || uniqSize(categoryDim) === 0) {
+//         step('SKIPPED – need ≥2 measures', 'MultiAxis');
+//         continue;
+//       }
+
+//       /* ---------- 2. “one axis or many?” test  ---------- */
+//       const sameFmt = measures.every(m => getFmt(m) === getFmt(measures[0]));
+//       const vals = measures.map(maxVal);           // per-series maxima
+//       const hi = Math.max(...vals);
+//       const lo = Math.min(...vals.filter(v => v > 0)) || 1;   // avoid /0
+//       const hiLoRatio = hi / lo;                        // e.g. 1.5  → very close
+
+//       /* NEW rule: share one axis if same unit **and** hi < 2 × lo */
+//       const useSingle = sameFmt && hiLoRatio <= 2;
+
+//       /* ---------- 3. get categories ---------- */
+//       if (uniqSize(categoryDim) > MAX_BARS && secondaryDimensions.length) {
+//         const alt = secondaryDimensions.find(c => !isTemporal(c) && uniqSize(c) <= MAX_BARS);
+//         if (alt) categoryDim = alt;
+//       }
+//       const categories = topCategories(categoryDim);
+//       if (!categories.length) {
+//         step('SKIPPED – no data', 'MultiAxis');
+//         continue;
+//       }
+
+//       /* ---------- 4. build mapping ---------- */
+//       mapping.xAxis = categoryDim;
+//       mapping.xValues = categories;
+
+//       mapping.yAxisFormats = useSingle
+//         ? [getFmt(measures[0])]
+//         : measures.map(getFmt);
+
+//       mapping.yAxes = useSingle
+//         ? [measures.join(' / ')]
+//         : measures;
+
+//       mapping.series = measures.map((m, idx) => ({
+//         name: m,
+//         type: 'bar',
+//         yAxisIndex: useSingle ? 0 : idx,     // keep back-end index!
+//         format: getFmt(m),
+//         data: categories.map(cat => ({
+//           name: cat,
+//           value: data
+//             .filter(r => String(r[categoryDim]) === String(cat))
+//             .reduce((s, r) => s + safeNumber(r[m]), 0)
+//         }))
+//       }));
+
+//       /* expose min-value hint so the UI can start axes at zero */
+//       mapping.yAxisMins = measures.map(m =>
+//         Math.min(...mapping.series.find(s => s.name === m).data.map(d => d.value))
+//       );
+
+//       step('MAPPED ✔', 'MultiAxis');
+//     }
+
+//     // /* ▸ Mixed Chart (Bar + Line)
+//     //    -------------------------------------------------------------- */
+//     // else if (/Mixed Chart/i.test(chartName)) {
+
+//     //   step('BUILD >> MixedChart', { measures: measureCols.length });
+
+//     //   if (measureCols.length < 2) {
+//     //     step('SKIPPED – need ≥2 measures', 'MixedChart');
+//     //     continue;
+//     //   }
+
+//     //   /* ----- category dimension ----- */
+//     //   let categoryDim = !isTemporal(bestCategoryColumn)
+//     //     ? bestCategoryColumn
+//     //     : dimensionCols.find(c => !isTemporal(c)) || bestCategoryColumn;
+
+//     //   if (uniqSize(categoryDim) > MAX_BARS && secondaryDimensions.length) {
+//     //     const alt = secondaryDimensions.find(c => !isTemporal(c) && uniqSize(c) <= MAX_BARS);
+//     //     if (alt) categoryDim = alt;
+//     //   }
+
+//     //   /* ----- helpers ----- */
+//     //   const isPct = m => getFmt(m) === '%' || /pct|percent|rate/i.test(m);
+//     //   const sumFor = (cat, metric) =>
+//     //     data
+//     //       .filter(r => r[categoryDim] === cat)
+//     //       .reduce((s, r) => s + safeNumber(r[metric]), 0);
+
+//     //   /* ---------- 1. pick metrics (bars vs lines) ---------- */
+//     //   // 1️⃣  barMetric → biggest non-percentage measure
+//     //   const nonPct = measureCols.filter(m => !isPct(m));
+//     //   const barMetric = nonPct.sort((a, b) => maxVal(b) - maxVal(a))[0] || measureCols[0];
+
+//     //   // 2️⃣  first percentage (or primary metric) → line 1
+//     //   const lineMetric1 = measureCols.find(isPct) || bestValueColumn;
+
+//     //   // 3️⃣  remaining measures, ranked by size
+//     //   const remaining = measureCols
+//     //     .filter(m => m !== barMetric && m !== lineMetric1)
+//     //     .sort((a, b) => maxVal(b) - maxVal(a));
+
+//     //   /* ---------- 2. split into stacked bars (≤3) + lines ---------- */
+//     //   const barStack = [];
+//     //   const lineSeries = [];
+
+//     //   measureCols.forEach(m => {
+//     //     if (barStack.length < 3 && getFmt(m) === getFmt(barMetric)) {
+//     //       barStack.push(m);
+//     //     } else {
+//     //       lineSeries.push(m);
+//     //     }
+//     //   });
+
+//     //   /* ---------- 3. build common axes ---------- */
+//     //   const categories = topCategories(categoryDim);
+//     //   if (!categories.length) {
+//     //     step('SKIPPED – no data', 'MixedChart');
+//     //     continue;
+//     //   }
+//     //   const sortCats = cats => {
+//     //     const isDate = d => !isNaN(new Date(d));
+//     //     return isDate(cats[0]) ? [...cats].sort((a, b) => new Date(a) - new Date(b)) : cats;
+//     //   };
+//     //   const xCats = sortCats(categories);
+
+//     //   mapping.xAxis = xCats;
+
+//     //   /* ---------- 4. bar series (stacked) ---------- */
+//     //   mapping.barData = barStack.map(m => ({
+//     //     name: m,
+//     //     data: xCats.map(cat => sumFor(cat, m)),
+//     //     format: getFmt(m),
+//     //     stack: 'total'                // <<< enables stacking
+//     //   }));
+
+//     //   /* ---------- 5. line series ---------- */
+//     //   mapping.lineData = lineSeries.map(m => ({
+//     //     name: m,
+//     //     data: xCats.map(cat => sumFor(cat, m)),
+//     //     format: getFmt(m)
+//     //   }));
+
+//     //   mapping.barFormat = getFmt(barMetric);
+//     //   mapping.lineFormat = mapping.lineData.map(ld => ld.format);
+
+//     //   step('MAPPED ✔', 'MixedChart');
+//     // }
+
+
+
+
+//     // /* ▸ Basic Line Chart */
+//     // else if (/Basic Line Chart/i.test(chartName)) {
+//     //   const agg = trimAgg(aggregateByCategory(bestCategoryColumn, bestValueColumn));
+//     //   // if (!agg.categories.length) continue;
+
+//     //   if (!agg.categories.length) {
+//     //     step('SKIPPED - no data', chartName);
+//     //     continue;
+//     //   }
+
+//     //   const sorted = agg.categories
+//     //     .map((c, i) => ({ c, v: agg.values[i] }))
+//     //     .sort((a, b) => {
+//     //       const da = new Date(a.c), db = new Date(b.c);
+//     //       return !isNaN(da) && !isNaN(db)
+//     //         ? da - db
+//     //         : String(a.c).localeCompare(String(b.c));
+//     //     });
+
+//     //   Object.assign(mapping, {
+//     //     xAxis: bestCategoryColumn,
+//     //     yAxis: bestValueColumn,
+//     //     xValues: sorted.map(o => o.c),
+//     //     yValues: sorted.map(o => o.v),
+//     //     valueFormat: getFmt(bestValueColumn)
+//     //   });
+//     // }
+
+//     // /* ▸ Pie Chart */
+//     // else if (/Pie Chart/i.test(chartName)) {
+//     //   const agg = trimAgg(aggregateByCategory(bestCategoryColumn, bestValueColumn));
+//     //   // if (!agg.categories.length) continue;
+
+//     //   if (!agg.categories.length) {
+//     //     step('SKIPPED - no data', chartName);
+//     //     continue;
+//     //   }
+//     //   mapping.data = agg.categories
+//     //     .map((n, i) => ({ name: n, value: agg.values[i] }))
+//     //     .sort((a, b) => b.value - a.value);
+//     //   mapping.valueFormat = getFmt(bestValueColumn);
+//     // }
+
+//     /* ▸ Horizontal Grouped Bar Chart */
+
+
+//     /* ▸ push result */
+//     // if (Object.keys(mapping).length) {
+//     //   chart_type_mappings.push({
+//     //     chart_type: chartName,
+//     //     chart_name: `${bestValueColumn} by ${bestCategoryColumn}`,
+//     //     mapping
+//     //   });
+//     //   chart_types.push(chartName);
+//     // }
+//     if (Object.keys(mapping).length && !chart_types_seen.has(chartName)) {
+//       chart_type_mappings.push({
+//         chart_type: chartName,
+//         chart_name: `${bestValueColumn} by ${bestCategoryColumn}`,
+//         mapping
+//       });
+//       chart_types.push(chartName);
+//       chart_types_seen.add(chartName);          // avoid future duplicates
+
+//       /* ❹ ———————— mapping accepted ———————— */
+//       step('MAPPED ✔', chartName);
+//     }
+//   }
+
+//   /*──── LAST-CHANCE SAFETY NET ───*/
+//   if (!chart_type_mappings.length) {
+//     ['Vertical Column Chart', 'Horizontal Bar Chart']
+//       .forEach(name => {
+//         if (chart_types_seen.has(name)) return;          // already have it
+//         const obj = chartTypes.find(t => t.chart_name === name);
+//         if (obj) {            // reuse existing mapping logic
+//           aiChoiceSet.add(norm(name));
+//           // rebuild mapping for this chart only
+//           // (wrap your big switch into buildMappingForChartType() if you like,
+//           // but copying 15 lines twice is fine for now)
+//           const mapping = { /* same logic as earlier for this type */ };
+//           if (Object.keys(mapping).length) {
+//             chart_type_mappings.push({
+//               chart_type: name,
+//               chart_name: `${bestValueColumn} by ${bestCategoryColumn}`,
+//               mapping
+//             });
+//             chart_types.push(name);
+//             chart_types_seen.add(name);
+//           }
+//         }
+//       });
+//   }
+
+//   /*───────────────────────────────────────────────────────────────*
+//  *  FINAL PURGE — whenever ANY multi-series chart (Grouped ▸      *
+//  *  Mixed ▸ Multi-Axis) is present, strip ALL single-axis charts. *
+//  *───────────────────────────────────────────────────────────────*/
+//   (() => {
+
+//     const multiSeriesRe = /(Grouped Bar Chart|Mixed Chart|Multi Axis Bar Chart)/i;
+//     const singleSeriesRe = /^(Vertical Column Chart|Horizontal Bar Chart|Basic Line Chart|Pie Chart)$/i;
+
+//     if (chart_types.some(t => multiSeriesRe.test(t))) {
+
+//       /* keep originals for the console trace */
+//       const before = [...chart_types];
+
+//       /* mutate the existing const arrays in place */
+//       const keepTypes = chart_types.filter(t => !singleSeriesRe.test(t));
+//       const keepMappings = chart_type_mappings.filter(m => !singleSeriesRe.test(m.chart_type));
+
+//       chart_types.length = 0;              // clear
+//       chart_types.push(...keepTypes);      // refill
+
+//       chart_type_mappings.length = 0;
+//       chart_type_mappings.push(...keepMappings);
+
+//       step('PURGE single-series →', { before, after: chart_types });
+//     }
+//   })();
+
+
+//   /*────────── tokens & logging ──────────────────────────────────────────*/
+//   const totalPromptTokens = queryPrompt + chart_prompt_tokens;
+//   const totalResponseTokens = queryCompletion + chart_completion_tokens;
+
+//   try {
+//     await logTokens({
+//       adminId,
+//       dashboardId,
+//       assetId,
+//       platform,
+//       prompt: question,
+//       totalPromptTokens,
+//       totalResponseTokens
+//     });
+//   } catch (err) {
+//     console.error('Error logging tokens:', err);
+//   }
+
+//   /*────────── respond ───────────────────────────────────────────────────*/
+//   return res.json({
+//     chart_types,
+//     chart_type_mappings,
+//     elapsedMs: Date.now() - startTime,
+//     tokens: { prompt: totalPromptTokens, completion: totalResponseTokens }
+//   });
+// };
+
+
+
+
+// -------------------- new version of getCharts ---------------------
+
+
+
+
+exports.getCharts = async (req, res) => {
+  console.log('▶ START  getCharts');
+  const startTime = Date.now();
+
+  /*───────────────────────────── LOGGER ─────────────────────────────*/
+  /*───────────────────────────── LOGGER ─────────────────────────────*/
+  const step = (() => {
+    let counter = 0;                                       // private state
+    return (label, payload = null) => {
+      const tag = `#${String(++counter).padStart(2, '0')} ${label}`;
+      console.log(tag);
+      if (payload !== null) {
+        console.dir(payload, { depth: 5, maxArrayLength: 20 });
+      }
+    };
+  })();
+  /*──────────────────────────────────────────────────────────────────*/
+
+  /*──────────────────────────────────────────────────────────────────*/
+
+
+  /*────────── payload unpacking ──────────────────────────────────────────*/
+  let {
+    question,
+    dashboardId = null,
+    responseData,
+    completion_tokens: queryCompletion = 0,
+    prompt_tokens: queryPrompt = 0,
+    assetId = null,
+    platform = null
+  } = req.body;
+  const adminId = req.body.userDetails.adminId;
+
+  /*────────── 0) validate responseData ───────────────────────────────────*/
+  if (
+    !responseData ||
+    !Array.isArray(responseData.columns) ||
+    !Array.isArray(responseData.rows)
+  ) {
+    return res.status(400).json({
+      error:
+        'Invalid responseData format. Expected { columns:[{name}], rows:[[...]] }'
+    });
+  }
+
+  /*────────── asset metadata ─────────────────────────────────────────────*/
+  if (dashboardId) {
+    try {
+      const meta = await getAssetMetadata(dashboardId);
+      assetId = meta.assetId;
+      platform = meta.platform;
+    } catch (err) {
+      console.error('getAssetMetadata error:', err);
+      return res.status(400).json({ error: err.message });
+    }
+  } else if (!assetId || !platform) {
+    return res.status(400).json({
+      error: 'assetId and platform are required when dashboardId is absent.'
+    });
+  }
+
+  // /*────────── rows → objects ─────────────────────────────────────────────*/
+  // const { columns, rows } = responseData;
+
+  // const columnFormats = columns.reduce((m, c) => {
+  //   if (c.format) m[c.name] = c.format;
+  //   return m;
+  // }, {});
+  // // const getFmt = col => columnFormats[col];
+  // const getFmt = col => columnFormats[col] || '';
+
+  // // const data = rows.map(r =>
+  // //   columns.reduce((o, col, i) => ((o[col.name] = r[i]), o), {})
+  // // );
+
+  // const data = rows.map(r =>
+  //   columns.reduce((o, col, i) => {          // use index, never Object.values()
+  //     o[col.name] = r[i];
+  //     return o;
+  //   }, {})
+  // );
+
+  // // const isBlank = v =>
+  // //   v === null ||
+  // //   v === undefined ||
+  // //   v === '' ||
+  // //   (typeof v === 'number' && v === 0) ||
+  // //   (typeof v === 'string' && v.trim() === '0');
+
+  // const isBlank = v =>
+  //   v === null ||
+  //   v === undefined ||
+  //   (typeof v === 'string' && v.trim() === '');
+
+
+  // // Keep only columns where at least one row is non-blank
+  // const activeCols = columns
+  //   .map(c => c.name)
+  //   .filter(colName => data.some(r => !isBlank(r[colName])));
+
+  // // If every column is blank, there’s nothing to chart
+  // if (!activeCols.length) {
+  //   return res.status(400).json({
+  //     error: 'All columns are empty / 0; nothing to chart.'
+  //   });
+  // }
+
+
+  /*────────── rows → objects ─────────────────────────────────────────────*/
+  // Pull raw columns/rows from responseData, then enrich formatting.
+  const rawColumns = responseData.columns;
+  const rows = responseData.rows;
+
+  // Apply semantic formatting (%, $, number, etc.) using shared helper.
+  const columns = applyColumnFormatting(rawColumns);
+
+  // Map column name -> format string (%, $, number, etc.)
+  const columnFormats = columns.reduce((m, c) => {
+    if (c.format) m[c.name] = c.format;
+    return m;
+  }, {});
+
+  // Format lookup
+  const getFmt = col => columnFormats[col] || '';
+
+  // Object-row projection (index-safe; never Object.values()).
+  const data = rows.map(r =>
+    columns.reduce((o, col, i) => {
+      o[col.name] = r[i];
+      return o;
+    }, {})
+  );
+
+  // Blank detector (treat 0 as data; only true blanks are null/undefined/"")
+  const isBlank = v =>
+    v === null ||
+    v === undefined ||
+    (typeof v === 'string' && v.trim() === '');
+
+  // Keep only columns where at least one row is non-blank
+  const activeCols = columns
+    .map(c => c.name)
+    .filter(colName => data.some(r => !isBlank(r[colName])));
+
+  // If every column is blank, there’s nothing to chart
+  if (!activeCols.length) {
+    return res.status(400).json({
+      error: 'All columns are empty / 0; nothing to chart.'
+    });
+  }
+
+  /*────────── fetch chart catalog + dashboard prompts ────────────────────*/
+  const connection =
+    connectionProvider.mysqlConnectionStringProvider.getMysqlConnection();
+  let chartTypes = [];
+  let dashboardData = {};
+  try {
+    const [rows] = await connection
+      .promise()
+      .query(
+        'SELECT chart_name, chart_category, chart_structure FROM chart_types'
+      );
+    chartTypes = rows;
+
+    if (dashboardId) {
+      const [dashboardRows] = await connection
+        .promise()
+        .query(
+          'SELECT graph_prompt, summary_prompt FROM dashboard_and_asset_info WHERE id = ?',
+          [dashboardId]
+        );
+      dashboardData = dashboardRows[0] || {};
+    }
+  } finally {
+    connectionProvider.mysqlConnectionStringProvider.closeMysqlConnection(
+      connection
+    );
+  }
+
+  const {
+    graph_prompt: graphPrompt = '',
+    summary_prompt: summaryPrompt = ''
+  } = dashboardData;
+
+  /*────────── column profiling ───────────────────────────────────────────*/
+
+  const cols = activeCols;
+
+  const uniqSize = c => new Set(data.map(r => r[c]).filter(v => v != null)).size;
+
+
+  // const LOW_CARD = Math.max(2, Math.ceil(data.length * 0.2));
+  // /* ----------  helpers ---------- */
+  // const isNumeric = v =>
+  //   v !== null &&
+  //   v !== '' &&
+  //   !Array.isArray(v) &&
+  //   (
+  //     (typeof v === 'number' && Number.isFinite(v)) ||
+  //     // (typeof v === 'string' && /^[+-]?\d+(\.\d+)?$/.test(v.trim()))
+  //     (typeof v === 'string' &&
+  //       /^[+-]?\d{1,3}(,\d{3})*(\.\d+)?$|^[+-]?\d+(\.\d+)?$/
+  //         .test(v.replace(/[$,]/g, '').trim()))
+
+  //   );
+
+  // /* ----------  numeric column list ---------- */
+  // const numericCols = cols.filter(c =>
+  //   data.every(r => {
+  //     const v = r[c];
+  //     return v === null || v === '' || isNumeric(v);
+  //   })
+  // );
+
+
+  const LOW_CARD = Math.max(2, Math.ceil(data.length * 0.2));
+
+  /* ----------  helpers (NUMERIC + PERCENT SAFE PARSERS) ---------- */
+  // Robust parse of numeric-like values: strips $, commas, spaces, %, but does NOT auto-scale %.
+  // If you ever want 74% -> 0.74, you can adapt below.
+  function parseNumericLike(v) {
+    if (v == null || v === '') return NaN;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+    if (typeof v === 'string') {
+      const cleaned = v.replace(/[\s,$%]/g, '').replace(/,/g, '');
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : NaN;
+    }
+    return NaN;
+  }
+
+  const isNumeric = v => Number.isFinite(parseNumericLike(v));
+
+  // Column-level percent detector (uses formatting applied by applyColumnFormatting()).
+  const isPercentCol = col => getFmt(col) === '%';
+
+  /* ----------  numeric column list ---------- */
+  const numericCols = cols.filter(c =>
+    data.every(r => {
+      const v = r[c];
+      return v === null || v === '' || isNumeric(v);
+    })
+  );
+
+  /* ----------  robust ID detector ---------- */
+  const idNameRe = /\b(id|identifier)\b|(?:^|_)(id|key|no|num|number)s?$/i;
+  // const metricHintRe = /total|amount|revenue|sales|margin|cost|price/i;
+  const metricHintRe = /total|amount|revenue|sales|margin|cost|price|target/i;
+  const isIdLike = c => {
+    /* ➊ Explicit keyword in the column name */
+
+    if (metricHintRe.test(c)) return false;   // treat as measure
+
+    /* ➋ High-uniqueness heuristic — BUT **only** if the column is numeric */
+    if (!numericCols.includes(c)) return false;
+
+
+    const uniqRatio = uniqSize(c) / data.length;
+
+
+    const allInts = data.every(r =>
+      r[c] == null || Number.isInteger(+r[c]));   // tolerate numeric strings
+    return allInts && uniqRatio >= 0.9;
+
+  };
+
+  const idCols = new Set(cols.filter(isIdLike));
+
+  /* ----------  time / date helpers ---------- */
+  const isYearColName = c => /(^|_)year(s)?$/i.test(c) || /\byear\b/i.test(c);
+  const isMonthColName = c => /(^|_)month(s)?$/i.test(c) || /\bmonth\b/i.test(c);
+  const isQuarterColName = c => /(^|_)qtr|quarter(s)?$/i.test(c);
+  const isWeekColName = c => /(^|_)week(s)?$/i.test(c) || /\bweek\b/i.test(c);
+  const isDayColName = c => /(^|_)day(s)?$/i.test(c) || /\bday\b/i.test(c);
+
+  const YEAR_MAX_CARDINALITY = 120;
+  const isYear = c =>
+    numericCols.includes(c) &&
+    uniqSize(c) <= YEAR_MAX_CARDINALITY &&
+    (isYearColName(c) ||
+      data.every(r =>
+        Number.isInteger(r[c]) &&
+        r[c] >= 1900 &&
+        r[c] <= new Date().getFullYear() + 1
+      )
+    );
+
+  const isMonth = c =>
+    numericCols.includes(c) &&
+    uniqSize(c) <= 12 &&
+    (isMonthColName(c) ||
+      data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 12));
+
+  const isQuarter = c =>
+    numericCols.includes(c) &&
+    uniqSize(c) <= 4 &&
+    (isQuarterColName(c) ||
+      data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 4));
+
+  const isWeek = c =>
+    numericCols.includes(c) &&
+    isWeekColName(c) &&
+    uniqSize(c) <= 53 &&
+    data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 53);
+
+  const isDay = c =>
+    numericCols.includes(c) &&
+    isDayColName(c) &&
+    uniqSize(c) <= 31 &&
+    data.every(r => Number.isInteger(r[c]) && r[c] >= 1 && r[c] <= 31);
+
+  const isTemporal = c =>
+    isYear(c) || isQuarter(c) || isMonth(c) || isWeek(c) || isDay(c) ||
+    dateCols.includes(c);
+
+
+  const isTimeNumeric = c => isYear(c) || isMonth(c) || isQuarter(c) || isWeek(c) || isDay(c);
+
+  /* ----------  string & date columns ---------- */
+  const dateCols = cols
+    .filter(c =>
+      data.some(
+        r =>
+          r[c] instanceof Date ||
+          (typeof r[c] === 'string' && !isNaN(Date.parse(r[c])))
+      )
+    )
+    .concat(numericCols.filter(isTimeNumeric));
+
+  const stringCols = cols.filter(c =>
+    data.some(r => typeof r[c] === 'string' && r[c] !== null)
+  );
+
+  /* ----------  measure & dimension selection ---------- */
+  const measureRe = /total|sum|amount|quantity|qty|sales|revenue|profit|cost|price|target|count$/i;
+
+  // /* numeric measures, but NOT IDs or time-numeric */
+  // let measureCols = numericCols.filter(
+  //   c => !idCols.has(c) &&
+  //     !isTimeNumeric(c) &&
+  //     !/_?year(_|$)/i.test(c) &&
+  //     uniqSize(c) > LOW_CARD
+  // );
+  /* numeric measures, but NOT IDs or time-numeric */
+  let measureCols = numericCols.filter(
+    c => !idCols.has(c) &&
+      !isTimeNumeric(c) &&
+      !/_?year(_|$)/i.test(c)
+  );
+  if (!measureCols.length)
+    measureCols = numericCols.filter(c => !idCols.has(c) && !isTimeNumeric(c));
+  if (!measureCols.length)
+    measureCols = numericCols.filter(c => !idCols.has(c));
+
+  /* prefer profit / margin style first */
+  const profitRe = /margin|profit|net/i;
+  measureCols.sort((a, b) => profitRe.test(b) - profitRe.test(a));
+  const bestValueColumn = measureCols[0] || cols[0];
+
+  /* dimensions: strings or dates, excluding ID columns */
+  /* ----------  dimension selection  ---------- */
+  const dimRe = /name|category|city|state|region|country|segment|date|year|month|quarter|day|rep/i;
+
+
+  // 1️⃣  start with pure string columns (NO date cols, NO IDs)
+  let dimensionCols = stringCols
+    .filter(c => !idCols.has(c) && !dateCols.includes(c) && dimRe.test(c));
+
+  /* 🟢  NEW: remove duplicates */
+  dimensionCols = [...new Set(dimensionCols)];
+
+  // 2️⃣  require at least 2 distinct values
+  dimensionCols = dimensionCols.filter(c => uniqSize(c) > 1);
+
+
+
+  // 3️⃣  if still empty, try *any* other string dimension (still >1 distinct)
+  if (!dimensionCols.length)
+    dimensionCols = stringCols.filter(
+      c => !idCols.has(c) && !dateCols.includes(c) && uniqSize(c) > 1);
+
+  // 4️⃣  **NEW priority** – fall back to DATE / TIME columns  
+  //     (e.g. MONTH, YEAR) before we ever consider numeric quasi-dims.
+  if (!dimensionCols.length && dateCols.length)
+    dimensionCols = dateCols.filter(c => uniqSize(c) > 1);
+
+  // 5️⃣  last-chance: numeric quasi-dims that aren’t IDs / time and vary
+  if (!dimensionCols.length && numericCols.length)
+    dimensionCols = numericCols.filter(
+      c => !idCols.has(c) && !isTimeNumeric(c) && uniqSize(c) > 1);
+
+  /*───────────────────────────────────────────────────────────────*
+*  >>>  Ensure classic Month × Year payloads have TWO dims  <<< *
+*───────────────────────────────────────────────────────────────*/
+  const yearDim = cols.find(c => isYear(c));
+  if (yearDim && !dimensionCols.includes(yearDim) && uniqSize(yearDim) > 1) {
+    dimensionCols.push(yearDim);          // now ['MONTH_NAME', 'YEAR']
+  }
+
+
+  /* complexity + magnitude profile */
+  let MANY_CATS = 15;
+  let MANY_METRIC = 3;
+
+  const prefDims = dimensionCols.filter(c => uniqSize(c) <= MANY_CATS);
+
+  // helper → dimension with *smallest* cardinality
+  const smallestDim = dimensionCols.reduce((best, c) =>
+    best == null || uniqSize(c) < uniqSize(best) ? c : best, null);
+
+  /*───────────────────────────────────────────────────────────────────────────*
+  *    UNIVERSAL HELPERS  (place immediately above the “for … of” loop)      *
+  *───────────────────────────────────────────────────────────────────────────*/
+  const MAX_BARS = 40;                     // global trim limit
+
+  // 1️⃣ Pick the dimension with the fewest unique values (> 1)
+  //    if *all* dimensions exceed MANY_CATS.
+  const pickBestCategory = () => {
+    const candidate = dimensionCols
+      .filter(c => uniqSize(c) > 1)
+      .sort((a, b) => uniqSize(a) - uniqSize(b))[0];
+    return candidate || cols.find(c => !idCols.has(c)) || cols[0];
+  };
+
+  // Replace the old heuristic
+  // const bestCategoryColumn = prefDims[0] || pickBestCategory();
+
+  // Replace the old heuristic
+  // let bestCategoryColumn = prefDims[0] || pickBestCategory();
+
+  //   Guard against accidentally picking a metric column
+  let bestCategoryColumn = prefDims.find(c => !measureCols.includes(c))
+    || pickBestCategory();
+
+  // Look across *all* columns, not just the current dim list
+  const oneToOneTime = cols.find(
+    c => isTemporal(c) && uniqSize(c) === data.length   // one unique value per row
+  );
+  if (oneToOneTime) bestCategoryColumn = oneToOneTime;
+
+  /* make sure the promoted column is present at the front of dimensionCols */
+  if (oneToOneTime && !dimensionCols.includes(oneToOneTime)) {
+    dimensionCols.unshift(oneToOneTime);
+  }
+
+
+
+  step('PROFILE',
+    { activeCols, measureCols, dimensionCols, bestValueColumn, bestCategoryColumn });
+
+
+
+  // 2️⃣ Trim long tails and roll them into an “Other” bucket
+  const trimAgg = (agg, limit = MAX_BARS) => {
+    if (agg.categories.length <= limit) return agg;
+    const zipped = agg.categories.map((c, i) => ({ cat: c, val: agg.values[i] }))
+      .sort((a, b) => b.val - a.val);
+    const top = zipped.slice(0, limit);
+    const otherVal = zipped.slice(limit).reduce((s, o) => s + o.val, 0);
+    return {
+      categories: top.map(o => o.cat).concat('Other'),
+      values: top.map(o => o.val).concat(otherVal)
+    };
+  };
+
+  // 3️⃣  For grouped / multi-axis charts → get only the TOP-N categories first
+  const topCategories = (catCol, limit = MAX_BARS) => {
+    // const totals = {};
+    const totals = new Map();
+    data.forEach(r => {
+      const k = r[catCol];
+      totals.set(k, (totals.get(k) || 0) + safeNumber(r[bestValueColumn]));
+    });
+    return [...totals.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit)
+      .map(([k]) => k);
+  };
+
+  // return top N categories for a chosen dim *using a chosen metric*
+  // const topNCategoriesByMetric = (catCol, metricCol, limit = MAX_BARS) => {
+  //   const totals = {};
+  //   data.forEach(r => {
+  //     const k = r[catCol];
+  //     totals[k] = (totals[k] || 0) + safeNumber(r[metricCol]);
+  //   });
+  //   return Object.entries(totals)
+  //     .sort((a, b) => b[1] - a[1])
+  //     .slice(0, limit)
+  //     .map(([k]) => k);
+  // };
+
+  const topNCategoriesByMetric = (catCol, metricCol, limit = MAX_BARS) => {
+    const totals = new Map();                 // ← keep original type
+    data.forEach(r => {
+      const k = r[catCol];
+      totals.set(k, (totals.get(k) || 0) + safeNumber(r[metricCol]));
+    });
+    return [...totals.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit)
+      .map(([k]) => k);                      // k keeps its original type
+  };
+
+  /*───────────────────────────────────────────────────────────────────────────*/
+
+
+
+  const secondaryDimensions = dimensionCols.filter(c => c !== bestCategoryColumn);
+  const secondaryMeasures = numericCols.filter(
+    c => c !== bestValueColumn && !isTimeNumeric(c) && !idCols.has(c)
+  );
+
+
+
+  const needsComplex =
+    dimensionCols.some(c => uniqSize(c) > MANY_CATS) ||
+    numericCols.filter(c => !isTimeNumeric(c)).length > MANY_METRIC;
+  const complexityHint = needsComplex ? 'complex' : 'simple';
+
+  const metricCols = numericCols.filter(c => !isTimeNumeric(c));
+  const magnitudeProfile = metricCols.reduce((out, col) => {
+    // const vals = data.map(r => +r[col]).filter(Number.isFinite);
+    const vals = data.map(r => (isNumeric(r[col]) ? +r[col] : NaN)).filter(Number.isFinite);
+    const max = Math.max(...vals, 0);
+    const min = Math.min(...vals, 0);
+    out[col] = {
+      digits_max: String(Math.floor(Math.abs(max))).length,
+      digits_min: String(Math.floor(Math.abs(min))).length,
+      // order_span: Math.log10(max || 1) -
+      //   Math.log10(Math.max(Math.abs(min) || 1, 1))
+
+      order_span: Math.log10(Math.max(Math.abs(max), 1e-6)) -
+        Math.log10(Math.max(Math.abs(min), 1e-6))
+    };
+    return out;
+  }, {});
+
+
+
+
+
+  /* ----- full-data JSON block for prompt ----------------------------------- */
+  // Limit the data sent to the LLM. If >1000 rows, truncate (keep first 1000) and log.
+  let llmRows = rows;
+  if (rows.length > 1000) {
+    console.warn(
+      'rows exceed more then 1000 rows; truncating to 1000 for LLM prompt.',
+      { actualRowCount: rows.length }
+    );
+    llmRows = rows.slice(0, 1000);
+  }
+  const fullDatasetJson = JSON.stringify({
+    columns,   // keeps name, format, precision
+    rows: llmRows
+  });
+
+  /*────────── Llama call – chart type shortlist ─────────────────────────*/
+
+
+  /* ───── build prompt for Llama (chart selector) ─────────────────────── */
+
+  const chartListBlock = chartTypes
+    .map(t => `• ${t.chart_name} — ${t.chart_structure}`)
+    .join('\n');
+
+  const chartSelectionPrompt = `
+You are the **Chart-Picker** for an analytics dashboard.
+
+<business_question>
+${question}
+</business_question>
+
+<context>
+complexity        = "${complexityHint}"
+measure_count     = ${measureCols.length}
+magnitude_profile = ${JSON.stringify(magnitudeProfile, null, 2)}
+</context>
+
+<dataset_full>
+${fullDatasetJson}            <!-- every column & row -->
+</dataset_full>
+
+<available_chart_types>
+${chartListBlock}
+</available_chart_types>
+
+<selection_rules>
+1. Inspect every column and every row inside <dataset_full>.
+2. Internally consider up to **three** chart types that best visualise that data.
+3. Reject any chart that plots two numeric series on the same axis if their
+   "order_span" differs by 3 + digits.
+4. If measure_count = 1 → prefer single-series charts (Column, Bar, Line, Pie).
+5. If measure_count ≥ 2 → prefer comparative charts (Grouped Bar, Mixed, Multi-Axis).
+6. Only use chart names that appear **verbatim** in <available_chart_types>.
+7. A “Grouped Bar” chart is OK with time columns **as long as**
+  the matrix is not huge (>150 bars) or mostly empty.
+8. Output exactly: {"charts":["<best_chart>", "<second_best>", "<third_best>"]}
+9. If the dataset has ≥2 numeric measures:
+   – Prefer “Grouped Bar” unless the largest measure is >50 % higher than the smallest,
+     in which case prefer “Multi Axis Bar Bar” OR "Mixed Chart".
+   – Do not suggest single-series charts.
+
+Think silently; reveal only the JSON.
+`;
+
+
+  // const chartsResp = await callLlama4Scout(chartSelectionPrompt);
+
+  let chartsResp;
+  try {
+    step('LLAMA prompt bytes', chartSelectionPrompt.length);
+    chartsResp = await callLlama4Scout(chartSelectionPrompt);
+    step('LLAMA raw response', chartsResp);
+
+  } catch (e) {
+    console.error('Llama selection failed →', e);
+    chartsResp = {};                               // empty stub
+  }
+
+
+
+
+  // const parsedCharts = extractFirstJson(chartsResp, 'charts');
+  const parsedCharts = extractFirstJson(
+    typeof chartsResp === 'string' ? { generation: chartsResp } : chartsResp,
+    'charts'
+  );
+  const validChartNames = chartTypes.map(t => t.chart_name);
+
+  // helper: squash whitespace & lowercase
+  const norm = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+
+
+  const normalisedValid = new Map(          // db-name → canonical-name
+    validChartNames.map(n => [norm(n), n])
+  );
+
+  /*────────── DEBUG: trace LLM thinking ──────────*/
+  console.log('\n—— Llama-Chart-Picker RAW ——');
+  console.log(typeof chartsResp === 'string'
+    ? chartsResp
+    : chartsResp.generation || chartsResp);
+
+  console.log('\n—— Parsed chart list ——');
+  console.log(parsedCharts?.charts || []);
+
+  console.log('Measures :', measureCols);
+  console.log('Dimensions:', dimensionCols, '\n');
+  /*───────────────────────────────────────────────*/
+
+
+  let aiChoices = (parsedCharts?.charts || [])
+    .map(norm)
+
+    .map(n => normalisedValid.get(n)            // exact match
+      ?? normalisedValid.get(n.replace(/ chart$/, ''))) // tolerates missing word
+    .slice(0, 4);
+
+
+  step('LLAMA normalised choices', aiChoices);
+
+
+  const chart_prompt_tokens = Number(chartsResp?.prompt_token_count || 0);
+  const chart_completion_tokens = Number(chartsResp?.generation_token_count || 0);
+
+
+  /* --------------------------------------------------------------- */
+  /*  QUICK unique-count helpers used by the “overcrowded” heuristic */
+  /* --------------------------------------------------------------- */
+  const uniqCount = col =>
+    col ? new Set(data.map(r => r[col])).size : 0;
+
+  /*   Pick the first dimension as “category”, the second (if any)
+       as “group” – exactly how a grouped-bar would use them.        */
+  const catCol = dimensionCols[0];
+  const groupCol = dimensionCols[1] ?? null;
+
+  const numCategories = uniqCount(catCol);             // e.g.  24 products
+  const numGroups = uniqCount(groupCol) || 1;       // e.g.  50 states
+
+  // const safeNumber = v => (isNumeric(v) ? Number(v) : 0);
+
+  const safeNumber = v => {
+    const n = parseNumericLike(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const multiDims = dimensionCols.length >= 2;
+
+  /* -------------------------------------------------------------- *
+  *  Estimate how many cat × grp cells actually carry a value
+  * -------------------------------------------------------------- */
+  function matrixCoverage(catCol, grpCol, metricCol) {
+    if (!grpCol) return 1;                 // single-series → not sparse
+    const seen = new Set();             // unique cat|grp combos
+    let nonZero = 0;
+
+    data.forEach(r => {
+      const cat = r[catCol];
+      const grp = r[grpCol];
+      if (cat == null || grp == null) return;
+      seen.add(`${cat}|${grp}`);
+      if (safeNumber(r[metricCol]) !== 0) nonZero++;
+    });
+
+    const total = seen.size || 1;
+    return nonZero / total;                // 1 = dense, 0 = empty
+  }
+  const coverage = matrixCoverage(catCol, groupCol, bestValueColumn);
+  const isSparse = coverage < 0.4;         // tweak threshold as you like
+
+
+
+  /*──── deterministic filters & fallbacks (same as original) ────────────*/
+  const SINGLE_SERIES_CHARTS = new Set([
+    'Vertical Column Chart',
+    'Horizontal Bar Chart',
+    'Basic Line Chart',
+    'Pie Chart'
+  ]);
+  const MULTI_SERIES_CHARTS = new Set([
+    'Vertical Grouped Bar Chart',
+    'Multi Axis Bar Chart',
+    'Mixed Chart',
+    'Horizontal Grouped Bar Chart'
+  ]);
+
+  /* ─── “crowded chart” heuristics ──────────────────────────────── */
+  /*   Ncats × Ngroups > 150  OR  Ncats > 25  OR  Ngroups > 12      */
+  function isOvercrowded(nCats, nGroups) {
+    return nCats * nGroups > 150 || nCats > 25 || nGroups > 12;
+  }
+
+
+
+
+  /* 1️⃣  First, drop charts that don’t match the number-of-measures rule */
+  if (measureCols.length === 1) {
+    const hasTwoDims = dimensionCols.length >= 2;
+    aiChoices = aiChoices.filter(c =>
+      SINGLE_SERIES_CHARTS.has(c) ||
+      (hasTwoDims && /Grouped Bar Chart/i.test(c))      // allow grouped bars only if we truly have 2 dims
+    );
+  } else {
+    aiChoices = aiChoices.filter(c => MULTI_SERIES_CHARTS.has(c));
+
+    // /* NEW: drop grouped-bar if the payload is huge */
+    // if (isOvercrowded(numCategories, numGroups)) {
+    //   aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+    //   // guarantee we still have something
+    //   if (!aiChoices.length) aiChoices = ['Mixed Chart', 'Multi Axis Bar Chart'];
+    // }
+
+    //     /* NEW — drop grouped-bar if the matrix is too sparse */
+    // if (isSparse) {
+    //   aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+    //   if (!aiChoices.length) aiChoices = ['Mixed Chart', 'Multi Axis Bar Chart'];
+    // }
+  }
+
+  /* --------------------------------------------------------------- *
+  *   UNIVERSAL “too-much / too-sparse” guard – applies to BOTH    *
+  *   single-measure and multi-measure paths above.                *
+  * --------------------------------------------------------------- */
+  if (isOvercrowded(numCategories, numGroups) || isSparse) {
+    aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+    if (!aiChoices.length) aiChoices = ['Mixed Chart', 'Multi Axis Bar Chart'];
+  }
+
+
+
+  // step('POST measure-rule filter', aiChoices);
+
+
+  // /* 2️⃣  Don’t keep simple Column / Bar when a Grouped Bar is present */
+  // if (aiChoices.some(c => /Grouped Bar Chart/i.test(c))) {
+  //   aiChoices = aiChoices.filter(
+  //     c => !/^(Vertical Column Chart|Horizontal Bar Chart)$/i.test(c)
+  //   );
+  // }
+
+  // step('POST grouped-bar de-dupe', aiChoices);
+
+  /*─────────────────────────────────────────────────────────────*
+ *  MEASURE-COUNT CHART GATE (v2)                              *
+ *                                                             *
+ *  Rules                                                     *
+ *  ────────────────────────────────────────────────────────── *
+ *  • ≥2 measures, similar scale   → keep / inject Grouped Bar *
+ *  • ≥2 measures, wide scale gap  → keep / inject Multi Axis  *
+ *  • In either ≥2 case            → purge ALL single-series   *
+ *  • 1  measure                   → retain original logic     *
+ *─────────────────────────────────────────────────────────────*/
+
+  step('POST measure-count gate (v2)', aiChoices);
+
+  const maxVal = col => Math.max(...data.map(r => isNumeric(r[col]) ? r[col] : NaN).filter(Number.isFinite), 0);
+  // *** NEW *** wider-than-50-percent test
+  const isWideGap = (cols, threshold = 0.50) => {
+    const vals = cols.map(maxVal);
+    const hi = Math.max(...vals);
+    const lo = Math.min(...vals) || 1;            // avoid /0
+    return (hi - lo) / hi > threshold;
+  };
+
+
+  if (measureCols.length >= 2) {
+    const wideGap = isWideGap(measureCols);   // true → scales very different
+
+    /* ❶ Purge single-series chart types outright */
+    aiChoices = aiChoices.filter(c =>
+      !/^(Vertical Column Chart|Horizontal Bar Chart|Basic Line Chart|Pie Chart)$/i.test(c)
+    );
+
+    /* ❷ Decide which multi-series family to promote */
+    if (wideGap) {
+      /* Big scale mismatch → prefer Multi-Axis Bar Chart */
+      aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+      if (!aiChoices.includes('Multi Axis Bar Chart')) {
+        aiChoices.unshift('Multi Axis Bar Chart');
+      }
+    } else {
+      /* Scales are close → prefer Grouped Bar Chart (vertical flavour) */
+      aiChoices = aiChoices.filter(c => !/Multi Axis Bar Chart/i.test(c));
+      if (!aiChoices.some(c => /Grouped Bar Chart/i.test(c))) {
+        aiChoices.unshift('Vertical Grouped Bar Chart');
+      }
+    }
+  } else {
+    /* measureCols.length === 1  → keep whatever single-series logic
+       you already had in later heuristics. */
+  }
+
+
+
+  step('POST measure-count gate DONE', aiChoices);
+
+
+  // ★ FIX: is there a *real* grouping dimension?
+  function hasMultiGroupCandidate(dimCols, data) {
+    if (!dimCols || dimCols.length < 2) return false;
+    const [catCol, grpCol] = dimCols;
+    const map = new Map();
+    for (const r of data) {
+      const c = r[catCol];
+      const g = r[grpCol];
+      if (c == null || g == null) continue;
+      if (!map.has(c)) map.set(c, new Set());
+      map.get(c).add(g);
+    }
+    // true only if at least one category links to >1 group
+    return [...map.values()].some(set => set.size > 1);
+  }
+
+
+  /* Wide-row override detection ------------------------------------------------ */
+  const isSingleRow = data.length === 1;
+  // If no usable dimensions & single row w/ ≥2 measures, we want Multi Axis, not Mixed.
+  const noDims = !dimensionCols.length || dimensionCols.every(c => uniqSize(c) <= 1);
+
+  let forceWideRowMultiAxis = false;
+  if (isSingleRow && measureCols.length >= 2 && noDims) {
+    forceWideRowMultiAxis = true;
+    step('WIDE-ROW MULTI-MEASURE detected → will prefer Multi Axis Bar Chart.');
+  }
+
+
+
+  /* 3️⃣  Heuristic “special push” of Multi-Axis / Mixed / Grouped (CLEANED)  */
+  /* -----------------------------------------------------------------------  */
+  /* 3️⃣  Heuristic “special push” of Multi-Axis / Mixed / Grouped (CLEANED)  */
+  /* -----------------------------------------------------------------------  */
+  const digitLen = n => String(Math.floor(Math.abs(n))).length;
+  const digits = c => {
+    const cached = magnitudeProfile[c]?.digits_max;
+    if (cached != null) return cached;
+    const vals = data.map(r => parseNumericLike(r[c])).filter(Number.isFinite);
+    const max = Math.max(...vals, 0);
+    return digitLen(max);
+  };
+
+  // Percent if column format says so (applyColumnFormatting already tagged).
+  const isPercent = c => isPercentCol(c);
+
+  // Relative scale closeness helper (currently unused but retained for tuning).
+  const isCloseScale = (a, b, t = 0.30) => {
+    const av = maxVal(a);
+    const bv = maxVal(b);
+    const hi = Math.max(av, bv);
+    const lo = Math.min(av, bv) || 1;
+    return (hi - lo) / hi <= t;
+  };
+
+  // Decide whether to push MultiAxis / Mixed based on measure count & scale.
+  // Decide whether to push MultiAxis / Mixed based on measure count & scale,
+  // BUT override when we detect the wide-row single-row case.
+  let preferMultiAxis = false, preferMixed = false;
+  if (forceWideRowMultiAxis) {
+    preferMultiAxis = true;
+  } else if (measureCols.length >= 3) {
+    preferMultiAxis = true;
+  } else if (measureCols.length === 2) {
+    const [m0, m1] = measureCols;
+    const gap = Math.abs(digits(m0) - digits(m1));
+    if (isPercent(m0) || isPercent(m1)) {
+      preferMixed = true;
+    } else if (gap >= 3) {
+      preferMultiAxis = true;
+    }
+  }
+
+
+  /* ★ FIX: Multi-group candidate helper (correct signature) */
+  function hasMultiGroupCandidate(catCol, candidateGroupCols, rows) {
+    if (!candidateGroupCols || !candidateGroupCols.length) return false;
+    for (const grpCol of candidateGroupCols) {
+      const map = new Map();
+      for (const r of rows) {
+        const c = r[catCol];
+        const g = r[grpCol];
+        if (c == null || g == null) continue;
+        if (!map.has(c)) map.set(c, new Set());
+        map.get(c).add(g);
+        if (map.get(c).size > 1) return true;      // found a cat with >1 group
+      }
+    }
+    return false;
+  }
+
+  /* -------------------- CLEAN DECISION TREE -------------------- */
+  (function heuristicPush() {
+    const canAddGrouped = !isOvercrowded(numCategories, numGroups) && !isSparse;
+    const hasGroup = hasMultiGroupCandidate(bestCategoryColumn, secondaryDimensions, data);
+
+    if (preferMixed) {
+      if (!aiChoices.includes('Mixed Chart')) aiChoices.unshift('Mixed Chart');
+    } else if (preferMultiAxis) {
+      if (!aiChoices.includes('Multi Axis Bar Chart')) aiChoices.unshift('Multi Axis Bar Chart');
+    } else {
+      if (measureCols.length >= 2) {
+        // Multiple measures, scales reasonably similar.
+        if (multiDims && canAddGrouped && hasGroup) {
+          if (!aiChoices.includes('Vertical Grouped Bar Chart')) {
+            aiChoices.unshift('Vertical Grouped Bar Chart');
+          }
+        } else {
+          // Fallback multi-measure visual.
+          if (!aiChoices.includes('Mixed Chart')) aiChoices.unshift('Mixed Chart');
+        }
+      } else {
+        // Single measure
+        if (multiDims && canAddGrouped && hasGroup) {
+          if (!aiChoices.includes('Vertical Grouped Bar Chart')) {
+            aiChoices.unshift('Vertical Grouped Bar Chart');
+          }
+        } else {
+          if (!aiChoices.includes('Vertical Column Chart')) {
+            aiChoices.unshift('Vertical Column Chart');
+          }
+        }
+      }
+    }
+
+    step('POST heuristic push', aiChoices);
+  })();
+
+
+  /* ------------------------------------------------------------------ */
+  /* 4️⃣  FINAL SAFETY-NET                                              */
+  /*    – if all the pruning above killed the list,                     */
+  /*      inject sensible defaults **and remember that we did**.        */
+  /* ------------------------------------------------------------------ */
+  let fallbackUsed = false;
+  if (!aiChoices.length) {
+    aiChoices = measureCols.length === 1
+      ? ['Vertical Column Chart', 'Horizontal Bar Chart']          // 1 measure
+      : ['Mixed Chart', 'Multi Axis Bar Chart'];                   // ≥2 measures
+    step('FALLBACK injected', aiChoices)
+    fallbackUsed = true;
+  }
+
+  /* 5️⃣  If a fallback was injected, never add Grouped charts          */
+  /*     (they cause the “all-zeros” matrix you’ve seen).              */
+  if (fallbackUsed) {
+    aiChoices = aiChoices.filter(c => !/Grouped Bar Chart/i.test(c));
+  }
+
+  /* 6️⃣  Build the normalised set that drives the mapping loop */
+  // const aiChoiceSet = new Set(aiChoices.map(norm));
+  /*────────── mapping helpers ───────────────────────────────────────────*/
+
+
+  const aiChoiceSet = new Set(aiChoices.map(norm));
+  /*────────── mapping helpers ───────────────────────────────────────────*/
+
+
+
+
+  // const countLikeRe = /(^|_)row_?count$|_cnt$/i;
+  // const priceLikeRe = /price|unit.*price|rate|percent(age)?|cost/i;
+
+  // const aggregateByCategory = (
+  //   catCol,
+  //   valCol,
+  //   useAvg = false,
+  //   useCount = false
+  // ) => {
+  //   const sum = {}, cnt = {};
+  //   data.forEach(r => {
+  //     const k = r[catCol];
+  //     if (k == null) return;
+  //     if (useCount) sum[k] = (sum[k] || 0) + 1;
+  //     else sum[k] = (sum[k] || 0) + safeNumber(r[valCol]);
+  //     cnt[k] = (cnt[k] || 0) + 1;
+  //   });
+  //   return {
+  //     categories: Object.keys(sum),
+  //     values: Object.keys(sum).map(k => (useAvg ? sum[k] / cnt[k] : sum[k]))
+  //   };
+  // };
+
+  const countLikeRe = /(^|_)row_?count$|_cnt$/i;
+  const priceLikeRe = /price|unit.*price|rate|percent(age)?|cost/i;
+
+  /**
+ * Aggregate by category.
+ *
+ * Modes:
+ *   • count mode (useCount=true) counts rows per category.
+ *   • avg mode (useAvg=true) averages numeric values per category.
+ *   • percent columns (detected via formatting) ALWAYS average, overriding useCount.
+ *   • else sum.
+ */
+  const aggregateByCategory = (
+    catCol,
+    valCol,
+    useAvg = false,
+    useCount = false
+  ) => {
+    const sum = Object.create(null);
+    const cnt = Object.create(null);
+
+    const autoPct = isPercentCol(valCol);
+
+    data.forEach(r => {
+      const k = r[catCol];
+      if (k == null) return;
+
+      if (autoPct) {
+        // Always average percent columns.
+        sum[k] = (sum[k] || 0) + safeNumber(r[valCol]);
+        cnt[k] = (cnt[k] || 0) + 1;
+      } else if (useCount) {
+        sum[k] = (sum[k] || 0) + 1;
+        cnt[k] = (cnt[k] || 0) + 1;
+      } else if (useAvg) {
+        sum[k] = (sum[k] || 0) + safeNumber(r[valCol]);
+        cnt[k] = (cnt[k] || 0) + 1;
+      } else {
+        sum[k] = (sum[k] || 0) + safeNumber(r[valCol]);
+        cnt[k] = (cnt[k] || 0) + 1;
+      }
+    });
+
+    const doAvg = autoPct || useAvg;
+    const categories = Object.keys(sum);
+    const values = categories.map(k => (doAvg ? sum[k] / cnt[k] : sum[k]));
+    return { categories, values };
+  };
+
+
+  const getUnique = col =>
+    [...new Set(data.map(r => r[col]).filter(v => v != null))].sort();
+
+  const parseStruct = s => {
+    try { return typeof s === 'string' ? JSON.parse(s) : s; }
+    catch { return {}; }
+  };
+
+  /*────────── build chart mappings ───────────────────────────────────────*/
+  const chart_types = [];
+  const chart_type_mappings = [];
+  const chart_types_seen = new Set();   // NEW
+
+
+  /*───────────────────────────────────────────────────────────────────────────*
+   *                BUILD CHART-TYPE MAPPINGS  (unchanged header)             *
+   *───────────────────────────────────────────────────────────────────────────*/
+
+
+  for (const cTypeObj of chartTypes) {
+
+    // step('MAPPING 👉', cTypeObj.chart_name);
+    // if (!aiChoiceSet.has(norm(cTypeObj.chart_name))) continue;
+
+
+    // const chartName = cTypeObj.chart_name;
+    // const chartStructure = parseStruct(cTypeObj.chart_structure);
+
+    // step('SKIPPED – no data', chartName);
+
+
+    /* ❶ ———————— chart under evaluation ———————— */
+    const chartName = cTypeObj.chart_name;
+    if (!aiChoiceSet.has(norm(chartName))) {
+      step('SKIPPED - not in aiChoices', chartName);
+      continue;
+    }
+    step('MAPPING 👉', chartName);
+
+
+    const chartStructure = parseStruct(cTypeObj.chart_structure);
+
+    if (!['value', 'category'].includes(chartStructure.xAxis) ||
+      !['value', 'category'].includes(chartStructure.yAxis)) {
+      chartStructure.xAxis = 'category';
+      chartStructure.yAxis = 'value';
+    }
+
+    const mapping = {};
+
+    // /* ▸ Horizontal Bar Chart */
+    // if (/Horizontal Bar Chart/i.test(chartName)) {
+    //   const catKey =
+    //     chartStructure.yAxis === 'category' ? bestCategoryColumn : bestValueColumn;
+    //   const valKey =
+    //     chartStructure.xAxis === 'value' ? bestValueColumn : bestCategoryColumn;
+
+    //   const agg = trimAgg(
+    //     aggregateByCategory(
+    //       catKey, valKey,
+    //       priceLikeRe.test(valKey),
+    //       countLikeRe.test(valKey)
+    //     )
+    //   );
+
+    //   // if (!agg.categories.length) continue;
+
+    //   if (!agg.categories.length) {
+    //     step('SKIPPED - no data', chartName);
+    //     continue;
+    //   }
+
+    //   Object.assign(mapping, {
+    //     xAxis: valKey,
+    //     yAxis: catKey,
+    //     xValues: agg.values,
+    //     yValues: agg.categories,
+    //     valueFormat: getFmt(valKey)
+    //   });
+    // }
+
+    // /* ▸ Vertical Column Chart */
+    // else if (/Vertical Column Chart/i.test(chartName)) {
+    //   const catKey =
+    //     chartStructure.xAxis === 'category' ? bestCategoryColumn : bestValueColumn;
+    //   const valKey =
+    //     chartStructure.yAxis === 'value' ? bestValueColumn : bestCategoryColumn;
+
+    //   const agg = trimAgg(
+    //     aggregateByCategory(catKey, valKey, priceLikeRe.test(valKey), false)
+    //   );
+
+    //   if (!agg.categories.length) {
+    //     step('SKIPPED - no data', chartName);
+    //     continue;
+    //   }
+
+    //   Object.assign(mapping, {
+    //     xAxis: catKey,
+    //     yAxis: valKey,
+    //     xValues: agg.categories,
+    //     yValues: agg.values,
+    //     valueFormat: getFmt(valKey)
+    //   });
+    // }
+
+    /* ▸ Horizontal Bar Chart
+   -------------------------------------------------------------- */
+    if (/Horizontal Bar Chart/i.test(chartName)) {
+      const catKey =
+        chartStructure.yAxis === 'category' ? bestCategoryColumn : bestValueColumn;
+      const valKey =
+        chartStructure.xAxis === 'value' ? bestValueColumn : bestCategoryColumn;
+
+      /* NEW — one category per row? then plot raw rows */
+      if (uniqSize(catKey) === data.length) {
+        // sort bars largest-first
+        const sorted = data
+          .slice()
+          .sort((a, b) => safeNumber(b[valKey]) - safeNumber(a[valKey]));
+
+        Object.assign(mapping, {
+          xAxis: valKey,
+          yAxis: catKey,
+          xValues: sorted.map(r => safeNumber(r[valKey])),
+          yValues: sorted.map(r => r[catKey]),
+          valueFormat: getFmt(valKey)
+        });
+      } else {
+        /* original aggregated path */
+        const agg = trimAgg(
+          aggregateByCategory(
+            catKey,
+            valKey,
+            priceLikeRe.test(valKey),
+            countLikeRe.test(valKey)
+          )
+        );
+        if (!agg.categories.length) {
+          step('SKIPPED - no data', chartName);
+          continue;
+        }
+        Object.assign(mapping, {
+          xAxis: valKey,
+          yAxis: catKey,
+          xValues: agg.values,
+          yValues: agg.categories,
+          valueFormat: getFmt(valKey)
+        });
+      }
+    }
+
+    /* ▸ Vertical Column Chart
+       -------------------------------------------------------------- */
+    else if (/Vertical Column Chart/i.test(chartName)) {
+      const catKey =
+        chartStructure.xAxis === 'category' ? bestCategoryColumn : bestValueColumn;
+      const valKey =
+        chartStructure.yAxis === 'value' ? bestValueColumn : bestCategoryColumn;
+
+      if (uniqSize(catKey) === data.length) {
+        /* one row per category → plot rows directly, keep temporal order */
+        const sorted = data
+          .slice()
+          .sort((a, b) => (+a[catKey]) - (+b[catKey]));
+
+        Object.assign(mapping, {
+          xAxis: catKey,
+          yAxis: valKey,
+          xValues: sorted.map(r => r[catKey]),
+          yValues: sorted.map(r => safeNumber(r[valKey])),
+          valueFormat: getFmt(valKey)
+        });
+      } else {
+        /* aggregated path (unchanged) */
+        const agg = trimAgg(
+          aggregateByCategory(catKey, valKey,
+            priceLikeRe.test(valKey), countLikeRe.test(valKey))
+        );
+        if (!agg.categories.length) {
+          step('SKIPPED - no data', chartName);
+          continue;
+        }
+        Object.assign(mapping, {
+          xAxis: catKey,
+          yAxis: valKey,
+          xValues: agg.categories,
+          yValues: agg.values,
+          valueFormat: getFmt(valKey)
+        });
+      }
+    }
+
+    /* ▸ Basic Line Chart
+       -------------------------------------------------------------- */
+    else if (/Basic Line Chart/i.test(chartName)) {
+      if (uniqSize(bestCategoryColumn) === data.length) {
+        /* direct plot */
+        const sorted = data
+          .slice()
+          .sort((a, b) => {
+            const da = new Date(a[bestCategoryColumn]),
+              db = new Date(b[bestCategoryColumn]);
+            return !isNaN(da) && !isNaN(db)
+              ? da - db
+              : String(a[bestCategoryColumn]).localeCompare(String(b[bestCategoryColumn]));
+          });
+
+        Object.assign(mapping, {
+          xAxis: bestCategoryColumn,
+          yAxis: bestValueColumn,
+          xValues: sorted.map(r => r[bestCategoryColumn]),
+          yValues: sorted.map(r => safeNumber(r[bestValueColumn])),
+          valueFormat: getFmt(bestValueColumn)
+        });
+      } else {
+        /* aggregate-then-sort (previous logic) */
+        const agg = trimAgg(aggregateByCategory(bestCategoryColumn, bestValueColumn));
+        if (!agg.categories.length) {
+          step('SKIPPED - no data', chartName);
+          continue;
+        }
+        const sorted = agg.categories
+          .map((c, i) => ({ c, v: agg.values[i] }))
+          .sort((a, b) => {
+            const da = new Date(a.c), db = new Date(b.c);
+            return !isNaN(da) && !isNaN(db)
+              ? da - db
+              : String(a.c).localeCompare(String(b.c));
+          });
+
+        Object.assign(mapping, {
+          xAxis: bestCategoryColumn,
+          yAxis: bestValueColumn,
+          xValues: sorted.map(o => o.c),
+          yValues: sorted.map(o => o.v),
+          valueFormat: getFmt(bestValueColumn)
+        });
+      }
+    }
+
+    /* ▸ Pie Chart
+       -------------------------------------------------------------- */
+    else if (/Pie Chart/i.test(chartName)) {
+      if (uniqSize(bestCategoryColumn) === data.length) {
+        /* direct rows */
+        mapping.data = data.map(r => ({
+          name: r[bestCategoryColumn],
+          value: safeNumber(r[bestValueColumn])
+        })).sort((a, b) => b.value - a.value);
+      } else {
+        const agg = trimAgg(aggregateByCategory(bestCategoryColumn, bestValueColumn));
+        if (!agg.categories.length) {
+          step('SKIPPED - no data', chartName);
+          continue;
+        }
+        mapping.data = agg.categories
+          .map((n, i) => ({ name: n, value: agg.values[i] }))
+          .sort((a, b) => b.value - a.value);
+      }
+      mapping.valueFormat = getFmt(bestValueColumn);
+    }
+
+
+
+    /* ▸ Horizontal Grouped Bar Chart
+   -------------------------------------------------------------- */
+    else if (/Horizontal Grouped Bar Chart/i.test(chartName)) {
+
+      step('BUILD >> H-GroupedBar', { dims: secondaryDimensions });
+
+      /* ❶  pick a NON-temporal grouping dimension (series) */
+      // Prefer non-temporal string dims, but fall back to temporal (e.g. YEAR)
+      let groupingDim = secondaryDimensions.find(
+        c => !isTemporal(c) && stringCols.includes(c)
+      ) || secondaryDimensions.find(c => isTemporal(c));
+
+      /* ❷  sparsity check – make sure at least one category has ≥2 groups */
+      if (groupingDim) {
+        const pairs = {};
+        data.forEach(r => {
+          const cat = r[bestCategoryColumn];
+          const grp = r[groupingDim];
+          (pairs[cat] ||= new Set()).add(grp);
+        });
+        if (!Object.values(pairs).some(set => set.size > 1)) groupingDim = null;
+      }
+
+      /* ❸  auto-swap if categories > groups */
+      let catCol = bestCategoryColumn;
+      if (groupingDim && uniqSize(catCol) > uniqSize(groupingDim)) {
+        [catCol, groupingDim] = [groupingDim, catCol];
+      }
+
+      /* ❹  decide x-axis categories (TOP-N by metric) */
+      const cats = topNCategoriesByMetric(catCol, bestValueColumn);
+
+      /* ----------   🚦 BUILD MAPPING   ---------- */
+      if (groupingDim) {
+        const groups = getUnique(groupingDim);
+
+        mapping.series = groups.map(g => ({
+          name: String(g),
+          type: 'bar',
+          data: cats.map(cat => ({
+            name: cat,
+            value: data
+              .filter(r => String(r[catCol]) === String(cat) && r[groupingDim] === g)
+              .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
+          })),
+          format: getFmt(bestValueColumn)
+        }));
+
+        mapping.yAxis = catCol;          // cats on Y
+        mapping.xAxis = bestValueColumn; // values on X
+        mapping.valueFormat = getFmt(bestValueColumn);
+      } else {
+        /* fallback: multiple measures, same logic as before */
+        // const measures = [bestValueColumn, ...secondaryMeasures]
+        //   .filter(m => getFmt(m) === getFmt(bestValueColumn));
+
+        const measures = [bestValueColumn, ...secondaryMeasures]
+          .filter(m => getFmt(m) === getFmt(bestValueColumn));
+
+        if (measures.length < 2) {
+          step('SKIPPED – no grouping & <2 measures', chartName);    // ★ NEW
+          continue;                                                  // ★ CHANGED
+        }
+        // if (measures.length < 2) continue;
+        if (measures.length === 0) continue; // allow single-measure grouped bars
+        mapping.series = measures.map(m => ({
+          name: m,
+          type: 'bar',
+          data: cats.map(cat => ({
+            name: cat,
+            value: data
+              .filter(r => r[catCol] === cat)
+              .reduce((s, r) => s + safeNumber(r[m]), 0)
+          })),
+          format: getFmt(m)
+        }));
+        mapping.yAxis = catCol;
+        mapping.xAxis = 'value';
+      }
+    }
+
+
+    /* ▸ Vertical Grouped Bar Chart
+       -------------------------------------------------------------- */
+    else if (/Vertical Grouped Bar Chart/i.test(chartName)) {
+
+      step('BUILD >> V-GroupedBar', { dims: secondaryDimensions });
+
+      /* ❶  grouping dimension (series) */
+      let groupingDim = secondaryDimensions.find(
+        c => !isTemporal(c) && stringCols.includes(c)
+      ) || secondaryDimensions.find(c => isTemporal(c));
+
+      /* ❷  sparsity check */
+      if (groupingDim) {
+        const pairs = {};
+        data.forEach(r => {
+          const cat = r[bestCategoryColumn];
+          const grp = r[groupingDim];
+          (pairs[cat] ||= new Set()).add(grp);
+        });
+        if (!Object.values(pairs).some(set => set.size > 1)) groupingDim = null;
+      }
+
+      /* ❸  auto-swap: put *more* values on x-axis, fewer on legend */
+      let catCol = bestCategoryColumn;
+      if (groupingDim && uniqSize(catCol) > uniqSize(groupingDim)) {
+        [catCol, groupingDim] = [groupingDim, catCol];
+      }
+
+      /* ❹  top-N categories */
+      const cats = topNCategoriesByMetric(catCol, bestValueColumn);
+
+      /* ----------   🚦 BUILD MAPPING   ---------- */
+      if (groupingDim) {
+        const groups = getUnique(groupingDim);
+
+        mapping.series = groups.map(g => ({
+          name: String(g),
+          type: 'bar',
+          data: cats.map(cat => ({
+            name: cat,
+            value: data
+              .filter(r => String(r[catCol]) === String(cat) && r[groupingDim] === g)
+              .reduce((s, r) => s + safeNumber(r[bestValueColumn]), 0)
+          })),
+          format: getFmt(bestValueColumn)
+        }));
+
+        mapping.xAxis = catCol;          // cats on X
+        mapping.yAxis = bestValueColumn; // values on Y
+        mapping.valueFormat = getFmt(bestValueColumn);
+      } else {
+        /* fallback: multiple measures */
+        // const measures = [bestValueColumn, ...secondaryMeasures]
+        //   .filter(m => getFmt(m) === getFmt(bestValueColumn));
+
+        const measures = [bestValueColumn, ...secondaryMeasures]
+          .filter(m => getFmt(m) === getFmt(bestValueColumn));
+
+        if (measures.length < 2) {
+          step('SKIPPED – no grouping & <2 measures', chartName);    // ★ NEW
+          continue;                                                  // ★ CHANGED
+        }
+        // if (measures.length < 2) continue;
+        if (measures.length === 0) continue; // allow single-measure grouped bars
+        mapping.series = measures.map(m => ({
+          name: m,
+          type: 'bar',
+          data: cats.map(cat => ({
+            name: cat,
+            value: data
+              .filter(r => r[catCol] === cat)
+              .reduce((s, r) => s + safeNumber(r[m]), 0)
+          })),
+          format: getFmt(m)
+        }));
+        mapping.xAxis = catCol;
+        mapping.yAxis = 'value';
+      }
+    }
+
+    /* ▸ Multi Axis Bar Chart
+    -------------------------------------------------------------- */
+    else if (/Multi Axis Bar Chart/i.test(chartName)) {
+
+      step('BUILD >> MultiAxis', { measures: [bestValueColumn, ...secondaryMeasures].length });
+
+      // pick measures (limit 3 to control clutter; change if you want more)
+      const measures = [bestValueColumn, ...secondaryMeasures].slice(0, 3);
+      if (measures.length < 2) {
+        step('SKIPPED – need ≥2 measures', 'MultiAxis');
+        continue;
+      }
+
+      /* ---------- SINGLE-ROW / NO-DIMENSION OVERRIDE ---------- */
+      if (forceWideRowMultiAxis) {
+        const row = data[0];
+
+        // Try to extract an entity label (PRODUCT_NUMBER) from question or SQL.
+        // Fall back to 'Total'.
+        const extractEntityLabel = () => {
+          // prefer explicit 'P0020' style
+          const productMatch = question?.match(/\bP\d+\b/i);
+          if (productMatch) return productMatch[0];
+          // fallback: string literal in SQL
+          const sqlMatch = req.body?.query?.match(/'([^']+)'/);
+          if (sqlMatch) return sqlMatch[1];
+          return 'Total';
+        };
+        const label = extractEntityLabel();
+
+        // Can we share one y-axis? Only if all formats match & values close (<=2× spread).
+        const sameFmt = measures.every(m => getFmt(m) === getFmt(measures[0]));
+        const vals = measures.map(m => safeNumber(row[m]));
+        const hi = Math.max(...vals);
+        const lo = Math.min(...vals.filter(v => v > 0)) || 1;
+        const hiLoRatio = hi / lo;
+        const useSingle = sameFmt && hiLoRatio <= 2;
+
+        // mapping.xAxis = '_synthetic_';
+        mapping.xAxis = "";
+
+        mapping.xValues = [label];
+
+        mapping.yAxisFormats = useSingle
+          ? [getFmt(measures[0])]
+          : measures.map(getFmt);
+
+        mapping.yAxes = useSingle
+          ? [measures.join(' / ')]
+          : measures;
+
+        mapping.series = measures.map((m, idx) => ({
+          name: m,
+          type: 'bar',
+          yAxisIndex: useSingle ? 0 : idx,
+          format: getFmt(m),
+          data: [{ name: label, value: safeNumber(row[m]) }]
+        }));
+
+        mapping.yAxisMins = measures.map(m => safeNumber(row[m]));
+
+        // PUSH NOW because we're about to continue past the common push.
+        chart_type_mappings.push({
+          chart_type: chartName,
+          chart_name: `Measures for ${label}`,
+          mapping
+        });
+        chart_types.push(chartName);
+        chart_types_seen.add(chartName);
+
+        step('PUSHED single-row MultiAxis ✔', { label, measures });
+        continue; // skip normal multi-row path
+      }
+
+      /* ---------- NORMAL (MULTI-ROW) PATH ---------- */
+      let categoryDim = !isTemporal(bestCategoryColumn)
+        ? bestCategoryColumn
+        : dimensionCols.find(c => !isTemporal(c)) || bestCategoryColumn;
+
+      // Axis sharing rule (sameFmt & hiLoRatio<=2)
+      const sameFmt = measures.every(m => getFmt(m) === getFmt(measures[0]));
+      const vals = measures.map(maxVal);           // per-series max across data
+      const hi = Math.max(...vals);
+      const lo = Math.min(...vals.filter(v => v > 0)) || 1;
+      const hiLoRatio = hi / lo;
+      const useSingle = sameFmt && hiLoRatio <= 2;
+
+      if (uniqSize(categoryDim) > MAX_BARS && secondaryDimensions.length) {
+        const alt = secondaryDimensions.find(c => !isTemporal(c) && uniqSize(c) <= MAX_BARS);
+        if (alt) categoryDim = alt;
+      }
+      const categories = topCategories(categoryDim);
+      if (!categories.length) {
+        step('SKIPPED – no data', 'MultiAxis');
+        continue;
+      }
+
+      mapping.xAxis = categoryDim;
+      mapping.xValues = categories;
+
+      mapping.yAxisFormats = useSingle
+        ? [getFmt(measures[0])]
+        : measures.map(getFmt);
+
+      mapping.yAxes = useSingle
+        ? [measures.join(' / ')]
+        : measures;
+
+      mapping.series = measures.map((m, idx) => ({
+        name: m,
+        type: 'bar',
+        yAxisIndex: useSingle ? 0 : idx,
+        format: getFmt(m),
+        data: categories.map(cat => ({
+          name: cat,
+          value: data
+            .filter(r => String(r[categoryDim]) === String(cat))
+            .reduce((s, r) => s + safeNumber(r[m]), 0)
+        }))
+      }));
+
+      mapping.yAxisMins = measures.map(m =>
+        Math.min(...mapping.series.find(s => s.name === m).data.map(d => d.value))
+      );
+
+      step('MAPPED ✔', 'MultiAxis');
+    }
+
+
+        /* ▸ Mixed Chart (Bar + Line)
+       -------------------------------------------------------------- */
+    else if (/Mixed Chart/i.test(chartName)) {
+
+      step('BUILD >> MixedChart', { measures: measureCols.length });
+
+      // Skip Mixed in wide-row override; Multi Axis handles that scenario.
+      if (forceWideRowMultiAxis) {
+        step('SKIPPED – single-row dataset; using Multi Axis instead.', 'MixedChart');
+        continue;
+      }
+
+      if (measureCols.length < 2) {
+        step('SKIPPED – need ≥2 measures', 'MixedChart');
+        continue;
+      }
+
+      let categoryDim = !isTemporal(bestCategoryColumn)
+        ? bestCategoryColumn
+        : dimensionCols.find(c => !isTemporal(c)) || bestCategoryColumn;
+
+      if (uniqSize(categoryDim) > MAX_BARS && secondaryDimensions.length) {
+        const alt = secondaryDimensions.find(c => !isTemporal(c) && uniqSize(c) <= MAX_BARS);
+        if (alt) categoryDim = alt;
+      }
+
+      const barMetric = secondaryMeasures[0] || measureCols.find(m => m !== bestValueColumn);
+      const lineMetric1 = bestValueColumn;
+      const lineMetric2 = secondaryMeasures.find(m => m !== barMetric);
+
+      if (!barMetric || !lineMetric1) {
+        step('SKIPPED – metric pick failed', 'MixedChart');
+        continue;
+      }
+
+      const categories = topCategories(categoryDim);
+      if (!categories.length) {
+        step('SKIPPED – no data', 'MixedChart');
+        continue;
+      }
+
+      const sortCats = cats => {
+        const isDate = d => !isNaN(new Date(d));
+        return isDate(cats[0])
+          ? [...cats].sort((a, b) => new Date(a) - new Date(b))
+          : cats;
+      };
+      const xCats = sortCats(categories);
+
+      const sumFor = (cat, metric) =>
+        data
+          .filter(r => r[categoryDim] === cat)
+          .reduce((s, r) => s + safeNumber(r[metric]), 0);
+
+      mapping.xAxis = xCats;
+
+      mapping.barData = [{
+        name: barMetric,
+        data: xCats.map(cat => sumFor(cat, barMetric)),
+        format: getFmt(barMetric)
+      }];
+
+      mapping.lineData = [{
+        name: lineMetric1,
+        data: xCats.map(cat => sumFor(cat, lineMetric1)),
+        format: getFmt(lineMetric1)
+      }];
+
+      if (lineMetric2 && lineMetric2 !== lineMetric1) {
+        mapping.lineData.push({
+          name: lineMetric2,
+          data: xCats.map(cat => sumFor(cat, lineMetric2)),
+          format: getFmt(lineMetric2)
+        });
+      }
+
+      mapping.barFormat = getFmt(barMetric);
+      mapping.lineFormat = mapping.lineData.map(ld => ld.format);
+
+      step('MAPPED ✔', 'MixedChart');
+    }
+
+
+
+    if (Object.keys(mapping).length && !chart_types_seen.has(chartName)) {
+      chart_type_mappings.push({
+        chart_type: chartName,
+        chart_name: `${bestValueColumn} by ${bestCategoryColumn}`,
+        mapping
+      });
+      chart_types.push(chartName);
+      chart_types_seen.add(chartName);          // avoid future duplicates
+
+      /* ❹ ———————— mapping accepted ———————— */
+      step('MAPPED ✔', chartName);
+    }
+  }
+
+  /*──── LAST-CHANCE SAFETY NET ───*/
+  if (!chart_type_mappings.length) {
+    ['Vertical Column Chart', 'Horizontal Bar Chart']
+      .forEach(name => {
+        if (chart_types_seen.has(name)) return;          // already have it
+        const obj = chartTypes.find(t => t.chart_name === name);
+        if (obj) {            // reuse existing mapping logic
+          aiChoiceSet.add(norm(name));
+          // rebuild mapping for this chart only
+          // (wrap your big switch into buildMappingForChartType() if you like,
+          // but copying 15 lines twice is fine for now)
+          const mapping = { /* same logic as earlier for this type */ };
+          if (Object.keys(mapping).length) {
+            chart_type_mappings.push({
+              chart_type: name,
+              chart_name: `${bestValueColumn} by ${bestCategoryColumn}`,
+              mapping
+            });
+            chart_types.push(name);
+            chart_types_seen.add(name);
+          }
+        }
+      });
+  }
+
+  /*───────────────────────────────────────────────────────────────*
+ *  FINAL PURGE — whenever ANY multi-series chart (Grouped ▸      *
+ *  Mixed ▸ Multi-Axis) is present, strip ALL single-axis charts. *
+ *───────────────────────────────────────────────────────────────*/
+  (() => {
+
+    const multiSeriesRe = /(Grouped Bar Chart|Mixed Chart|Multi Axis Bar Chart)/i;
+    const singleSeriesRe = /^(Vertical Column Chart|Horizontal Bar Chart|Basic Line Chart|Pie Chart)$/i;
+
+    if (chart_types.some(t => multiSeriesRe.test(t))) {
+
+      /* keep originals for the console trace */
+      const before = [...chart_types];
+
+      /* mutate the existing const arrays in place */
+      const keepTypes = chart_types.filter(t => !singleSeriesRe.test(t));
+      const keepMappings = chart_type_mappings.filter(m => !singleSeriesRe.test(m.chart_type));
+
+      chart_types.length = 0;              // clear
+      chart_types.push(...keepTypes);      // refill
+
+      chart_type_mappings.length = 0;
+      chart_type_mappings.push(...keepMappings);
+
+      step('PURGE single-series →', { before, after: chart_types });
+    }
+  })();
+
+
+  /*────────── tokens & logging ──────────────────────────────────────────*/
+  const totalPromptTokens = queryPrompt + chart_prompt_tokens;
+  const totalResponseTokens = queryCompletion + chart_completion_tokens;
+
+  try {
+    await logTokens({
+      adminId,
+      dashboardId,
+      assetId,
+      platform,
+      prompt: question,
+      totalPromptTokens,
+      totalResponseTokens
+    });
+  } catch (err) {
+    console.error('Error logging tokens:', err);
+  }
+
+  /*────────── respond ───────────────────────────────────────────────────*/
+  return res.json({
+    chart_types,
+    chart_type_mappings,
+    elapsedMs: Date.now() - startTime,
+    tokens: { prompt: totalPromptTokens, completion: totalResponseTokens }
+  });
+};
+
+
+
+
+
+
+
+
+
+
+exports.getSqlServerConnection = async (req, res) => {
+  const config = {
+    user: 'YOGESHRAIDE',
+    password: 'GoldenNeedle123@',
+    server: 'meritonserverdemo.database.windows.net', // e.g. 'localhost'
+    // database: 'meriton_test', // optional
+    options: {
+      encrypt: true,               // true for Azure/cloud SQL
+      trustServerCertificate: true // true for local/dev, false for production
+    }
+  };
+
+  let connection;
+  try {
+    connection = await sql.connect(config);
+    // Successfully connected!
+    res.json({ success: true, message: 'SQL Server connection established.' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Failed to connect to SQL Server: ' + err.message });
+  } finally {
+    if (connection) {
+      await connection.close();
+    }
+  }
+};
+
+exports.getSqlServerDatabases = async (req, res) => {
+  // use supplied or hardcoded credentials
+  const config = {
+    user: 'YOGESHRAIDE',
+    password: 'GoldenNeedle123@',
+    server: 'meritonserverdemo.database.windows.net',
+    // Important: initial database, "master" can be used for enumerating all DBs
+    database: 'master',
+    options: {
+      encrypt: true,
+      trustServerCertificate: true
+    }
+  };
+
+  let connection;
+  try {
+    connection = await sql.connect(config);
+
+    // System databases are master, model, msdb, tempdb — you might want to exclude them
+    const result = await connection.request()
+      .query(`
+        SELECT name 
+        FROM sys.databases
+        WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb')
+        ORDER BY name
+      `);
+
+    res.json({ databases: result.recordset });
+  } catch (err) {
+    res.status(500).json({ error: 'Error fetching databases: ' + err.message });
+  } finally {
+    if (connection) {
+      await connection.close();
+    }
+  }
+};
+
+
+exports.getSqlServerSchemas = async (req, res) => {
+const config = {
+    user: 'YOGESHRAIDE',
+    password: 'GoldenNeedle123@',
+    server: 'meritonserverdemo.database.windows.net', // e.g. 'localhost'
+    // database: 'meriton_test', // optional
+    options: {
+      encrypt: true,               // true for Azure/cloud SQL
+      trustServerCertificate: true // true for local/dev, false for production
+    }
+  };
+
+  let connection;
+  try {
+    connection = await sql.connect(config);
+    const result = await connection.request()
+      .query(`SELECT name FROM sys.schemas`);
+
+    // Result.rows for Snowflake, result.recordset for mssql
+    res.json({ schemas: result.recordset });
+  } catch (err) {
+    res.status(500).json({ error: 'Error fetching schemas: ' + err.message });
+  } finally {
+    if (connection) {
+      await connection.close();
+    }
+  }
+};
+
+// userOperations.js
+
+exports.getSqlServerTables = async (req, res) => {
+const config = {
+    user: 'YOGESHRAIDE',
+    password: 'GoldenNeedle123@',
+    server: 'meritonserverdemo.database.windows.net', // e.g. 'localhost'
+    // database: 'meriton_test', // optional
+    options: {
+      encrypt: true,               // true for Azure/cloud SQL
+      trustServerCertificate: true // true for local/dev, false for production
+    }
+  };
+
+  let connection;
+  try {
+    connection = await sql.connect(config);
+    // This query fetches tables and their schemas
+    const result = await connection.request()
+      .query(`
+        SELECT TABLE_SCHEMA, TABLE_NAME
+        FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_TYPE = 'BASE TABLE'
+        ORDER BY TABLE_SCHEMA, TABLE_NAME
+      `);
+
+    res.json({ tables: result.recordset });
+  } catch (err) {
+    res.status(500).json({ error: 'Error fetching tables: ' + err.message });
+  } finally {
+    if (connection) {
+      await connection.close();
+    }
   }
 };

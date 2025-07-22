@@ -309,6 +309,52 @@ app.post("/deleteMysqlTableAsset", cookieDecoder, userOperations.deleteMysqlTabl
 
 
 ////////////////////////////////////////////////////////////////
+//// --------- MsSQL Configration functions -----------//////
+////////////////////////////////////////////////////////////////
+
+
+app.get(
+  '/getMssqlConfigById',
+  cookieDecoder,
+  userOperations.getMssqlConfigById
+);
+
+
+app.post(
+  '/saveMssqlConfiguration',
+  cookieDecoder,
+  userOperations.saveMssqlConfiguration
+);
+
+
+app.put(
+  '/updateMssqlConfiguration',
+  cookieDecoder,
+  userOperations.updateMssqlConfiguration
+);
+
+
+app.delete(
+  '/deleteMssqlConfiguration',
+  cookieDecoder,
+  userOperations.deleteMssqlConfiguration
+);
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////
+//// --------- Functions to fetch MsSQL Credentials and Create Connection -----------//////
+///////////////////////////////////////////////////////////////////////////////////////////////
+
+
+app.get('/api/sqlserver/connect', userOperations.getSqlServerConnection);
+
+app.get('/api/sqlserver/databases', userOperations.getSqlServerDatabases);
+
+app.get('/api/sqlserver/schemas', userOperations.getSqlServerSchemas);
+
+app.get('/api/sqlserver/tables', userOperations.getSqlServerTables);
+
+////////////////////////////////////////////////////////////////
 //// --------- Share and Unshare Datasets functions -----------//////
 ////////////////////////////////////////////////////////////////
 
@@ -630,6 +676,8 @@ app.post("/saveColorTheme", cookieDecoder, isAdmin, userOperations.saveColorThem
 
 // Add the route to handle the request
 app.get("/getColorTheme/:org_id", cookieDecoder, userOperations.getColorTheme);
+
+
 
 
 
