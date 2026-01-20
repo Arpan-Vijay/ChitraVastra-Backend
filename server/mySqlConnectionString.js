@@ -8,13 +8,13 @@
         host: 'localhost',
         user: 'root',
         password: 'root',
-        database: 'powerbi-embed'
+        database: 'chitravastra'
         },
         qu: {
             host: 'localhost',
             user: 'root',
             password: 'root',
-            database: 'powerbi-embed'
+            database: 'chitravastra'
         }
     }
 }

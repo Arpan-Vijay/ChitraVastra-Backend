@@ -34909,3 +34909,86 @@ y
 {"level":"INFO","message":"[10:16:46.092 PM]: No config file path found. Client config will not be used."}
 {"level":"INFO","message":"[10:16:46.093 PM]: Easy Logging is disabled as no config has been found"}
 {"level":"INFO","message":"[10:16:46.098 PM]: Connection[id: 6c2dfcad-aba7-4a6e-abc6-d6b0edcaf754] - connected successfully after 12.986299999058247 milliseconds"}
+{"level":"INFO","message":"[2:15:36.901 PM]: Creating new connection object"}
+{"level":"INFO","message":"[2:15:36.938 PM]: Creating Connection[id: 1ba761c2-0e3a-4b92-b6cb-1f3648664ee9] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[2:15:36.939 PM]: Connection[id: 1ba761c2-0e3a-4b92-b6cb-1f3648664ee9] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[2:15:36.940 PM]: Connection[id: 1ba761c2-0e3a-4b92-b6cb-1f3648664ee9] - connection object created successfully."}
+{"level":"INFO","message":"[2:15:36.941 PM]: Connection[id: 1ba761c2-0e3a-4b92-b6cb-1f3648664ee9] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[2:15:36.942 PM]: Connection[id: 1ba761c2-0e3a-4b92-b6cb-1f3648664ee9] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[2:15:36.943 PM]: Trying to initialize Easy Logging"}
+{"level":"INFO","message":"[2:15:36.947 PM]: No client config detected."}
+{"level":"INFO","message":"[2:15:36.948 PM]: No config file path found. Client config will not be used."}
+{"level":"INFO","message":"[2:15:36.948 PM]: Easy Logging is disabled as no config has been found"}
+{"level":"INFO","message":"[2:15:36.952 PM]: Connection[id: 1ba761c2-0e3a-4b92-b6cb-1f3648664ee9] - connected successfully after 11.49989999999525 milliseconds"}
+{"level":"INFO","message":"[2:15:37.213 PM]: Creating new connection object"}
+{"level":"INFO","message":"[2:15:37.215 PM]: Creating Connection[id: d1b9a1e2-401a-4dbb-8ca2-32289c677bda] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[2:15:37.215 PM]: Connection[id: d1b9a1e2-401a-4dbb-8ca2-32289c677bda] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[2:15:37.216 PM]: Connection[id: d1b9a1e2-401a-4dbb-8ca2-32289c677bda] - connection object created successfully."}
+{"level":"INFO","message":"[2:15:37.217 PM]: Connection[id: d1b9a1e2-401a-4dbb-8ca2-32289c677bda] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[2:15:37.218 PM]: Connection[id: d1b9a1e2-401a-4dbb-8ca2-32289c677bda] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[2:15:37.219 PM]: Connection[id: d1b9a1e2-401a-4dbb-8ca2-32289c677bda] - connected successfully after 1.8271999999997206 milliseconds"}
+{"level":"INFO","message":"[2:15:38.803 PM]: Creating new connection object"}
+{"level":"INFO","message":"[2:15:38.805 PM]: Creating Connection[id: 98f30e24-72e4-466a-8815-059f75be89ff] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[2:15:38.806 PM]: Connection[id: 98f30e24-72e4-466a-8815-059f75be89ff] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[2:15:38.806 PM]: Connection[id: 98f30e24-72e4-466a-8815-059f75be89ff] - connection object created successfully."}
+{"level":"INFO","message":"[2:15:38.807 PM]: Connection[id: 98f30e24-72e4-466a-8815-059f75be89ff] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[2:15:38.807 PM]: Connection[id: 98f30e24-72e4-466a-8815-059f75be89ff] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[2:15:38.809 PM]: Connection[id: 98f30e24-72e4-466a-8815-059f75be89ff] - connected successfully after 2.0535999999847263 milliseconds"}
+{"level":"INFO","message":"[2:15:39.321 PM]: Creating new connection object"}
+{"level":"INFO","message":"[2:15:39.322 PM]: Creating Connection[id: edeb7908-1053-4089-a72c-94f5395228d6] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[2:15:39.323 PM]: Connection[id: edeb7908-1053-4089-a72c-94f5395228d6] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[2:15:39.324 PM]: Connection[id: edeb7908-1053-4089-a72c-94f5395228d6] - connection object created successfully."}
+{"level":"INFO","message":"[2:15:39.324 PM]: Connection[id: edeb7908-1053-4089-a72c-94f5395228d6] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[2:15:39.325 PM]: Connection[id: edeb7908-1053-4089-a72c-94f5395228d6] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[2:15:39.327 PM]: Connection[id: edeb7908-1053-4089-a72c-94f5395228d6] - connected successfully after 2.558499999984633 milliseconds"}
+{"level":"INFO","message":"[8:14:55.577 PM]: Creating new connection object"}
+{"level":"INFO","message":"[8:14:55.628 PM]: Creating Connection[id: ff6eea15-f302-4d85-920a-6b423d72b36b] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[8:14:55.630 PM]: Connection[id: ff6eea15-f302-4d85-920a-6b423d72b36b] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[8:14:55.631 PM]: Connection[id: ff6eea15-f302-4d85-920a-6b423d72b36b] - connection object created successfully."}
+{"level":"INFO","message":"[8:14:55.633 PM]: Connection[id: ff6eea15-f302-4d85-920a-6b423d72b36b] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[8:14:55.634 PM]: Connection[id: ff6eea15-f302-4d85-920a-6b423d72b36b] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[8:14:55.635 PM]: Trying to initialize Easy Logging"}
+{"level":"INFO","message":"[8:14:55.643 PM]: No client config detected."}
+{"level":"INFO","message":"[8:14:55.644 PM]: No config file path found. Client config will not be used."}
+{"level":"INFO","message":"[8:14:55.645 PM]: Easy Logging is disabled as no config has been found"}
+{"level":"INFO","message":"[8:14:55.650 PM]: Connection[id: ff6eea15-f302-4d85-920a-6b423d72b36b] - connected successfully after 17.38110000267625 milliseconds"}
+{"level":"INFO","message":"[8:14:55.667 PM]: Creating new connection object"}
+{"level":"INFO","message":"[8:14:55.668 PM]: Creating Connection[id: f404d140-62b3-4335-b5a9-4fdaf1a528a3] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[8:14:55.668 PM]: Connection[id: f404d140-62b3-4335-b5a9-4fdaf1a528a3] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[8:14:55.669 PM]: Connection[id: f404d140-62b3-4335-b5a9-4fdaf1a528a3] - connection object created successfully."}
+{"level":"INFO","message":"[8:14:55.669 PM]: Connection[id: f404d140-62b3-4335-b5a9-4fdaf1a528a3] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[8:14:55.670 PM]: Connection[id: f404d140-62b3-4335-b5a9-4fdaf1a528a3] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[8:14:55.672 PM]: Connection[id: f404d140-62b3-4335-b5a9-4fdaf1a528a3] - connected successfully after 2.7800999991595745 milliseconds"}
+{"level":"INFO","message":"[8:29:47.491 PM]: Creating new connection object"}
+{"level":"INFO","message":"[8:29:47.526 PM]: Creating Connection[id: c96b4abb-cbba-404c-acf5-e5affda44935] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[8:29:47.527 PM]: Connection[id: c96b4abb-cbba-404c-acf5-e5affda44935] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[8:29:47.528 PM]: Connection[id: c96b4abb-cbba-404c-acf5-e5affda44935] - connection object created successfully."}
+{"level":"INFO","message":"[8:29:47.530 PM]: Connection[id: c96b4abb-cbba-404c-acf5-e5affda44935] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[8:29:47.531 PM]: Connection[id: c96b4abb-cbba-404c-acf5-e5affda44935] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[8:29:47.532 PM]: Trying to initialize Easy Logging"}
+{"level":"INFO","message":"[8:29:47.536 PM]: No client config detected."}
+{"level":"INFO","message":"[8:29:47.536 PM]: No config file path found. Client config will not be used."}
+{"level":"INFO","message":"[8:29:47.537 PM]: Easy Logging is disabled as no config has been found"}
+{"level":"INFO","message":"[8:29:47.542 PM]: Connection[id: c96b4abb-cbba-404c-acf5-e5affda44935] - connected successfully after 12.196600000024773 milliseconds"}
+{"level":"INFO","message":"[9:00:03.476 PM]: Creating new connection object"}
+{"level":"INFO","message":"[9:00:03.509 PM]: Creating Connection[id: 3e192826-52c1-495b-8c5c-98dde2b15a59] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[9:00:03.511 PM]: Connection[id: 3e192826-52c1-495b-8c5c-98dde2b15a59] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[9:00:03.512 PM]: Connection[id: 3e192826-52c1-495b-8c5c-98dde2b15a59] - connection object created successfully."}
+{"level":"INFO","message":"[9:00:03.513 PM]: Connection[id: 3e192826-52c1-495b-8c5c-98dde2b15a59] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[9:00:03.513 PM]: Connection[id: 3e192826-52c1-495b-8c5c-98dde2b15a59] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[9:00:03.514 PM]: Trying to initialize Easy Logging"}
+{"level":"INFO","message":"[9:00:03.519 PM]: No client config detected."}
+{"level":"INFO","message":"[9:00:03.519 PM]: No config file path found. Client config will not be used."}
+{"level":"INFO","message":"[9:00:03.520 PM]: Easy Logging is disabled as no config has been found"}
+{"level":"INFO","message":"[9:00:03.524 PM]: Connection[id: 3e192826-52c1-495b-8c5c-98dde2b15a59] - connected successfully after 11.12699999997858 milliseconds"}
+{"level":"INFO","message":"[10:07:28.761 PM]: Creating new connection object"}
+{"level":"INFO","message":"[10:07:28.805 PM]: Creating Connection[id: cbb1b86b-bd16-44cb-852f-5b4b1a2a2958] with host: FQDYQIV-QJ37527.snowflakecomputing.com, account: FQDYQIV-QJ37527, accessUrl: https://FQDYQIV-QJ37527.snowflakecomputing.com, user: YOGESHRAIDE, password is provided, role: undefined, database: undefined, schema: undefined, warehouse: undefined, region: undefined, authenticator: SNOWFLAKE, ocsp mode: FAIL_OPEN, os: win32, os version: 10.0.26100"}
+{"level":"INFO","message":"[10:07:28.814 PM]: Connection[id: cbb1b86b-bd16-44cb-852f-5b4b1a2a2958] additional details: passcode in password is provided, passcode is not provided, private key is not provided, application: undefined, client name: snowflake-sdk, client version: 1.15.0, retry timeout: 300, private key path: undefined, private key pass is not provided, client store temporary credential: false, browser response timeout: 120000"}
+{"level":"INFO","message":"[10:07:28.822 PM]: Connection[id: cbb1b86b-bd16-44cb-852f-5b4b1a2a2958] - connection object created successfully."}
+{"level":"INFO","message":"[10:07:28.824 PM]: Connection[id: cbb1b86b-bd16-44cb-852f-5b4b1a2a2958] - connecting. Associated Snowflake domain: GLOBAL"}
+{"level":"INFO","message":"[10:07:28.825 PM]: Connection[id: cbb1b86b-bd16-44cb-852f-5b4b1a2a2958] - authentication successful using: SNOWFLAKE"}
+{"level":"INFO","message":"[10:07:28.826 PM]: Trying to initialize Easy Logging"}
+{"level":"INFO","message":"[10:07:28.831 PM]: No client config detected."}
+{"level":"INFO","message":"[10:07:28.832 PM]: No config file path found. Client config will not be used."}
+{"level":"INFO","message":"[10:07:28.833 PM]: Easy Logging is disabled as no config has been found"}
+{"level":"INFO","message":"[10:07:28.852 PM]: Connection[id: cbb1b86b-bd16-44cb-852f-5b4b1a2a2958] - connected successfully after 28.163899999999558 milliseconds"}
